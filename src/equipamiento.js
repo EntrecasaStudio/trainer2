@@ -64,6 +64,11 @@ export const CATEGORIAS_EQUIPO = [
       { key: 'barra_dominadas', label: 'Barra de dominadas' },
       { key: 'paralelas',       label: 'Paralelas o barras bajas', ayuda: 'Fondos, L-sit, plancha en paralelas' },
       { key: 'cajon',           label: 'Cajón, step o silla firme', ayuda: 'Búlgara, fondos, step up, flexiones declinadas' },
+      // Una escalera NO es un cajón más alto. Da tres cosas que un cajón
+      // apoyado en el piso no da: altura variable escalón por escalón, el
+      // borde para que el talón cuelgue —que es el rango completo del
+      // gemelo— y la subida continua como acondicionamiento sin impacto.
+      { key: 'escaleras',       label: 'Escalera', ayuda: 'Altura variable, talón colgando para gemelo, subidas como cardio' },
     ],
   },
   {
@@ -123,6 +128,7 @@ export const PRESETS_EQUIPO = [
     detalle: 'Lo que hay en Casa hoy',
     equipo: ['mancuernas', 'kettlebell', 'discos', 'trx', 'bandas', 'loop_band', 'chaleco',
              'tobilleras', 'ab_wheel', 'cajon', 'colchoneta', 'espacio_desplazamiento', 'espacio_salto'],
+    // sin escalera: un departamento de un ambiente no la tiene
   },
   {
     key: 'gimnasio', label: 'Gimnasio completo', icono: 'ph-barbell',
