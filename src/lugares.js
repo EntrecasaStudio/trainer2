@@ -36,8 +36,10 @@ export const LUGARES_BUILTIN = [
   {
     id: 'CASA', nombre: 'Casa', corto: 'Casa', badge: 'CASA',
     color: '#30D158', icono: 'ph-house-line', builtin: true,
-    equipo: ['mancuernas', 'kettlebell', 'discos', 'trx', 'bandas', 'loop_band',
-             'chaleco', 'tobilleras', 'ab_wheel', 'sliders', 'cajon', 'colchoneta',
+    // 'barra' y 'escaleras' se sumaron en diciembre de 2026. La barra cambia el
+    // techo de carga, que era el problema de fondo del entrenamiento en casa.
+    equipo: ['mancuernas', 'kettlebell', 'discos', 'barra', 'trx', 'bandas', 'loop_band',
+             'chaleco', 'tobilleras', 'ab_wheel', 'sliders', 'cajon', 'escaleras', 'colchoneta',
              'espacio_desplazamiento', 'espacio_salto'],
   },
   {

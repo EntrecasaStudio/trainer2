@@ -1270,7 +1270,9 @@ export const EJERCICIOS_CATALOGO = [
   {
     nombre: 'Remo',
     grupo: 'Espalda', tipo: 'funcional', usaPeso: true,
-    equipo: [['kettlebell', 'mancuernas']],
+    // El remo con barra inclinado es de los pocos ejercicios de barra viables
+    // sin rack: sale del piso y el fallo es soltarla.
+    equipo: [['kettlebell', 'mancuernas', 'barra']],
     musculos: 'Dorsal ancho, Romboides, Bíceps',
     tags: 'Bent over row, Single arm dumbbell row, Dumbbell row',
     descripcion: 'Inclinado con una mano y rodilla apoyadas en el banco (o una mano en la pierna), la otra sostiene la mancuerna o kettlebell. Tirá la pesa hacia la cadera llevando el codo atrás y arriba, apretando el omóplato. Bajá controlado. Trabaja dorsal ancho, romboides y bíceps de forma unilateral, permitiendo corregir asimetrías. (Bent Over Row)'
@@ -1987,6 +1989,64 @@ export const EJERCICIOS_CATALOGO = [
     musculos: 'Pectoral mayor (superior), Deltoides anterior',
     tags: 'Low to high cable fly band, Banded low to high chest fly',
     descripcion: 'Banda anclada BAJA detrás tuyo, una manija en cada mano con los brazos abajo y abiertos, codos levemente flexionados y fijos. Llevá las manos de abajo hacia arriba y adelante hasta juntarlas a la altura de la cara, como si abrazaras hacia arriba. Es el complemento de aducción del press inclinado: trabaja la porción clavicular en acortamiento. Los errores: flexionar los codos y convertirlo en un press, terminar el recorrido a la altura del pecho en vez de arriba, y encoger los hombros. (Low to High Band Fly)'
+  },
+
+  // ── BARRA SIN RACK Y ESCALERA ───────────────────────────────────────────
+  // Dos análisis coincidieron en qué es viable levantando la barra del piso,
+  // sin rack ni banco, y en qué descartar: back squat (habría que subirla a
+  // la espalda con una cargada y no hay salida si fallás) y press de banca o
+  // floor press con barra (con discos la barra te atrapa sobre el esternón).
+  //
+  // Los dos pusieron el hip thrust con barra primero: carga el glúteo en su
+  // punto de mayor fuerza, no depende del equilibrio y el agarre no limita.
+  // NUNCA al fallo con barra sin rack.
+  {
+    nombre: 'Hip thrust con barra',
+    grupo: 'Glúteos', tipo: 'funcional', usaPeso: true,
+    equipo: [['barra'], ['cajon', 'escaleras', 'banco_plano']],
+    musculos: 'Glúteo mayor, Isquiotibiales, Cuádriceps',
+    tags: 'Barbell hip thrust, Hip thrust',
+    descripcion: 'Sentada en el piso con la espalda contra un cajón, dos escalones o un banco de 35 a 45 cm, pegado a la pared y que no se deslice. Rodá la barra sobre las piernas hasta el pliegue de la cadera, con una almohadilla o colchoneta doblada encima. El borde inferior de las escápulas apoya en el borde del apoyo. Empujá la cadera arriba hasta extender, con las tibias verticales, el mentón recogido y las costillas abajo: la lumbar NO se arquea. Para salir, bajá la cadera y rodá la barra hacia los muslos. Los discos tienen que ser del mismo diámetro y con collares, o la barra rueda. Un sillón blando o con ruedas no sirve: si cede a mitad de serie te caés con la barra encima. Cortá en 1 o 2 repeticiones de reserva. (Barbell Hip Thrust)'
+  },
+  {
+    nombre: 'Hip thrust a una pierna con barra',
+    grupo: 'Glúteos', tipo: 'funcional', usaPeso: true,
+    equipo: [['barra'], ['cajon', 'escaleras', 'banco_plano']],
+    musculos: 'Glúteo mayor, Isquiotibiales',
+    tags: 'Single leg barbell hip thrust, Unilateral hip thrust',
+    descripcion: 'Igual que el hip thrust con barra pero empujando con una sola pierna, la otra extendida en el aire o con la rodilla al pecho. Es la forma de que una barra de 20 kg sin discos siga siendo carga útil: 20 kg sobre una pierna, más el chaleco, es bastante estímulo. Misma preparación: apoyo firme contra la pared, almohadilla en la cadera, escápulas en el borde. Cuidá que la pelvis no rote hacia el lado de la pierna libre. (Single-Leg Barbell Hip Thrust)'
+  },
+  {
+    nombre: 'Sentadilla zercher',
+    grupo: 'Piernas', tipo: 'funcional', usaPeso: true,
+    equipo: [['barra']],
+    musculos: 'Cuádriceps, Glúteos, Erector espinal, Core',
+    tags: 'Zercher squat, Zercher',
+    descripcion: 'La barra va en el hueco de los codos, contra el pecho. Para levantarla, apoyala primero en un cajón o silla a la altura de los codos en vez de subirla desde el piso. Poné una toalla o espuma en el pliegue del codo. Bajá a sentadilla con el torso algo inclinado y subí. Es la sentadilla con barra que SÍ se puede hacer sin rack: si fallás, te sentás y apoyás la barra en los muslos o en el cajón, que es la salida que el back squat no tiene. Carga más la lumbar que una sentadilla frontal porque el torso se inclina más. Cortá en 2 o 3 repeticiones de reserva. (Zercher Squat)'
+  },
+  {
+    nombre: 'Zancada reversa en landmine',
+    grupo: 'Piernas', tipo: 'funcional', usaPeso: true,
+    equipo: [['barra']],
+    musculos: 'Cuádriceps, Glúteo mayor, Isquiotibiales',
+    tags: 'Landmine reverse lunge, Landmine lunge',
+    descripcion: 'Un extremo de la barra encajado en una esquina, sobre una toalla y con algo que lo tope para que no se escape. Agarrá el otro extremo con las dos manos a la altura del pecho. Dá un paso atrás a zancada reversa y volvé. La barra en diagonal te ayuda a no perder el eje, así que el equilibrio deja de cortar la serie antes que la pierna: es la única forma de cargar tren inferior UNILATERAL con la barra. Ojo: la carga efectiva es bastante menor que el peso de la barra, porque un extremo queda apoyado. (Landmine Reverse Lunge)'
+  },
+  {
+    nombre: 'Elevación de talones en escalón',
+    grupo: 'Piernas', tipo: 'funcional', usaPeso: true,
+    equipo: [['escaleras', 'cajon']],
+    musculos: 'Gemelos, Sóleo',
+    tags: 'Single leg calf raise full ROM step, Deficit calf raise',
+    descripcion: 'Con la punta del pie en el borde de un escalón y el talón colgando por debajo, bajá el talón todo lo que dé y subí a la punta. A una pierna, con kettlebell en la mano libre o chaleco, y bajada de 3 segundos. Lo que lo distingue de hacerlo en el piso es el RANGO: el talón por debajo del escalón estira el gemelo en un recorrido que el piso no permite, y ahí está casi todo el estímulo. Agarrate del pasamanos para que el equilibrio no corte la serie. Con la rodilla estirada pega más en el gemelo, con la rodilla algo flexionada más en el sóleo. Subí la carga de a poco: el Aquiles se adapta más lento que el músculo. (Single-Leg Calf Raise, Full ROM)'
+  },
+  {
+    nombre: 'Sprint de escalera',
+    grupo: 'HIIT', tipo: 'funcional', usaPeso: false,
+    equipo: [['escaleras']],
+    musculos: 'Cuádriceps, Glúteos, Gemelos, Cardiovascular',
+    tags: 'Stair sprints, Stair running',
+    descripcion: 'Subí la escalera rápido y BAJÁ CAMINANDO. Repetí por rondas. Eleva mucho la frecuencia cardíaca sin el impacto de los saltos, así que sirve de HIIT cuando no se puede saltar. La bajada es el momento de mayor carga en la rodilla y de mayor riesgo de caída: nunca corriendo. Apoyá el pie completo, no sólo la punta, con calzado antideslizante y nunca descalzo ni en medias. La progresión es por volumen: más subidas o más rondas, no más velocidad. (Stair Sprints)'
   },
 ];
 

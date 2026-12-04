@@ -57,6 +57,8 @@ export const FAMILIAS = {
   'Empuje de cadera en cajon': 'hip_thrust',
   'Hip thrust a una pierna': 'hip_thrust',
   'Puente rana con peso': 'hip_thrust',
+  'Hip thrust con barra': 'hip_thrust',
+  'Hip thrust a una pierna con barra': 'hip_thrust',
 
   // abducción de cadera contra banda, de pie o sentada
   'Loop band abducción parada': 'abduccion_banda',
@@ -91,6 +93,7 @@ export const FAMILIAS = {
   // estaban sueltas: la regla dejaba pasar dos de ellas en rutinas vecinas.
   'Déficit reverse lunge': 'zancada_reversa',
   'Zancada reversa deslizante': 'zancada_reversa',
+  'Zancada reversa en landmine': 'zancada_reversa',
   'Zancada reversa con remo': 'zancada_reversa',
   'Zancada reversa con press a un brazo': 'zancada_reversa',
   'Zancada reversa con curl martillo': 'zancada_reversa',
@@ -107,7 +110,15 @@ export const FAMILIAS = {
   'Sentadilla goblet': 'goblet',
   'Sentadilla goblet con press': 'goblet',
   'Sentadilla profunda con pausa': 'goblet',
+  // el zercher es la misma sentadilla con la carga al frente, con otro agarre
+  'Sentadilla zercher': 'goblet',
   'Swing a sentadilla goblet': 'goblet',
+
+  // elevación de talones: el escalón cambia el rango, no el movimiento
+  'Calf raises': 'gemelos',
+  'Elevación de talones a una pierna': 'gemelos',
+  'Elevación de talones en escalón': 'gemelos',
+  'Sumo squat to calf raise': 'gemelos',
 
   // sentadilla profunda en el plano frontal
   'Sentadilla cosaca': 'frontal_profundo',
