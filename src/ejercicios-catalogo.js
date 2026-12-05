@@ -507,7 +507,7 @@ export const EJERCICIOS_CATALOGO = [
     equipo: [['banco_plano'], ['mancuernas', 'barra_z', 'barra']],
     musculos: 'Bíceps, Braquial',
     tags: 'Preacher curl, Incline bench curl',
-    descripcion: 'Sentado en banco inclinado (~45°), brazos colgando atrás del cuerpo con mancuernas. Flexioná los codos subiendo las mancuernas. La posición inclinada estira la cabeza larga del bíceps al inicio, aumentando el rango de activación. Excelente para peak de bíceps. (Preacher Curl)'
+    descripcion: 'Sentado en banco inclinado (~45°), brazos colgando atrás del cuerpo con mancuernas, barra Z o barra. Flexioná los codos subiendo el peso. La posición inclinada estira la cabeza larga del bíceps al inicio, aumentando el rango de activación. Con barra recta la muñeca queda forzada en esa posición, así que si tenés barra Z usá esa; con mancuernas el problema no existe porque cada mano gira libre. Excelente para peak de bíceps. (Preacher Curl)'
   },
   {
     nombre: 'Biceps alto en polea',
@@ -596,7 +596,7 @@ export const EJERCICIOS_CATALOGO = [
     equipo: [['mancuernas', 'kettlebell', 'discos', 'barra']],
     musculos: 'Glúteos, Isquiotibiales',
     tags: 'glute bridge, hip thrust, puente de gluteos',
-    descripcion: 'Acostado boca arriba con las rodillas flexionadas y los pies en el piso, colocá una kettlebell o plato sobre el abdomen bajo. Empujá la cadera hacia arriba apretando los glúteos al tope. Bajá controlado sin tocar el piso. Variante sin cajón del hip thrust.'
+    descripcion: 'Acostado boca arriba con las rodillas flexionadas y los pies en el piso, colocá una kettlebell, un disco o una barra sobre el pliegue de la cadera. Empujá la cadera hacia arriba apretando los glúteos al tope. Bajá controlado sin tocar el piso. Con barra sostenela con las dos manos y poné algo acolchado entre la barra y la cadera: sin eso el hueso se come toda la carga y vas a frenar por dolor antes que por glúteo. Variante sin cajón del hip thrust.'
   },
   {
     nombre: 'Gluteos patada en polea',
@@ -1562,7 +1562,7 @@ export const EJERCICIOS_CATALOGO = [
     equipo: [['kettlebell', 'mancuernas', 'barra']],
     musculos: 'Isquiotibiales, Glúteos, Dorsal ancho, Romboides',
     tags: 'Romanian deadlift to row, RDL to row',
-    descripcion: 'Peso muerto rumano bilateral con dos kettlebells, dos mancuernas o una barra. En la posición baja, hacé un remo con ambos brazos tirando los codos hacia atrás. Bajá los pesos, volvé a parado y repetí. Cadena posterior + espalda en un combo eficiente. CUÁNTO PESO CARGAR, que depende del implemento: con DOS mancuernas o kettlebells cargá el peso de UNA, porque cada brazo mueve una sola y es el remo el que limita. Con BARRA cargá el total, porque los dos brazos mueven el mismo implemento. (Romanian Deadlift to Row)'
+    descripcion: 'Peso muerto rumano bilateral, con dos mancuernas, dos kettlebells o una barra. De pie con el peso a la altura de los muslos, llevá la cadera atrás y bajá hasta media canilla con la espalda recta y las rodillas apenas flexionadas. Abajo, con el torso casi paralelo al piso, hacé un remo tirando los codos hacia atrás, estirá de nuevo los brazos y recién entonces volvé a parado apretando los glúteos. Cadena posterior + espalda en un combo eficiente. Con mancuernas o kettlebells las manos cuelgan libres a los costados de las piernas y el remo llega más atrás; con barra el peso roza los muslos en la bajada y el remo termina cuando la barra toca el abdomen, así que el recorrido de espalda es más corto. Cargá el peso de UNA mancuerna o kettlebell cuando usás dos, no la suma: cada brazo mueve una sola y es el remo el que limita. Con barra cargá el total, porque los dos brazos mueven el mismo implemento. (Romanian Deadlift to Row)'
   },
   {
     nombre: 'Zancada reversa con remo',
