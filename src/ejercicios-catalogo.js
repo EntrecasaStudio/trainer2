@@ -1270,9 +1270,7 @@ export const EJERCICIOS_CATALOGO = [
   {
     nombre: 'Remo',
     grupo: 'Espalda', tipo: 'funcional', usaPeso: true,
-    // El remo con barra inclinado es de los pocos ejercicios de barra viables
-    // sin rack: sale del piso y el fallo es soltarla.
-    equipo: [['kettlebell', 'mancuernas', 'barra']],
+    equipo: [['kettlebell', 'mancuernas']],
     musculos: 'Dorsal ancho, Romboides, Bíceps',
     tags: 'Bent over row, Single arm dumbbell row, Dumbbell row',
     descripcion: 'Inclinado con una mano y rodilla apoyadas en el banco (o una mano en la pierna), la otra sostiene la mancuerna o kettlebell. Tirá la pesa hacia la cadera llevando el codo atrás y arriba, apretando el omóplato. Bajá controlado. Trabaja dorsal ancho, romboides y bíceps de forma unilateral, permitiendo corregir asimetrías. (Bent Over Row)'
@@ -1560,10 +1558,11 @@ export const EJERCICIOS_CATALOGO = [
   {
     nombre: 'Peso muerto rumano con remo',
     grupo: 'Piernas', tipo: 'funcional', usaPeso: true,
-    equipo: [['kettlebell', 'mancuernas']],
+    // Las dos mitades son movimientos de barra: el rumano y el remo inclinado.
+    equipo: [['kettlebell', 'mancuernas', 'barra']],
     musculos: 'Isquiotibiales, Glúteos, Dorsal ancho, Romboides',
     tags: 'Romanian deadlift to row, RDL to row',
-    descripcion: 'Peso muerto rumano bilateral con dos kettlebells o mancuernas. En la posición baja, hacé un remo con ambos brazos tirando los codos hacia atrás. Bajá los pesos, volvé a parado y repetí. Cadena posterior + espalda en un combo eficiente. Cargá el peso de UNA mancuerna, no la suma: la pierna sostiene las dos, pero cada brazo mueve una sola y es ese movimiento el que limita. (Romanian Deadlift to Row)'
+    descripcion: 'Peso muerto rumano bilateral con dos kettlebells o mancuernas. En la posición baja, hacé un remo con ambos brazos tirando los codos hacia atrás. Bajá los pesos, volvé a parado y repetí. Cadena posterior + espalda en un combo eficiente. CUÁNTO PESO CARGAR, que depende del implemento: con DOS mancuernas o kettlebells cargá el peso de UNA, porque cada brazo mueve una sola y es el remo el que limita. Con BARRA cargá el total, porque los dos brazos mueven el mismo implemento. (Romanian Deadlift to Row)'
   },
   {
     nombre: 'Zancada reversa con remo',
@@ -2047,6 +2046,15 @@ export const EJERCICIOS_CATALOGO = [
     musculos: 'Cuádriceps, Glúteos, Gemelos, Cardiovascular',
     tags: 'Stair sprints, Stair running',
     descripcion: 'Subí la escalera rápido y BAJÁ CAMINANDO. Repetí por rondas. Eleva mucho la frecuencia cardíaca sin el impacto de los saltos, así que sirve de HIIT cuando no se puede saltar. La bajada es el momento de mayor carga en la rodilla y de mayor riesgo de caída: nunca corriendo. Apoyá el pie completo, no sólo la punta, con calzado antideslizante y nunca descalzo ni en medias. La progresión es por volumen: más subidas o más rondas, no más velocidad. (Stair Sprints)'
+  },
+
+  {
+    nombre: 'Remo con barra',
+    grupo: 'Espalda', tipo: 'funcional', usaPeso: true,
+    equipo: [['barra']],
+    musculos: 'Dorsal ancho, Romboides, Trapecio medio, Bíceps',
+    tags: 'Barbell bent over row, Pendlay row',
+    descripcion: 'De pie con la barra en el piso, pies al ancho de caderas. Llevá la cadera atrás e incliná el torso hasta quedar casi paralelo al piso, con la espalda recta. Tirá la barra hacia el ombligo llevando los codos atrás y apretando los omóplatos. Bajá controlado. Es de los pocos ejercicios de barra viables sin rack: sale del piso y, si no completás una repetición, la salida es soltarla. Los errores: levantar el torso para ayudarse con el impulso, redondear la espalda baja, y tirar con los brazos en vez de con la espalda. La variante Pendlay apoya la barra en el piso entre repeticiones y arranca cada una desde parado. Cortá en 1 o 2 repeticiones de reserva: acá el fallo es técnico (la espalda se redondea) y llega antes que el muscular. (Barbell Bent Over Row)'
   },
 ];
 

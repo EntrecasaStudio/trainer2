@@ -78,6 +78,10 @@ export const FAMILIAS = {
   'Curl de isquios deslizante': 'curl_isquios',
   'Curl femoral': 'curl_isquios',
 
+  // tracción horizontal inclinada: cambia el implemento, no el movimiento
+  'Remo': 'remo_horizontal',
+  'Remo con barra': 'remo_horizontal',
+
   // curl de bíceps con agarre neutro
   'Bíceps curl martillo': 'curl_martillo',
   'Zancada reversa con curl martillo': 'curl_martillo',
