@@ -39,8 +39,8 @@ export const LUGARES_BUILTIN = [
     // 'barra' y 'escaleras' se sumaron en diciembre de 2026. La barra cambia el
     // techo de carga, que era el problema de fondo del entrenamiento en casa.
     equipo: ['mancuernas', 'kettlebell', 'discos', 'barra', 'trx', 'bandas', 'loop_band',
-             'chaleco', 'tobilleras', 'ab_wheel', 'sliders', 'cajon', 'escaleras', 'colchoneta',
-             'espacio_desplazamiento', 'espacio_salto'],
+             'chaleco', 'tobilleras', 'ab_wheel', 'sliders', 'cajon', 'escaleras', 'cuerda',
+             'colchoneta', 'espacio_desplazamiento', 'espacio_salto'],
   },
   {
     id: 'URUGUAY', nombre: '🇺🇾 Uruguay', corto: '🇺🇾', badge: '🇺🇾',

@@ -9,7 +9,7 @@ Las marcadas [MODIFICADA] difieren del seed.js (el usuario las editó desde la a
   C2 PECHO·HOMBROS: Floor press (2x10), Press militar (2x10), Flexiones declinadas (2x10)
   C3 HOMBROS·TRÍCEPS: Press militar suave con kettlebell (2x12), Vuelos laterales (2x12), Déficit reverse lunge (2x15)
   C4 CORE·PIERNAS: Ab wheel (2x8), Plancha (2x25s), Puente rana con peso (2x25)
-  C5 HIIT: Jumping jacks (4x25), Mountain climbers (4x15), Burpees (4x6)
+  C5 HIIT: Saltar la cuerda (4x35s), Mountain climbers (4x15), Burpees (4x6)
 
 ## Casa Press B — Nat
   C1 PIERNAS·GLÚTEOS: Elevated side leg lifts (2x12), Déficit reverse lunge (2x10), Step-up alto con inclinación (2x10)
@@ -30,7 +30,7 @@ Las marcadas [MODIFICADA] difieren del seed.js (el usuario las editó desde la a
   C2 PECHO·HOMBROS: Flexiones declinadas (2x12), Press militar (2x10), TRX chest press (2x12)
   C3 HOMBROS·TRÍCEPS: Press militar suave con kettlebell (2x12), Zancada cruzada con vuelo lateral (2x10), Fondos en banco (2x15)
   C4 CORE·PIERNAS: Plancha estrella con peso (2x6), Bird-dog (2x10), Puente de glúteo con banda en rodillas (2x15)
-  C5 HIIT: Burpees (4x6), Jumping jacks (4x25), Estocada con salto (4x8)
+  C5 HIIT: Burpees (4x6), Saltar la cuerda (4x35s), Estocada con salto (4x8)
 
 ## Casa Press E — Nat [MODIFICADA]
   C1 PIERNAS·GLÚTEOS: Hip thrust a una pierna (2x10), Sumo squat to calf raise (2x12), Sentadilla búlgara (2x10)
@@ -142,4 +142,4 @@ Las marcadas [MODIFICADA] difieren del seed.js (el usuario las editó desde la a
   C2 PECHO·HOMBROS: TRX chest press (2x12), Arnold press (2x10), Patada de glúteo con tobillera (2x10)
   C3 HOMBROS·TRÍCEPS: Extensión de triceps sobre cabeza (2x10), Elevaciones de hombro adelante (2x12), Banda triceps pushdown (2x15)
   C4 CORE·PIERNAS: Plancha commando (2x25s), Toe touch con descenso de piernas (2x10), Standing weighted hip abduction (2x15)
-  C5 HIIT: Estocada con salto (4x8), Saltos laterales (4x20), Jumping jacks (4x8)
+  C5 HIIT: Estocada con salto (4x8), Saltos laterales (4x20), Saltar la cuerda (4x35s)

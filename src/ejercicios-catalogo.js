@@ -672,6 +672,16 @@ export const EJERCICIOS_CATALOGO = [
     descripcion: 'Parado frente a un cajón pliométrico, flexionar rodillas y saltar explosivamente aterrizando con ambos pies arriba del cajón. Pararse completamente y bajar con control. Trabaja potencia de piernas, glúteos y coordinación. (Box Jump)'
   },
   {
+    nombre: 'Saltar la cuerda',
+    grupo: 'HIIT', tipo: 'funcional', usaPeso: false,
+    // Pide 'espacio_salto' además de la cuerda: necesita techo alto para que la
+    // cuerda pase por arriba, y es el ejercicio más ruidoso del circuito.
+    equipo: [['cuerda'], ['espacio_salto']],
+    musculos: 'Gemelos, Sóleo, Cuádriceps, Antebrazos',
+    tags: 'Jump rope, Skipping',
+    descripcion: 'De pie, la cuerda detrás de los talones. Girala con las muñecas —no con los hombros— y saltá apenas lo necesario para que pase, cayendo sobre el metatarso con las rodillas blandas y los talones sin tocar el piso. Los codos quedan cerca del cuerpo. Se mide por tiempo, no por saltos: si te trabás, seguí contando. Es el acondicionamiento más eficiente que entra en un bolsillo, y a diferencia de los jumping jacks se gradúa con la velocidad del giro en vez de con la cantidad. (Jump Rope)'
+  },
+  {
     nombre: 'Saltos laterales',
     grupo: 'HIIT', tipo: 'funcional', usaPeso: false,
     equipo: [['espacio_salto']],

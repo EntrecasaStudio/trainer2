@@ -127,7 +127,7 @@ export const PRESETS_EQUIPO = [
     key: 'casa_equipada', label: 'Casa equipada', icono: 'ph-house-line',
     detalle: 'Lo que hay en Casa hoy',
     equipo: ['mancuernas', 'kettlebell', 'discos', 'trx', 'bandas', 'loop_band', 'chaleco',
-             'tobilleras', 'ab_wheel', 'cajon', 'colchoneta', 'espacio_desplazamiento', 'espacio_salto'],
+             'tobilleras', 'ab_wheel', 'cajon', 'cuerda', 'colchoneta', 'espacio_desplazamiento', 'espacio_salto'],
     // sin escalera: un departamento de un ambiente no la tiene
   },
   {
