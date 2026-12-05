@@ -8,7 +8,7 @@ Las marcadas [MODIFICADA] difieren del seed.js (el usuario las editó desde la a
   C2 PECHO: Floor press (2x10), Flexiones (2x12), Banda cruce bajo a alto (2x15)
   C3 HOMBROS·TRÍCEPS: Press militar (2x10), Fondos en banco (2x12), Vuelos laterales (2x12)
   C4 CORE·BÍCEPS: Ab wheel (2x10), Plancha oscilante en codos (2x30s), Bíceps curl en equilibrio (2x10)
-  C5 HIIT: Mountain climbers (4x20), Burpees (4x8), Jumping jacks (4x30)
+  C5 HIIT: Mountain climbers (4x20), Burpees (4x8), Saltar la cuerda (4x40s)
 
 ## Casa Press B — Lean [MODIFICADA]
   C1 PIERNAS·ESPALDA: Caminata de granjero (2x12), Pistol squat (2x8), Sentadilla búlgara (2x10)
@@ -29,7 +29,7 @@ Las marcadas [MODIFICADA] difieren del seed.js (el usuario las editó desde la a
   C2 PECHO: TRX chest press (2x12), Flexiones declinadas (2x12), Floor press (2x8)
   C3 HOMBROS·TRÍCEPS: Tríceps alto en TRX a un brazo (2x12), Arnold press (2x10), Extensión de tríceps con banda (2x15)
   C4 CORE·BÍCEPS: Crunch oblicuo a una pierna (2x12), Toe touch con disco (2x30s), Bíceps curl concentrado (2x10)
-  C5 HIIT: Burpees (4x8), Jumping jacks (4x30), Estocada con salto (4x8)
+  C5 HIIT: Burpees (4x8), Saltar la cuerda (4x40s), Estocada con salto (4x8)
 
 ## Casa Press E — Lean [MODIFICADA]
   C1 PIERNAS·ESPALDA: Sentadilla goblet (2x10), Step up (2x12), TRX face pull (2x15)
@@ -92,7 +92,7 @@ Las marcadas [MODIFICADA] difieren del seed.js (el usuario las editó desde la a
   C2 PECHO: Flexiones explosivas (2x8), Banda fly de pecho a un brazo (2x12), Banda cruce bajo a alto (2x15)
   C3 HOMBROS·TRÍCEPS: Arnold press (2x8), Extensión de tríceps con banda (2x10), Vuelo lateral inclinado (2x12)
   C4 CORE·BÍCEPS: Pallof press (2x10), Crunch oblicuo a una pierna (2x12), Bíceps curl con banda (2x10)
-  C5 HIIT: Mountain climbers (4x20), Burpees (4x8), Jumping jacks (4x30)
+  C5 HIIT: Mountain climbers (4x20), Burpees (4x8), Saltar la cuerda (4x40s)
 
 ## Casa Press H — Lean
   C1 PIERNAS·ESPALDA: Sentadilla con remo en TRX (2x12), Step up (2x12), TRX face pull (2x15)

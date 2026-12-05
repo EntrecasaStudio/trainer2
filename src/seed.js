@@ -2710,6 +2710,27 @@ function migrateCompoundExercises() {
   ['Casa Pull B — Nat', 1, 1, 'Sentadilla goblet', 'Sentadilla zercher', 2, '8'],
   ['Casa Pull G — Nat', 2, 0, 'Remo', 'Remo con barra', 2, '10'],
   ['Casa Pull A — Nat', 2, 1, 'Bíceps curl', 'Bíceps curl con barra', 2, '10'],
+  // ── Saltar la cuerda en los HIIT (diciembre 2026) ─────────────────────────
+  // Los 'Jumping jacks' estaban en los índices 0, 3, 6, 9, 12 y 15 del anillo
+  // en LAS DOS rotaciones: separación de 3 exacta, que es el patrón mechado
+  // máximo que permite la regla de adyacencia. No había que inventar nada, sólo
+  // quedarse con la mitad.
+  //
+  // La cuerda toma los índices 0, 6 y 12 (los Press A/D/G) y los jumping jacks
+  // se quedan con 3, 9 y 15 (los Pull B/E/H). Las dos familias terminan con
+  // separación mínima de 6. Se reemplazan jumping jacks y no otra cosa porque
+  // cumplen el mismo rol —cardio continuo sin técnica— y la cuerda lo hace
+  // mejor: se gradúa con la velocidad del giro en vez de con la cantidad.
+  // Quedan los tres de Pull porque no necesitan equipo: si la cuerda no está a
+  // mano, esa sesión no se queda sin su bloque continuo.
+  //
+  // El impacto no sube: los jumping jacks también son salto.
+  ['Casa Press A — Lean', 4, 2, 'Jumping jacks', 'Saltar la cuerda', 4, '40s'],
+  ['Casa Press D — Lean', 4, 1, 'Jumping jacks', 'Saltar la cuerda', 4, '40s'],
+  ['Casa Press G — Lean', 4, 2, 'Jumping jacks', 'Saltar la cuerda', 4, '40s'],
+  ['Casa Press A — Nat', 4, 0, 'Jumping jacks', 'Saltar la cuerda', 4, '35s'],
+  ['Casa Press D — Nat', 4, 1, 'Jumping jacks', 'Saltar la cuerda', 4, '35s'],
+  ['Casa Press G — Nat', 4, 2, 'Jumping jacks', 'Saltar la cuerda', 4, '35s'],
   ];
 
   let changed = false;
