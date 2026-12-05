@@ -49,13 +49,13 @@ Las marcadas [MODIFICADA] difieren del seed.js (el usuario las editó desde la a
 ## Casa Pull A — Nat [MODIFICADA]
   C1 PIERNAS·GLÚTEOS: Curl de isquios deslizante (2x10), Elevated side reaches (2x12), Sentadilla búlgara (2x10)
   C2 PIERNAS·CORE: Peso muerto a una pierna (2x10), Empuje de cadera (2x15), Renegade row (2x10)
-  C3 ESPALDA·BÍCEPS: TRX row (2x15), Bíceps curl (2x12), TRX face pull (2x15)
+  C3 ESPALDA·BÍCEPS: TRX row (2x15), Bíceps curl con barra (2x10), TRX face pull (2x15)
   C4 CORE·TRÍCEPS: Ab wheel (2x6), Banda pull-apart (2x20), Tríceps alto en TRX (2x12)
   C5 HIIT: Sentadilla con salto (4x8), Bear crawl (4x8m), Saltos laterales (4x20)
 
 ## Casa Pull B — Nat [MODIFICADA]
   C1 PIERNAS·GLÚTEOS: Sumo squat to RDL (2x10), Calf raises (2x15), Zancada reversa con remo (2x10)
-  C2 PIERNAS·CORE: Hip thrust a una pierna (2x12), Sentadilla goblet (2x12), Abs complex (2x25s)
+  C2 PIERNAS·CORE: Hip thrust a una pierna (2x12), Sentadilla zercher (2x8), Abs complex (2x25s)
   C3 ESPALDA·BÍCEPS: Remo (2x10), Pull-through con banda (2x15), TRX face pull (2x12)
   C4 CORE·TRÍCEPS: Pallof press (2x10), French press (2x12), Remo alto en TRX (2x12)
   C5 HIIT: Activación glúteo con loop band (4x15), Jumping jacks (4x25), Estocada con salto (4x8)
@@ -91,12 +91,12 @@ Las marcadas [MODIFICADA] difieren del seed.js (el usuario las editó desde la a
 ## Casa Pull G — Nat [MODIFICADA]
   C1 PIERNAS·GLÚTEOS: Sumo squat to RDL (2x10), Abducción con pausa (2x10), Zancadas (2x10)
   C2 PIERNAS·CORE: Sentadilla búlgara (2x15), Espinales con disco (2x12), Pull-through con banda (2x15)
-  C3 ESPALDA·BÍCEPS: Remo (2x12), Bíceps curl en TRX (2x10), TRX face pull (2x15)
+  C3 ESPALDA·BÍCEPS: Remo con barra (2x10), Bíceps curl en TRX (2x10), TRX face pull (2x15)
   C4 CORE·TRÍCEPS: Hollow body (2x25s), Patada de tríceps con mancuerna (2x12), Remo alto en TRX (2x12)
   C5 HIIT: Tuck jumps (4x8), Saltos laterales (4x20), Mountain climbers (4x15)
 
 ## Casa Press H — Nat
-  C1 PIERNAS·GLÚTEOS: Sentadilla profunda con pausa (2x10), Calf raises (2x15), Hip thrust a una pierna (2x10)
+  C1 PIERNAS·GLÚTEOS: Sentadilla profunda con pausa (2x10), Calf raises (2x15), Hip thrust con barra (2x10)
   C2 PECHO·HOMBROS: Floor press (2x10), Press militar (2x10), Flexiones declinadas (2x10)
   C3 HOMBROS·TRÍCEPS: Zancada reversa con press a un brazo (2x8), Vuelos laterales (2x12), Fondos en banco (2x12)
   C4 CORE·PIERNAS: Plancha lateral (2x25s), Bird-dog (2x10), Zancada lateral con TRX (2x12)
@@ -118,7 +118,7 @@ Las marcadas [MODIFICADA] difieren del seed.js (el usuario las editó desde la a
 
 ## Casa Pull H — Nat [MODIFICADA]
   C1 PIERNAS·GLÚTEOS: Peso muerto a una pierna con remo (2x10), Elevated side reaches (2x12), Zancada lateral con goblet (2x12)
-  C2 PIERNAS·CORE: Sentadilla con press Pallof (2x10), Copenhague (2x15), Empuje de cadera en piso con peso (2x15)
+  C2 PIERNAS·CORE: Sentadilla con press Pallof (2x10), Copenhague (2x15), Patada de glúteo con tobillera (2x15)
   C3 ESPALDA·BÍCEPS: TRX row (2x15), Bíceps curl martillo (2x10), Dominadas australianas (2x12)
   C4 CORE·TRÍCEPS: Dead bug (2x10), French press en puente de glúteos (2x12), Banda pull-apart (2x20)
   C5 HIIT: Jumping jacks (4x25), Estocada con salto (4x8), Caminata a plancha (4x8)

@@ -2670,6 +2670,46 @@ function migrateCompoundExercises() {
     ['Casa Press E — Nat', 1, 2, 'Zancada lateral con TRX', 'TRX chest press narrow', 2, '12'],
     ['Casa Press F — Nat', 2, 0, 'Peso muerto a una pierna con TRX', 'Clean con press a un brazo', 2, '12'],
     ['Casa Press I — Nat', 2, 0, 'Pull-through con banda', 'Arranque con mancuerna', 2, '12'],
+  // ── Barra de 20 kg con discos olímpicos (diciembre 2026) ──────────────────
+  // Los discos son olímpicos y van en pares de 15/10/5/2,5: la barra carga de
+  // 20 a 85 kg en saltos de 5 kg, sin huecos. Eso convierte el problema de
+  // Casa —el techo de carga— en un no problema para el tren inferior.
+  //
+  // Casi todos estos parches CAMBIAN EL IMPLEMENTO EN EL MISMO SLOT, no agregan
+  // ejercicios: la familia se queda donde estaba y la adyacencia no se mueve.
+  // Subir el techo donde ya había un patrón vale más que meter un patrón nuevo.
+  //
+  // Lo que NO se agrega, a propósito: sentadilla con barra (sin rack hay que
+  // cargársela a la espalda desde el piso, que a 60 kg no es una opción) y
+  // press de banca con barra (sin banco). El catálogo ya los excluye de Casa
+  // por equipamiento; esto queda acá escrito para no volver a discutirlo.
+
+  // Lean: la sentadilla goblet topea en los 24 kg de la kettlebell; el zercher
+  // se levanta del piso y llega a 85.
+  ['Casa Press A — Lean', 0, 0, 'Sentadilla goblet', 'Sentadilla zercher', 2, '8'],
+  // El remo a un brazo lo limita la mancuerna. El bilateral con barra, no.
+  ['Casa Pull A — Lean', 1, 1, 'Remo', 'Remo con barra', 2, '10'],
+  // Bisagra pesada bilateral: lo único que Casa no tenía de ninguna forma.
+  // Press I es el ÚNICO índice del anillo a distancia >=3 de todas las bisagras
+  // bilaterales de Lean (sumo en Pull B/D/F/J, rumano en Pull G). Verificado
+  // sobre las rutinas reales, no sobre el seed.
+  ['Casa Press I — Lean', 0, 0, 'Swing a sentadilla goblet', 'Peso muerto con barra', 2, '6'],
+  // Lean tenía 2 slots de glúteo directo en 300. Este pasa a cargar de verdad.
+  ['Casa Pull F — Lean', 0, 0, 'Hip thrust a una pierna', 'Hip thrust con barra', 2, '10'],
+  ['Casa Press E — Lean', 3, 2, 'Bíceps curl', 'Bíceps curl con barra', 2, '10'],
+
+  // Nat: el hip thrust es EL ejercicio de glúteo y es el que más se beneficia
+  // de la barra. Su familia hip_thrust ya ocupa 10 de las 20 rutinas y ningún
+  // slot está libre de vecinas, así que no se agrega ninguno: se reemplaza.
+  ['Casa Press H — Nat', 0, 2, 'Hip thrust a una pierna', 'Hip thrust con barra', 2, '10'],
+  // Y el puente de glúteos con peso de Pull H caía a UN día del thrust con
+  // barra. Pull H ya trae una bisagra y tres ejercicios de plano frontal, así
+  // que acá va glúteo directo de baja carga, que no compite con el día previo.
+  // Resuelve el choque Press H <-> Pull H (distancia 1) sin perder el slot de glúteo.
+  ['Casa Pull H — Nat', 1, 2, 'Empuje de cadera en piso con peso', 'Patada de glúteo con tobillera', 2, '15'],
+  ['Casa Pull B — Nat', 1, 1, 'Sentadilla goblet', 'Sentadilla zercher', 2, '8'],
+  ['Casa Pull G — Nat', 2, 0, 'Remo', 'Remo con barra', 2, '10'],
+  ['Casa Pull A — Nat', 2, 1, 'Bíceps curl', 'Bíceps curl con barra', 2, '10'],
   ];
 
   let changed = false;
