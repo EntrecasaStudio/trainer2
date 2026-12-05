@@ -4,6 +4,7 @@ import { router } from '../../router.js';
 import { getMuscleSvgCropped, getMuscleSvg, musculosToGrupoSvg } from '../../utils/muscle-illustrations.js';
 import { inferUsaPeso, usaPesoBase } from '../../utils/inferUsaPeso.js';
 import { getGrupoColor } from '../../utils/format.js';
+import { chipsDeEquipo } from '../../equipamiento.js';
 
 // El primer tag es el nombre en inglés y es lo que se busca en YouTube.
 // Para HIIT no agregamos "how to": en los drills de acondicionamiento ese
@@ -279,6 +280,12 @@ function showDetailModal(data, allowEdit, onChange) {
 
         <div class="ejercicio-attrs">
           ${inferUsaPeso(data.nombre) ? `<span class="attr-chip"><i class="ph ph-barbell"></i> Usa peso</span>` : ''}
+          ${/* Sólo si el ejercicio declara equipo. `[]` significa peso corporal y se
+                muestra; `undefined` —un ejercicio que no está en el catálogo— no se
+                conoce, y decir "Peso corporal" ahí sería inventar. */
+            Array.isArray(data.equipo) ? chipsDeEquipo(data.equipo).map(c =>
+              `<span class="attr-chip attr-chip-equipo"><i class="ph ${c.icono}"></i> ${c.label}</span>`
+            ).join('') : ''}
         </div>
 
         <div class="ejercicio-muscle-section">
