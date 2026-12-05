@@ -1003,7 +1003,7 @@ export const EJERCICIOS_CATALOGO = [
     equipo: [['tobilleras']],
     musculos: 'Glúteos, Isquiotibiales',
     tags: 'Glute kickback, Ankle weight glute kickback, Donkey kick',
-    descripcion: 'En cuatro puntos o apoyada en banco, con tobillera con peso, extendé una pierna hacia atrás y arriba. Apretá glúteos arriba y bajá controlado. Aislamiento de glúteo mayor con resistencia adicional.'
+    descripcion: 'En cuatro puntos o apoyada en banco, con tobillera con peso, extendé una pierna hacia atrás y arriba. Apretá glúteos arriba y bajá controlado. Aislamiento de glúteo mayor con resistencia adicional. (Glute Kickback)'
   },
   {
     nombre: 'Ab wheel',

@@ -4,7 +4,7 @@ Registradas el 2026-08-07. Incluyen modificaciones manuales del usuario.
 Las marcadas [MODIFICADA] difieren del seed.js (el usuario las editó desde la app).
 
 ## Casa Press A — Lean [MODIFICADA]
-  C1 PIERNAS·ESPALDA: Sentadilla goblet (2x12), Zancadas (2x10), TRX row (2x12)
+  C1 PIERNAS·ESPALDA: Sentadilla zercher (2x8), Zancadas (2x10), TRX row (2x12)
   C2 PECHO: Floor press (2x10), Flexiones (2x12), Banda cruce bajo a alto (2x15)
   C3 HOMBROS·TRÍCEPS: Press militar (2x10), Fondos en banco (2x12), Vuelos laterales (2x12)
   C4 CORE·BÍCEPS: Ab wheel (2x10), Plancha oscilante en codos (2x30s), Bíceps curl en equilibrio (2x10)
@@ -35,7 +35,7 @@ Las marcadas [MODIFICADA] difieren del seed.js (el usuario las editó desde la a
   C1 PIERNAS·ESPALDA: Sentadilla goblet (2x10), Step up (2x12), TRX face pull (2x15)
   C2 PECHO: Banda cruce bajo a alto (2x15), TRX archer press (2x10), Banda press de pecho (2x12)
   C3 HOMBROS·TRÍCEPS: Press militar (2x10), French press en puente de glúteos (2x12), Zancada cruzada con vuelo lateral (2x10)
-  C4 CORE·BÍCEPS: Ab wheel (2x10), Caminata a plancha (2x8), Bíceps curl (2x12)
+  C4 CORE·BÍCEPS: Ab wheel (2x10), Caminata a plancha (2x8), Bíceps curl con barra (2x10)
   C5 HIIT: Tuck jumps (4x8), Mountain climbers (4x20), Pasadas de velocidad (4x20m)
 
 ## Casa Press F — Lean [MODIFICADA]
@@ -47,7 +47,7 @@ Las marcadas [MODIFICADA] difieren del seed.js (el usuario las editó desde la a
 
 ## Casa Pull A — Lean [MODIFICADA]
   C1 PIERNAS·CORE: Sentadilla búlgara (2x15), Copenhague (2x15), Renegade row (2x10)
-  C2 ESPALDA: Dominadas australianas (2x12), Remo (2x12), TRX face pull (2x12)
+  C2 ESPALDA: Dominadas australianas (2x12), Remo con barra (2x10), TRX face pull (2x12)
   C3 BÍCEPS·CORE: Bíceps curl en TRX (2x10), Dead bug (2x12), Bíceps curl concentrado (2x12)
   C4 PECHO·TRÍCEPS: Flexiones declinadas (2x12), Banda fly de pecho a un brazo (2x10), French press en puente de glúteos (2x12)
   C5 HIIT: Sentadilla con salto (4x10), Bear crawl (4x8m), Saltos laterales (4x20)
@@ -81,7 +81,7 @@ Las marcadas [MODIFICADA] difieren del seed.js (el usuario las editó desde la a
   C5 HIIT: Burpees (4x8), Jumping jacks (4x30), Estocada con salto (4x8)
 
 ## Casa Pull F — Lean [MODIFICADA]
-  C1 PIERNAS·CORE: Hip thrust a una pierna (2x12), Sentadilla sumo (2x12), Abs complex (2x30s)
+  C1 PIERNAS·CORE: Hip thrust con barra (2x10), Sentadilla sumo (2x12), Abs complex (2x30s)
   C2 ESPALDA: TRX row (2x12), TRX power pull (2x8), TRX face pull (2x10)
   C3 BÍCEPS·CORE: Bíceps curl martillo (2x10), Bird-dog (2x10), Bíceps curl concentrado (2x10)
   C4 PECHO·TRÍCEPS: Flexiones (2x8), Tríceps alto en TRX a un brazo (2x8), Banda press de pecho a un brazo (2x12)
@@ -102,7 +102,7 @@ Las marcadas [MODIFICADA] difieren del seed.js (el usuario las editó desde la a
   C5 HIIT: Caminata a plancha (4x8), Tuck jumps (4x8), Estocada con salto (4x8)
 
 ## Casa Press I — Lean [MODIFICADA]
-  C1 PIERNAS·ESPALDA: Swing a sentadilla goblet (2x10), Sentadilla búlgara (2x10), Remo alto en TRX (2x12)
+  C1 PIERNAS·ESPALDA: Peso muerto con barra (2x6), Sentadilla búlgara (2x10), Remo alto en TRX (2x12)
   C2 PECHO: Aperturas con mancuernas en piso (2x15), Flexiones diamante (2x10), Pullover con mancuerna en piso (2x12)
   C3 HOMBROS·TRÍCEPS: Thruster con kettlebell (2x8), Vuelos laterales (2x12), Fondos en banco (2x12)
   C4 CORE·BÍCEPS: Plancha estrella con peso (2x6), Oscilaciones laterales con disco (2x12), Bíceps curl en TRX (2x10)
