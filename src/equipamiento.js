@@ -186,3 +186,22 @@ export function describirEquipo(grupos) {
     .map(g => g.map(k => EQUIPO_INDEX[k]?.label || k).join(' o '))
     .join(' + ');
 }
+
+const ICONO_CATEGORIA = Object.fromEntries(CATEGORIAS_EQUIPO.map(c => [c.key, c.icono]));
+
+// Un chip por REQUISITO, no por ítem: el O va adentro del chip y el Y es la
+// separación entre chips. Así "Mancuernas o Kettlebells" se lee como una
+// elección y "+ Banco plano" como una condición aparte, que es la diferencia
+// que importa cuando el lugar tiene una de las dos cosas.
+//
+// Un ejercicio sin requisitos dice "Peso corporal" y no "Sin equipamiento":
+// en la ficha de UN ejercicio la frase describe cómo se hace, no una carencia.
+export function chipsDeEquipo(grupos) {
+  if (!Array.isArray(grupos) || grupos.length === 0) {
+    return [{ label: 'Peso corporal', icono: 'ph-person' }];
+  }
+  return grupos.map(grupo => ({
+    label: grupo.map(k => EQUIPO_INDEX[k]?.label || k).join(' o '),
+    icono: ICONO_CATEGORIA[EQUIPO_INDEX[grupo[0]]?.categoria] || 'ph-barbell',
+  }));
+}

@@ -1562,7 +1562,7 @@ export const EJERCICIOS_CATALOGO = [
     equipo: [['kettlebell', 'mancuernas', 'barra']],
     musculos: 'Isquiotibiales, Glúteos, Dorsal ancho, Romboides',
     tags: 'Romanian deadlift to row, RDL to row',
-    descripcion: 'Peso muerto rumano bilateral con dos kettlebells o mancuernas. En la posición baja, hacé un remo con ambos brazos tirando los codos hacia atrás. Bajá los pesos, volvé a parado y repetí. Cadena posterior + espalda en un combo eficiente. CUÁNTO PESO CARGAR, que depende del implemento: con DOS mancuernas o kettlebells cargá el peso de UNA, porque cada brazo mueve una sola y es el remo el que limita. Con BARRA cargá el total, porque los dos brazos mueven el mismo implemento. (Romanian Deadlift to Row)'
+    descripcion: 'Peso muerto rumano bilateral con dos kettlebells, dos mancuernas o una barra. En la posición baja, hacé un remo con ambos brazos tirando los codos hacia atrás. Bajá los pesos, volvé a parado y repetí. Cadena posterior + espalda en un combo eficiente. CUÁNTO PESO CARGAR, que depende del implemento: con DOS mancuernas o kettlebells cargá el peso de UNA, porque cada brazo mueve una sola y es el remo el que limita. Con BARRA cargá el total, porque los dos brazos mueven el mismo implemento. (Romanian Deadlift to Row)'
   },
   {
     nombre: 'Zancada reversa con remo',
