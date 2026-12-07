@@ -20,7 +20,7 @@ export const EJERCICIOS_CATALOGO = [
     equipo: [['barra', 'mancuernas']],
     musculos: 'Isquiotibiales, Glúteos, Erector espinal',
     tags: 'Romanian deadlift, RDL',
-    descripcion: 'De pie con la barra al frente, manos al ancho de hombros. Inclinando el torso hacia adelante manteniendo las piernas casi rectas (ligera flexión), bajá la barra por las piernas hasta sentir estiramiento en femorales. Volvé con la cadera, no la espalda. (Romanian Deadlift)'
+    descripcion: 'De pie con la barra o dos mancuernas al frente, manos al ancho de hombros. Inclinando el torso hacia adelante manteniendo las piernas casi rectas (ligera flexión), bajá la barra por las piernas hasta sentir estiramiento en femorales. Volvé con la cadera, no la espalda. (Romanian Deadlift)'
   },
   {
     nombre: 'Peso muerto con barra',
@@ -415,10 +415,13 @@ export const EJERCICIOS_CATALOGO = [
   {
     nombre: 'Vuelos laterales',
     grupo: 'Hombros', tipo: 'funcional', usaPeso: true,
-    equipo: [['mancuernas', 'discos']],
+    // La banda estaba en la descripción y no en el campo, así que a quien sólo
+    // tiene bandas la app le decía que no podía hacer vuelos laterales. No hay
+    // ninguna otra versión con banda en el catálogo, así que el lugar es este.
+    equipo: [['mancuernas', 'discos', 'bandas']],
     musculos: 'Deltoides lateral, Trapecio',
     tags: 'Lateral raise, Side raise',
-    descripcion: 'De pie con mancuernas, kettlebells o bandas a los costados, levantá los brazos lateralmente hasta la altura de los hombros con leve flexión en los codos. Bajá lento. Trabaja exclusivamente el deltoides lateral. (Lateral Raise)'
+    descripcion: 'De pie con mancuernas o discos a los costados, o con una banda pisada, levantá los brazos lateralmente hasta la altura de los hombros con leve flexión en los codos. Bajá lento. Con peso lo más duro es el principio del recorrido; con banda es el final, porque la resistencia crece cuanto más la estirás. Trabaja exclusivamente el deltoides lateral. (Lateral Raise)'
   },
   {
     nombre: 'Vuelo lateral inclinado',
@@ -458,7 +461,7 @@ export const EJERCICIOS_CATALOGO = [
     equipo: [['mancuernas', 'discos']],
     musculos: 'Deltoides anterior, Pectoral mayor',
     tags: 'Front raise, Dumbbell front raise',
-    descripcion: 'De pie con mancuernas frente al cuerpo, levantá los brazos hacia adelante hasta la altura de los hombros. Bajá controlado. Cada brazo trabaja independiente, corrigiendo desbalances. Puede hacerse alternado o simultáneo. (Dumbbell Front Raise)'
+    descripcion: 'De pie con mancuernas o un disco frente al cuerpo, levantá los brazos hacia adelante hasta la altura de los hombros. Bajá controlado. Cada brazo trabaja independiente, corrigiendo desbalances. Puede hacerse alternado o simultáneo. (Dumbbell Front Raise)'
   },
   {
     nombre: 'Elevaciones de hombro adelante con disco',
@@ -474,7 +477,7 @@ export const EJERCICIOS_CATALOGO = [
     equipo: [['mancuernas', 'discos']],
     musculos: 'Trapecio, Deltoides lateral',
     tags: 'Dumbbell shrugs, Shoulder shrugs',
-    descripcion: 'Encogimiento de hombros, NO es una elevación de deltoides: con mancuernas o barra a los costados, elevá los hombros hacia las orejas sin doblar los codos. Mantené un segundo arriba y bajá lento. Trabaja trapecios superiores. Útil para equilibrar la musculatura del cuello y parte alta de la espalda. (Dumbbell Shrugs)'
+    descripcion: 'Encogimiento de hombros, NO es una elevación de deltoides: con mancuernas o discos a los costados, elevá los hombros hacia las orejas sin doblar los codos. Mantené un segundo arriba y bajá lento. Trabaja trapecios superiores. Útil para equilibrar la musculatura del cuello y parte alta de la espalda. (Dumbbell Shrugs)'
   },
   {
     nombre: 'Arnold press',
@@ -491,7 +494,7 @@ export const EJERCICIOS_CATALOGO = [
     equipo: [['barra', 'barra_z']],
     musculos: 'Bíceps, Braquial, Antebrazo',
     tags: 'Barbell bicep curl',
-    descripcion: 'De pie con la barra en agarre supino, codos pegados al cuerpo. Flexioná los codos subiendo la barra hacia el pecho sin mover los hombros. Bajá lento controlando la extensión. Trabaja cabeza larga y corta del bíceps braquial. (Barbell Bicep Curl)'
+    descripcion: 'De pie con la barra —recta o Z— en agarre supino, codos pegados al cuerpo. Flexioná los codos subiendo la barra hacia el pecho sin mover los hombros. Bajá lento controlando la extensión. Trabaja cabeza larga y corta del bíceps braquial. (Barbell Bicep Curl)'
   },
   {
     nombre: 'Bíceps curl martillo',
@@ -531,7 +534,7 @@ export const EJERCICIOS_CATALOGO = [
     equipo: [['mancuernas', 'kettlebell', 'discos']],
     musculos: 'Tríceps',
     tags: 'Overhead triceps extension, Kettlebell overhead triceps extension',
-    descripcion: 'Sentado o de pie, sostén una mancuerna, barra o kettlebell por detrás de la cabeza con los codos apuntando al techo. Extendé los codos hasta arriba y bajá controlado. Trabaja principalmente la cabeza larga del tríceps. Mantené los codos cerca de las orejas sin abrirlos.'
+    descripcion: 'Sentado o de pie, sostén una mancuerna, un kettlebell o un disco por detrás de la cabeza con los codos apuntando al techo. Extendé los codos hasta arriba y bajá controlado. Trabaja principalmente la cabeza larga del tríceps. Mantené los codos cerca de las orejas sin abrirlos.'
   },
   {
     nombre: 'Banda triceps pushdown',
@@ -547,7 +550,7 @@ export const EJERCICIOS_CATALOGO = [
     equipo: [['mancuernas', 'barra_z', 'barra']],
     musculos: 'Tríceps, Antebrazo',
     tags: 'Skull crusher, Lying tricep extension',
-    descripcion: 'Acostado en banco plano o en el piso, con barra o mancuernas, brazos extendidos vertical. Flexioná los codos bajando el peso hacia la frente o detrás de la cabeza, manteniendo los codos fijos apuntando al techo. Extendé volviendo a la posición inicial. Trabaja la cabeza larga del tríceps con máximo estiramiento. (Skull Crusher)'
+    descripcion: 'Acostado en banco plano o en el piso, con mancuernas, barra Z o barra recta, brazos extendidos vertical. Flexioná los codos bajando el peso hacia la frente o detrás de la cabeza, manteniendo los codos fijos apuntando al techo. Extendé volviendo a la posición inicial. Trabaja la cabeza larga del tríceps con máximo estiramiento. (Skull Crusher)'
   },
   {
     nombre: 'Bíceps curl con banda',
@@ -588,7 +591,7 @@ export const EJERCICIOS_CATALOGO = [
     equipo: [['cajon'], ['barra', 'mancuernas', 'discos']],
     musculos: 'Glúteos, Isquiotibiales, Cuádriceps',
     tags: 'hip thrust, glute bridge',
-    descripcion: 'Con la espalda apoyada en un cajón o banco y una barra/mancuernas sobre las caderas, empujá la cadera hacia arriba extendiendo la cadera. Mantené las rodillas a 90° y apretá los glúteos al tope. Bajá sin tocar el piso. También conocido como hip thrust.'
+    descripcion: 'Con la espalda apoyada en un cajón o banco y una barra, mancuernas o un disco sobre las caderas, empujá la cadera hacia arriba extendiendo la cadera. Mantené las rodillas a 90° y apretá los glúteos al tope. Bajá sin tocar el piso. También conocido como hip thrust.'
   },
   {
     nombre: 'Empuje de cadera en piso con peso',
@@ -596,7 +599,7 @@ export const EJERCICIOS_CATALOGO = [
     equipo: [['mancuernas', 'kettlebell', 'discos', 'barra']],
     musculos: 'Glúteos, Isquiotibiales',
     tags: 'glute bridge, hip thrust, puente de gluteos',
-    descripcion: 'Acostado boca arriba con las rodillas flexionadas y los pies en el piso, colocá una kettlebell, un disco o una barra sobre el pliegue de la cadera. Empujá la cadera hacia arriba apretando los glúteos al tope. Bajá controlado sin tocar el piso. Con barra sostenela con las dos manos y poné algo acolchado entre la barra y la cadera: sin eso el hueso se come toda la carga y vas a frenar por dolor antes que por glúteo. Variante sin cajón del hip thrust.'
+    descripcion: 'Acostado boca arriba con las rodillas flexionadas y los pies en el piso, colocá una kettlebell, una mancuerna, un disco o una barra sobre el pliegue de la cadera. Empujá la cadera hacia arriba apretando los glúteos al tope. Bajá controlado sin tocar el piso. Con barra sostenela con las dos manos y poné algo acolchado entre la barra y la cadera: sin eso el hueso se come toda la carga y vas a frenar por dolor antes que por glúteo. Variante sin cajón del hip thrust.'
   },
   {
     nombre: 'Gluteos patada en polea',
@@ -628,7 +631,7 @@ export const EJERCICIOS_CATALOGO = [
     equipo: [['barra', 'mancuernas', 'kettlebell']],
     musculos: 'Glúteos, Aductores, Isquiotibiales',
     tags: 'Sumo deadlift',
-    descripcion: 'Con pies muy separados y puntas afuera, agarrá la barra entre las piernas con brazos rectos. Levantá extendiendo las caderas, mantené la espalda recta. Activa glúteos y aductores más que el peso muerto convencional. Excelente para fortalecer la cadena posterior. (Sumo Deadlift)'
+    descripcion: 'Con pies muy separados y puntas afuera, agarrá la barra —o dos mancuernas, o un kettlebell— entre las piernas con brazos rectos. Levantá extendiendo las caderas, mantené la espalda recta. Activa glúteos y aductores más que el peso muerto convencional. Excelente para fortalecer la cadena posterior. (Sumo Deadlift)'
   },
   // ── HIIT / FUNCIONAL ────────────────────────────────────────────────────────
   {
@@ -637,7 +640,7 @@ export const EJERCICIOS_CATALOGO = [
     equipo: [['mancuernas', 'kettlebell', 'discos']],
     musculos: 'Oblicuos, Glúteos, Deltoides lateral',
     tags: 'Weighted side plank star, Side plank with raise',
-    descripcion: 'En plancha lateral, elevá la pierna superior abierta en posición de estrella. Con el brazo libre sosteniendo una mancuerna, subí y bajá el peso con el brazo extendido desde la cadera hasta arriba. Trabaja oblicuos, glúteo medio, deltoides y estabilidad de todo el cuerpo. Mantené la cadera elevada y el core firme durante todo el movimiento. (Weighted Side Plank Star)'
+    descripcion: 'En plancha lateral, elevá la pierna superior abierta en posición de estrella. Con el brazo libre sosteniendo una mancuerna, un kettlebell o un disco, subí y bajá el peso con el brazo extendido desde la cadera hasta arriba. Trabaja oblicuos, glúteo medio, deltoides y estabilidad de todo el cuerpo. Mantené la cadera elevada y el core firme durante todo el movimiento. (Weighted Side Plank Star)'
   },
   {
     nombre: 'Copenhague',
@@ -821,7 +824,7 @@ export const EJERCICIOS_CATALOGO = [
     equipo: [['barra_dominadas', 'trx', 'paralelas']],
     musculos: 'Dorsal ancho, Romboides, Bíceps',
     tags: 'Australian pull-up, Inverted row',
-    descripcion: 'Remo invertido bajo una barra baja con los pies en el suelo y el cuerpo recto. Tirá el pecho hacia la barra apretando omóplatos. Ajustá el ángulo del cuerpo para mayor o menor dificultad. Trabaja dorsales, romboides y bíceps. (Australian Pull-Up)'
+    descripcion: 'Remo invertido con los pies en el suelo y el cuerpo recto, colgado de una barra baja, de un TRX o de unas paralelas. Tirá el pecho hacia la barra apretando omóplatos. Ajustá el ángulo del cuerpo para mayor o menor dificultad. Trabaja dorsales, romboides y bíceps. (Australian Pull-Up)'
   },
   {
     nombre: 'Dominadas cerradas',
@@ -1080,7 +1083,7 @@ export const EJERCICIOS_CATALOGO = [
     equipo: [['kettlebell', 'mancuernas']],
     musculos: 'Cuádriceps, Glúteos, Isquiotibiales',
     tags: 'goblet squat',
-    descripcion: 'Sostené la kettlebell contra el pecho con ambas manos. Pies al ancho de hombros, bajá a sentadilla profunda manteniendo codos entre las rodillas y torso erguido. Empujá talones para subir.'
+    descripcion: 'Sostené la kettlebell o una mancuerna en vertical contra el pecho, con ambas manos. Pies al ancho de hombros, bajá a sentadilla profunda manteniendo codos entre las rodillas y torso erguido. Empujá talones para subir.'
   },
   {
     nombre: 'Peso muerto rumano con kettlebell',
@@ -1120,7 +1123,7 @@ export const EJERCICIOS_CATALOGO = [
     equipo: [['mancuernas', 'kettlebell', 'discos']],
     musculos: 'Isquiotibiales, Glúteos, Erector espinal',
     tags: 'Single leg deadlift, Single leg RDL',
-    descripcion: 'De pie sobre una pierna, kettlebell en la mano contraria. Incliná el torso hacia adelante levantando la pierna libre estirada hacia atrás hasta quedar en T. Volvé controlado. Trabaja femorales, glúteos y equilibrio. (Single Leg Deadlift)'
+    descripcion: 'De pie sobre una pierna, kettlebell, mancuerna o disco en la mano contraria. Incliná el torso hacia adelante levantando la pierna libre estirada hacia atrás hasta quedar en T. Volvé controlado. Trabaja femorales, glúteos y equilibrio. (Single Leg Deadlift)'
   },
   {
     nombre: 'Empuje de cadera',
@@ -1266,7 +1269,7 @@ export const EJERCICIOS_CATALOGO = [
     equipo: [['mancuernas', 'kettlebell']],
     musculos: 'Pectoral mayor, Tríceps, Deltoides anterior',
     tags: 'Floor press, Dumbbell floor press',
-    descripcion: 'Acostado en el suelo boca arriba, un brazo a la vez. Kettlebell en una mano, codo apoyado en el piso. Empujá hacia arriba extendiendo el brazo y bajá controlado hasta que el codo toque el suelo. Trabaja pectoral, tríceps y estabilizadores de hombro con rango limitado que protege la articulación. (Floor Press)'
+    descripcion: 'Acostado en el suelo boca arriba, un brazo a la vez. Kettlebell o mancuerna en una mano, codo apoyado en el piso. Empujá hacia arriba extendiendo el brazo y bajá controlado hasta que el codo toque el suelo. Trabaja pectoral, tríceps y estabilizadores de hombro con rango limitado que protege la articulación. (Floor Press)'
   },
   // Kettlebell — Tren superior
   {
@@ -1275,7 +1278,7 @@ export const EJERCICIOS_CATALOGO = [
     equipo: [['mancuernas', 'kettlebell', 'discos']],
     musculos: 'Deltoides anterior, Deltoides lateral, Tríceps',
     tags: 'Overhead press, Military press',
-    descripcion: 'De pie, kettlebell en posición de rack (contra el hombro). Empujá hacia arriba hasta extensión completa del brazo. Bajá controlado al hombro. Alterná o hacé bilateral. Trabaja deltoides y tríceps. (Overhead Press)'
+    descripcion: 'De pie, kettlebell en posición de rack (contra el hombro); también sirve una mancuerna o un disco. Empujá hacia arriba hasta extensión completa del brazo. Bajá controlado al hombro. Alterná o hacé bilateral. Trabaja deltoides y tríceps. (Overhead Press)'
   },
   {
     nombre: 'Remo',
@@ -1291,7 +1294,7 @@ export const EJERCICIOS_CATALOGO = [
     equipo: [['mancuernas', 'kettlebell', 'discos']],
     musculos: 'Bíceps, Braquial, Antebrazo',
     tags: 'Dumbbell bicep curl, Bicep curl',
-    descripcion: 'De pie o sentado, con mancuerna o kettlebell en agarre supino. Flexioná el codo llevando el peso al hombro sin mover el brazo superior ni balancear el torso. Con mancuerna podés rotar la muñeca al subir para cerrar más la contracción. Bajá controlado. Bilateral o alternado. Trabaja bíceps braquial. (Dumbbell Bicep Curl)'
+    descripcion: 'De pie o sentado, con mancuerna, kettlebell o disco en agarre supino. Flexioná el codo llevando el peso al hombro sin mover el brazo superior ni balancear el torso. Con mancuerna podés rotar la muñeca al subir para cerrar más la contracción, que con una barra recta no se puede: ahí la muñeca queda fija. Si lo querés hacer con barra, es otro ejercicio del catálogo: Bíceps curl con barra. Bajá controlado. Bilateral o alternado. Trabaja bíceps braquial. (Dumbbell Bicep Curl)'
   },
   // Bandas
   {
@@ -1333,7 +1336,7 @@ export const EJERCICIOS_CATALOGO = [
     equipo: [['mancuernas', 'discos']],
     musculos: 'Deltoides lateral, Trapecio, Glúteos',
     tags: 'Single leg lateral raise, Single leg side raise',
-    descripcion: 'Parado sobre una pierna con mancuerna o kettlebell en una mano. Elevá el brazo lateralmente hasta la altura del hombro con el codo levemente flexionado. Bajá controlado. Trabaja deltoides lateral, core y estabilidad de cadera y tobillo. Hacé todas las reps de un lado antes de cambiar. (Single Leg Lateral Raise)'
+    descripcion: 'Parado sobre una pierna con mancuerna o disco en una mano. Elevá el brazo lateralmente hasta la altura del hombro con el codo levemente flexionado. Bajá controlado. Trabaja deltoides lateral, core y estabilidad de cadera y tobillo. Hacé todas las reps de un lado antes de cambiar. (Single Leg Lateral Raise)'
   },
   // TRX — Piernas
   {
@@ -1393,7 +1396,7 @@ export const EJERCICIOS_CATALOGO = [
     equipo: [['kettlebell', 'mancuernas']],
     musculos: 'Core, Oblicuos, Transverso abdominal, Deltoides anterior',
     tags: 'DB plank drag-through, plank drag, plank pull-through',
-    descripcion: 'En posición de plancha con una kettlebell al costado. Con la mano contraria, arrastrá el peso por debajo del cuerpo hacia el otro lado. Mantené las caderas estables sin rotar. Alterná lados. Anti-rotación extrema con carga. (DB Plank Drag-Through)'
+    descripcion: 'En posición de plancha con una kettlebell o mancuerna al costado. Con la mano contraria, arrastrá el peso por debajo del cuerpo hacia el otro lado. Mantené las caderas estables sin rotar. Alterná lados. Anti-rotación extrema con carga. (DB Plank Drag-Through)'
   },
   {
     nombre: 'Peso muerto sumo con elevación frontal',
@@ -1401,7 +1404,7 @@ export const EJERCICIOS_CATALOGO = [
     equipo: [['mancuernas', 'kettlebell', 'discos']],
     musculos: 'Glúteos, Aductores, Isquiotibiales, Deltoides anterior',
     tags: 'sumo deadlift to front raise, sumo deadlift front raise',
-    descripcion: 'Con kettlebell o mancuerna, hacé un peso muerto sumo. Al subir, elevá el peso al frente hasta la altura de los hombros con brazos extendidos. Bajá controlado y repetí. Combina cadena posterior + hombros en un solo movimiento. (Sumo Deadlift to Front Raises)'
+    descripcion: 'Con kettlebell, mancuerna o disco, hacé un peso muerto sumo. Al subir, elevá el peso al frente hasta la altura de los hombros con brazos extendidos. Bajá controlado y repetí. Combina cadena posterior + hombros en un solo movimiento. (Sumo Deadlift to Front Raises)'
   },
   {
     nombre: 'French press en puente de glúteos',
@@ -1530,7 +1533,7 @@ export const EJERCICIOS_CATALOGO = [
     equipo: [['mancuernas', 'kettlebell', 'discos']],
     musculos: 'Bíceps, Braquial, Antebrazo',
     tags: 'Light bicep curl, Recovery bicep curl',
-    descripcion: 'De pie o sentada, kettlebell liviana en cada mano o bilateral. Flexioná el codo con control total en la bajada. Respiración continua. Cargas del 40-50% de lo habitual para mantener estímulo sin fatiga excesiva. (Light Bicep Curl)'
+    descripcion: 'De pie o sentada, kettlebell liviana en cada mano —o mancuernas, o un disco— bilateral o alternando. Flexioná el codo con control total en la bajada. Respiración continua. Cargas del 40-50% de lo habitual para mantener estímulo sin fatiga excesiva. (Light Bicep Curl)'
   },
   {
     nombre: 'Face pull con banda',
@@ -1547,7 +1550,7 @@ export const EJERCICIOS_CATALOGO = [
     equipo: [['kettlebell', 'mancuernas']],
     musculos: 'Cuádriceps, Glúteos, Deltoides anterior, Tríceps',
     tags: 'Goblet squat to press, Squat to press',
-    descripcion: 'Con kettlebell en posición goblet, bajá a sentadilla profunda. Al subir, empujá la kettlebell sobre la cabeza en press. Bajá la pesa al pecho y repetí. Combina tren inferior con empuje de hombros en un solo movimiento fluido. (Goblet Squat to Press)'
+    descripcion: 'Con kettlebell o mancuerna en posición goblet, bajá a sentadilla profunda. Al subir, empujá la kettlebell sobre la cabeza en press. Bajá la pesa al pecho y repetí. Combina tren inferior con empuje de hombros en un solo movimiento fluido. (Goblet Squat to Press)'
   },
   {
     nombre: 'Zancada reversa con press a un brazo',
@@ -1604,7 +1607,7 @@ export const EJERCICIOS_CATALOGO = [
     equipo: [['bandas', 'polea']],
     musculos: 'Cuádriceps, Glúteos, Oblicuos, Transverso abdominal',
     tags: 'Squat to Pallof press',
-    descripcion: 'Con banda anclada al costado, sujetá con ambas manos a la altura del pecho. Bajá a sentadilla y al subir extendé los brazos al frente resistiendo la rotación. Combina sentadilla con anti-rotación de core. (Squat to Pallof Press)'
+    descripcion: 'Con banda anclada al costado, o una polea a la altura del pecho, sujetá con ambas manos. Bajá a sentadilla y al subir extendé los brazos al frente resistiendo la rotación. Combina sentadilla con anti-rotación de core. (Squat to Pallof Press)'
   },
   {
     nombre: 'Step-up con rodilla al pecho',
@@ -1620,7 +1623,7 @@ export const EJERCICIOS_CATALOGO = [
     equipo: [['mancuernas', 'kettlebell', 'discos', 'balon_medicinal']],
     musculos: 'Cuádriceps, Glúteos, Oblicuos, Core',
     tags: 'Lunge with rotation, Lunge twist',
-    descripcion: 'Con disco o kettlebell al frente del pecho, dá un paso al frente a zancada. En la posición baja, rotá el torso hacia el lado de la pierna adelantada. Volvé al centro, subí y alterná. Combina piernas con movilidad torácica y core rotacional. (Lunge with Rotation)'
+    descripcion: 'Con disco, kettlebell, mancuerna o balón medicinal al frente del pecho, dá un paso al frente a zancada. En la posición baja, rotá el torso hacia el lado de la pierna adelantada. Volvé al centro, subí y alterná. Combina piernas con movilidad torácica y core rotacional. (Lunge with Rotation)'
   },
   {
     nombre: 'Zancada reversa con chop diagonal',
@@ -1628,7 +1631,7 @@ export const EJERCICIOS_CATALOGO = [
     equipo: [['mancuernas', 'kettlebell', 'discos', 'balon_medicinal']],
     musculos: 'Cuádriceps, Glúteos, Oblicuos, Deltoides anterior',
     tags: 'Reverse lunge woodchopper, Lunge to woodchop, Reverse lunge diagonal chop',
-    descripcion: 'Con disco o kettlebell, dá un paso atrás a zancada reversa mientras bajás el peso en diagonal hacia la cadera de la pierna que queda ADELANTE, la de apoyo. Al subir, cuando adelantás la pierna que estaba atrás, llevá el peso en diagonal cruzando el cuerpo hasta arriba del lado de esa pierna. Ejemplo: retrocedés con la derecha, el peso baja hacia la cadera izquierda, y sube por encima del hombro derecho cuando la derecha vuelve adelante. Rotá desde la cadera y el tronco, no sólo con los brazos. Combina piernas, core rotacional y hombros. (Reverse Lunge Woodchopper)'
+    descripcion: 'Con disco, kettlebell, mancuerna o balón medicinal, dá un paso atrás a zancada reversa mientras bajás el peso en diagonal hacia la cadera de la pierna que queda ADELANTE, la de apoyo. Al subir, cuando adelantás la pierna que estaba atrás, llevá el peso en diagonal cruzando el cuerpo hasta arriba del lado de esa pierna. Ejemplo: retrocedés con la derecha, el peso baja hacia la cadera izquierda, y sube por encima del hombro derecho cuando la derecha vuelve adelante. Rotá desde la cadera y el tronco, no sólo con los brazos. Combina piernas, core rotacional y hombros. (Reverse Lunge Woodchopper)'
   },
   {
     nombre: 'Clean con press a un brazo',
@@ -1636,7 +1639,7 @@ export const EJERCICIOS_CATALOGO = [
     equipo: [['kettlebell', 'mancuernas']],
     musculos: 'Deltoides anterior, Trapecio, Cuádriceps, Glúteos',
     tags: 'Single arm clean and press, KB clean and press',
-    descripcion: 'Con kettlebell entre las piernas, hacé un swing parcial y limpiá la pesa al hombro (clean). Desde ahí, empujá en press sobre la cabeza. Bajá al hombro, luego al piso y repetí. Movimiento explosivo de cuerpo completo. (Single Arm Clean and Press)'
+    descripcion: 'Con kettlebell o mancuerna entre las piernas, hacé un swing parcial y limpiá la pesa al hombro (clean). Desde ahí, empujá en press sobre la cabeza. Bajá al hombro, luego al piso y repetí. Movimiento explosivo de cuerpo completo. (Single Arm Clean and Press)'
   },
   {
     nombre: 'Swing con kettlebell',
@@ -1652,7 +1655,7 @@ export const EJERCICIOS_CATALOGO = [
     equipo: [['kettlebell', 'mancuernas']],
     musculos: 'Glúteos, Isquiotibiales, Cuádriceps, Core',
     tags: 'Swing to goblet squat',
-    descripcion: 'Hacé un swing con kettlebell y al subir atrapá la pesa en posición goblet al pecho. Inmediatamente bajá a sentadilla goblet profunda. Subí, soltá a swing y repetí. Combina potencia explosiva con fuerza de piernas. (Swing to Goblet Squat)'
+    descripcion: 'Hacé un swing con kettlebell o mancuerna y al subir atrapá la pesa en posición goblet al pecho. Inmediatamente bajá a sentadilla goblet profunda. Subí, soltá a swing y repetí. Combina potencia explosiva con fuerza de piernas. (Swing to Goblet Squat)'
   },
   {
     nombre: 'Thruster con kettlebell',
@@ -1668,7 +1671,7 @@ export const EJERCICIOS_CATALOGO = [
     equipo: [['mancuernas', 'kettlebell', 'discos']],
     musculos: 'Recto abdominal, Pectoral mayor, Tríceps',
     tags: 'Hollow body chest press, Hollow body floor press',
-    descripcion: 'En posición de hollow body (hombros y piernas elevados del piso), hacé press de pecho con mancuernas o kettlebells. Mantené la posición de hollow durante todas las reps. Combina core anterior isométrico con empuje de pecho. (Hollow Body Chest Press)'
+    descripcion: 'En posición de hollow body (hombros y piernas elevados del piso), hacé press de pecho con mancuernas, kettlebells o un disco. Mantené la posición de hollow durante todas las reps. Combina core anterior isométrico con empuje de pecho. (Hollow Body Chest Press)'
   },
   {
     nombre: 'Levantamiento turco',
@@ -1676,7 +1679,7 @@ export const EJERCICIOS_CATALOGO = [
     equipo: [['kettlebell', 'mancuernas']],
     musculos: 'Core, Deltoides anterior, Glúteos, Cuádriceps',
     tags: 'Turkish get-up, TGU',
-    descripcion: 'Acostado boca arriba con kettlebell en una mano extendida al techo. Levantate paso a paso: codo, mano, puente, rodilla, parado, manteniendo el peso arriba todo el tiempo. Bajá invirtiendo los pasos. Trabaja estabilidad, movilidad y fuerza de todo el cuerpo. (Turkish Get-Up)'
+    descripcion: 'Acostado boca arriba con kettlebell o mancuerna en una mano extendida al techo. Levantate paso a paso: codo, mano, puente, rodilla, parado, manteniendo el peso arriba todo el tiempo. Bajá invirtiendo los pasos. Trabaja estabilidad, movilidad y fuerza de todo el cuerpo. (Turkish Get-Up)'
   },
   // ── CARRIES ────────────────────────────────────────────────────────────────
   {
