@@ -1514,7 +1514,18 @@ function workoutCircuitosToRoutine(circuitos) {
   }));
 }
 
-function showSaveRoutineChangesModal(container, rutinaId, circuitos, skipLabel, onDone) {
+// `onCancel` es lo que pasa al descartar el diálogo —cruz, toque en el fondo o
+// Escape— y NO es lo mismo que `onDone` en los dos lugares que lo usan:
+//
+//  · Al terminar la rutina la sesión ya está guardada y workoutState ya se
+//    limpió antes de abrir esto, así que no hay entrenamiento al que volver:
+//    descartar significa no tocar la rutina y seguir al resumen.
+//  · Al abandonar, workoutState todavía está entero, así que descartar
+//    significa cancelar el abandono y quedarse donde estaba.
+//
+// Antes no existía ninguna de las tres salidas: las tres opciones avanzaban y
+// el diálogo no se podía cerrar.
+function showSaveRoutineChangesModal(container, rutinaId, circuitos, skipLabel, onDone, onCancel) {
   const rutina = store.findById(store.KEYS.rutinas, rutinaId);
   if (!rutina) { onDone(); return; }
 
@@ -1535,6 +1546,7 @@ function showSaveRoutineChangesModal(container, rutinaId, circuitos, skipLabel, 
   overlay.classList.remove('hidden');
   overlay.innerHTML = `
     <div class="modal-sheet" style="text-align:center;">
+      <button class="modal-close modal-close-flotante" id="btn-cerrar-cambios" aria-label="Cerrar sin tocar la rutina">&times;</button>
       <h2 class="modal-title" style="margin-bottom:var(--space-xs);">Cambios en la rutina</h2>
       <p style="font-size:var(--text-sm);color:var(--color-text-muted);margin-bottom:var(--space-lg);">
         Modificaste ejercicios durante la sesión.
@@ -1554,7 +1566,21 @@ function showSaveRoutineChangesModal(container, rutinaId, circuitos, skipLabel, 
   `;
 
   const cleanCircuitos = workoutCircuitosToRoutine(circuitos);
-  const close = () => { overlay.classList.add('hidden'); overlay.innerHTML = ''; };
+  const close = () => {
+    document.removeEventListener('keydown', alEscape);
+    overlay.removeEventListener('click', alFondo);
+    overlay.classList.add('hidden');
+    overlay.innerHTML = '';
+  };
+
+  // Las tres salidas van por acá, así que no se puede arreglar una y olvidar
+  // las otras dos.
+  const cancelar = () => { close(); (onCancel || onDone)(); };
+  function alEscape(e) { if (e.key === 'Escape') cancelar(); }
+  function alFondo(e) { if (e.target === overlay) cancelar(); }
+  document.addEventListener('keydown', alEscape);
+  overlay.addEventListener('click', alFondo);
+  overlay.querySelector('#btn-cerrar-cambios').addEventListener('click', cancelar);
 
   overlay.querySelector('#btn-update-rutina').addEventListener('click', () => {
     registrarCambios(rutina, { ...rutina, circuitos: cleanCircuitos });
@@ -1621,12 +1647,30 @@ function showExitDialog(container) {
     </div>
   `;
 
-  overlay.querySelector('#btn-volver').addEventListener('click', () => {
-    overlay.classList.add('hidden'); overlay.innerHTML = ''; startTimer(container);
-  });
+  // Tocar el fondo o Escape equivale a "Volver al entrenamiento": este diálogo
+  // lo abre un botón de salida, así que descartarlo es no salir.
+  //
+  // TODAS las salidas pasan por `cerrar`, incluidas las de los otros botones.
+  // Si alguna escondiera el overlay por su cuenta, el listener de Escape
+  // quedaría vivo y un Escape posterior reanudaría el reloj de un
+  // entrenamiento que ya no está en pantalla.
+  function alEscapeSalida(e) { if (e.key === 'Escape') volver(); }
+  function alFondoSalida(e) { if (e.target === overlay) volver(); }
+  const cerrar = () => {
+    document.removeEventListener('keydown', alEscapeSalida);
+    overlay.removeEventListener('click', alFondoSalida);
+    overlay.classList.add('hidden');
+    overlay.innerHTML = '';
+  };
+  const volver = () => { cerrar(); startTimer(container); };
+  document.addEventListener('keydown', alEscapeSalida);
+  overlay.addEventListener('click', alFondoSalida);
+
+  overlay.querySelector('#btn-volver').addEventListener('click', volver);
   overlay.querySelector('#btn-actualizar-app')?.addEventListener('click', () => {
     // Save first: the hash route (#workout/<rutinaId>) restores the workout
     // automatically after the reload, so progress and timer are preserved.
+    cerrar();
     persistWorkout();
     // The pending service worker is held (never activated mid-workout), so a
     // plain reload would just re-serve the old version — activate it properly.
@@ -1634,13 +1678,13 @@ function showExitDialog(container) {
     else window.location.reload();
   });
   overlay.querySelector('#btn-pausar').addEventListener('click', () => {
-    overlay.classList.add('hidden'); overlay.innerHTML = ''; persistWorkout(); router.navigate('');
+    cerrar(); persistWorkout(); router.navigate('');
   });
   overlay.querySelector('#btn-finalizar-guardar').addEventListener('click', () => {
-    overlay.classList.add('hidden'); overlay.innerHTML = ''; finishWorkout(container);
+    cerrar(); finishWorkout(container);
   });
   overlay.querySelector('#btn-descartar').addEventListener('click', () => {
-    overlay.classList.add('hidden'); overlay.innerHTML = '';
+    cerrar();
     const rutinaId = workoutState.rutinaId;
     const modifiedCircuitos = workoutState.circuitos;
     const hasChanges = detectRoutineModifications(rutinaId, modifiedCircuitos);
@@ -1649,7 +1693,14 @@ function showExitDialog(container) {
       clearInterval(timerInterval); router.navigate('');
     };
     if (hasChanges) {
-      showSaveRoutineChangesModal(container, rutinaId, modifiedCircuitos, 'Descartar todo', discard);
+      // Descartar el diálogo acá cancela el abandono: workoutState sigue
+      // entero y el entrenamiento está atrás, así que se vuelve a él.
+      // `startTimer` y no `resumeTimer`: el segundo arregla el acumulador pero
+      // no vuelve a arrancar el intervalo, así que el reloj quedaría congelado.
+      // Es el mismo camino que usa "Volver al entrenamiento".
+      showSaveRoutineChangesModal(container, rutinaId, modifiedCircuitos, 'Descartar todo', discard, () => {
+        startTimer(container);
+      });
     } else {
       discard();
     }
@@ -1718,7 +1769,10 @@ function finishWorkout(container) {
   };
 
   if (hasChanges) {
-    showSaveRoutineChangesModal(container, rutinaId, modifiedCircuitos, 'Solo guardar sesión', showSummary);
+    // Acá descartar equivale a "Solo guardar sesión": la sesión ya se guardó y
+    // workoutState ya se limpió, así que lo único en juego es si se toca la
+    // rutina, y descartando no se toca.
+    showSaveRoutineChangesModal(container, rutinaId, modifiedCircuitos, 'Solo guardar sesión', showSummary, showSummary);
   } else {
     showSummary();
   }

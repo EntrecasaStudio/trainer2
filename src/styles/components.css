@@ -341,6 +341,9 @@
 }
 
 .modal-sheet {
+  /* Contexto de posicionamiento para .modal-close-flotante. Nada más adentro
+     del sheet usa position:absolute, así que no mueve nada existente. */
+  position: relative;
   background: var(--color-surface);
   border-radius: var(--radius-xl) var(--radius-xl) 0 0;
   width: 100%;
@@ -373,6 +376,22 @@
   cursor: pointer;
   padding: var(--space-xs);
   -webkit-tap-highlight-color: transparent;
+}
+
+/* Para los modales armados a mano, que no tienen .modal-header donde apoyarla.
+   El área táctil es de 44px: es un botón de descarte y el dedo lo busca en la
+   esquina, no vale hacerlo del tamaño del glifo. */
+.modal-close-flotante {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  z-index: 1;
 }
 
 /* Buttons */
