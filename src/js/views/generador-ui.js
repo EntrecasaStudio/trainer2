@@ -13,7 +13,7 @@ import { store } from '../../store.js';
 import { getLugares, getLugar, getEquipoDeLugar } from '../../lugares.js';
 import { EJERCICIOS_CATALOGO, GRUPOS_MUSCULARES } from '../../ejercicios-catalogo.js';
 import { estaDisponible } from '../../equipamiento.js';
-import { generarPrograma, letrasSugeridas, MINIMO_ANILLO } from '../../generador.js';
+import { generarPrograma, letrasSugeridas, MINIMO_ANILLO, perfilDeUsuario } from '../../generador.js';
 import { auditarAdyacencia } from '../../adyacencia.js';
 import { rutinasDeLugar } from '../../planificador.js';
 
@@ -28,6 +28,38 @@ function usuariosConocidos() {
 function disponiblesEn(lugarId) {
   const eq = getEquipoDeLugar(lugarId);
   return EJERCICIOS_CATALOGO.filter(e => eq === null || estaDisponible(e, eq));
+}
+
+// El lugar con más rutinas de esa persona es el que mejor describe su programa:
+// de ahí se mide la forma. No se le pregunta cuál, porque la respuesta correcta
+// es siempre "donde entreno siempre".
+function lugarDeReferencia(usuario) {
+  const rutinas = store.getAll(store.KEYS.rutinas)
+    .filter(r => r.usuario === usuario && !r.deletedAt && r.lugar);
+  const cuenta = new Map();
+  for (const r of rutinas) cuenta.set(r.lugar, (cuenta.get(r.lugar) || 0) + 1);
+  let mejor = null;
+  for (const [l, n] of cuenta) if (!mejor || n > mejor.n) mejor = { l, n };
+  return mejor?.l || null;
+}
+
+// Arranca la forma del día desde las rutinas que la persona YA tiene, en vez de
+// desde números fijos. Si no hay nada de dónde medir, deja los de siempre.
+function aplicarPerfil() {
+  const ref = lugarDeReferencia(G.usuario);
+  const p = perfilDeUsuario(store.getAll(store.KEYS.rutinas), G.usuario, { lugar: ref });
+  G.perfil = p;
+  if (!p) return;
+  // El lugar nuevo no cambia la FORMA del día, sólo qué ejercicios entran: eso
+  // lo filtra el equipamiento más adelante.
+  G.circuitos = p.circuitos;
+  G.ejerciciosPorCircuito = p.ejerciciosPorCircuito;
+  G.series = p.series;
+  G.reps = p.reps;
+  G.hiit = p.hiit.activo;
+  G.alternancia = p.alternancia;
+  G.plantillas = p.plantillas;
+  G.hiitDetalle = p.hiit;
 }
 
 // ── Render ─────────────────────────────────────────────────────────────────
@@ -92,6 +124,9 @@ function pCuantas() {
   return `
     <h3 class="wiz-titulo">¿Cuántas sesiones vas a hacer ahí?</h3>
     <p class="wiz-ayuda">De acá sale cuántas rutinas generar. No tiene sentido armar veinte para dos semanas de viaje.</p>
+    ${G.sesionesDelTramo ? `<div class="plan-ok" style="margin-bottom:var(--space-sm);">
+      <i class="ph ph-calendar-check"></i> ${G.sesionesDelTramo} sesiones, contadas del tramo que armaste
+    </div>` : ''}
     <div class="plan-atajos" style="flex-wrap:wrap;">
       ${[['6 (2 semanas)', 6], ['12 (1 mes)', 12], ['24 (2 meses)', 24], ['36 (3 meses)', 36]].map(([t, n]) =>
         `<button class="plan-atajo ${G.sesiones === n ? 'activo' : ''}" data-sesiones="${n}" style="flex:1 1 46%;">${t}</button>`).join('')}
@@ -112,7 +147,19 @@ function pCuantas() {
 }
 
 function pForma() {
+  const p = G.perfil;
+  const circuitos = p ? Object.entries(p.plantillas)
+    .map(([foco, pl]) => `<div class="gen-perfil-foco"><strong>${foco === 'pull' ? 'Pull' : foco === 'press' ? 'Press' : 'Día'}</strong>${
+      pl.map(c => `<span class="gen-perfil-circ">${c.nombre}</span>`).join('')
+    }${p.hiit.activo ? '<span class="gen-perfil-circ">HIIT</span>' : ''}</div>`).join('') : '';
   return `
+    ${p ? `<div class="gen-perfil">
+      <div class="gen-perfil-top"><i class="ph ph-copy"></i> Medido en tus ${p.muestra.rutinas} rutinas${
+        p.muestra.lugar ? ' de ' + (getLugar(p.muestra.lugar)?.corto || p.muestra.lugar) : ''}</div>
+      ${circuitos}
+      <p class="wiz-ayuda" style="margin:var(--space-xs) 0 0;">Los circuitos son los tuyos. Lo que cambia es qué ejercicios entran, según el equipamiento del lugar nuevo.</p>
+    </div>` : ''}
+
     <h3 class="wiz-titulo">¿Cómo es un día?</h3>
     ${[['circuitos', 'Circuitos por día', 2, 6],
        ['ejerciciosPorCircuito', 'Ejercicios por circuito', 2, 5]].map(([k, label, min, max]) => `
@@ -184,9 +231,16 @@ function pPrevia() {
   G.resultado = generarPrograma({
     usuario: G.usuario, letras: G.letras,
     lugarPorDia: { 1: G.lugar }, dias: [1],
+    alternancia: G.alternancia,
+    plantillas: G.plantillas,
     ejerciciosPorCircuito: G.ejerciciosPorCircuito,
     series: G.series, reps: G.reps,
-    hiit: { activo: G.hiit, series: 4, reps: '20', ejercicios: G.ejerciciosPorCircuito },
+    hiit: {
+      activo: G.hiit,
+      series: G.hiitDetalle?.series ?? 4,
+      reps: G.hiitDetalle?.reps ?? '20',
+      ejercicios: G.hiitDetalle?.ejercicios ?? G.ejerciciosPorCircuito,
+    },
     sesgo: G.sesgo, semilla: G.semilla,
     anclas: G.anclas, aparicionesPorAncla: G.aparicionesPorAncla,
   });
@@ -254,7 +308,9 @@ function pPrevia() {
 
 function bind(body) {
   body.querySelectorAll('[data-usuario]').forEach(b => b.addEventListener('click', () => {
-    G.usuario = b.dataset.usuario; render();
+    // Cambiar de persona cambia la forma del día: Lean abre con PIERNAS·ESPALDA
+    // y Nat con PIERNAS·GLÚTEOS. Hay que volver a medir.
+    G.usuario = b.dataset.usuario; aplicarPerfil(); render();
   }));
   body.querySelectorAll('.lugares-fila[data-lugar]').forEach(b => b.addEventListener('click', () => {
     G.lugar = b.dataset.lugar; render();
@@ -350,18 +406,26 @@ function crear() {
 
 // ── Entrada pública ────────────────────────────────────────────────────────
 
-export function openGenerador({ usuario, lugar = null, alTerminar } = {}) {
+// `sesiones` lo manda el planificador: son las que salen del tramo, o sea del
+// rango de fechas por los días de la semana elegidos. Sin eso el generador
+// arrancaba en 24 sesiones y armaba 24 rutinas para dos semanas de viaje, que
+// es lo que su propio comentario dice que no hay que hacer.
+export function openGenerador({ usuario, lugar = null, sesiones = null, alTerminar } = {}) {
   const us = usuariosConocidos();
+  const ses = sesiones && sesiones > 0 ? sesiones : 24;
   G = {
     paso: 0,
     usuario: usuario || store.getActiveUser?.() || us[0],
     lugar,
-    sesiones: 24, letras: letrasSugeridas(24),
+    sesiones: ses, letras: letrasSugeridas(ses),
+    sesionesDelTramo: sesiones && sesiones > 0 ? sesiones : null,
     circuitos: 5, ejerciciosPorCircuito: 3,
     hiit: true, series: 2, reps: '12',
+    alternancia: 'press_pull', plantillas: null, hiitDetalle: null, perfil: null,
     sesgo: {}, semilla: 1,
     anclas: 6, aparicionesPorAncla: 4,
     resultado: null, alTerminar,
   };
+  aplicarPerfil();
   openModal('Generar rutinas', '<div class="wiz"></div>', { onMount: render });
 }

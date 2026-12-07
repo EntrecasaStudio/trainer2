@@ -433,6 +433,16 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+/* "Nuevo" no es un lugar: es una acción. Va punteado para que no se lea como
+   una opción más de la fila, y nunca toma el estado activo. */
+.lugar-chip.nuevo {
+  opacity: 0.75;
+  border-style: dashed;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
 .lugar-chip.active {
   opacity: 1;
   background: var(--color-accent);

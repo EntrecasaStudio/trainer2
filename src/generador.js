@@ -7,10 +7,10 @@
 // las cuatro rutinas vecinas antes de colocarse (ver adyacencia.js). Esa regla
 // hasta ahora se verificaba a mano, después de los hechos.
 
-import { EJERCICIOS_CATALOGO } from './ejercicios-catalogo.js';
+import { EJERCICIOS_CATALOGO, findEjercicio } from './ejercicios-catalogo.js';
 import { estaDisponible } from './equipamiento.js';
 import { getEquipoDeLugar } from './lugares.js';
-import { familiaDe, vecinos } from './adyacencia.js';
+import { familiaDe, vecinos, focoDe } from './adyacencia.js';
 
 // Azar reproducible: el mismo programa con la misma semilla da el mismo
 // resultado, lo que hace que la vista previa sea de fiar y que un bug se pueda
@@ -35,7 +35,7 @@ export const PLANTILLAS = {
   press: [
     { nombre: 'PIERNAS·GLÚTEOS', grupos: ['Piernas', 'Glúteos'] },
     { nombre: 'PECHO·HOMBROS',   grupos: ['Pecho', 'Hombros'] },
-    { nombre: 'HOMBROS·TRÍCEPS', grupos: ['Hombros', 'Brazos'] },
+    { nombre: 'HOMBROS·TRÍCEPS', grupos: ['Hombros', 'Brazos'], subgrupo: 'triceps' },
     { nombre: 'CORE·PIERNAS',    grupos: ['Core', 'Piernas', 'Glúteos'] },
   ],
   pull: [
@@ -45,8 +45,8 @@ export const PLANTILLAS = {
     // por debajo del 7% que es el piso para no romper el balance empuje/tirón.
     // Es el único circuito que la incluye y ahí compite con brazos, que tiene
     // muchos más ejercicios en el catálogo y se los llevaba casi todos.
-    { nombre: 'ESPALDA·BÍCEPS',  grupos: ['Espalda', 'Brazos'], minimos: { Espalda: 2 } },
-    { nombre: 'CORE·TRÍCEPS',    grupos: ['Core', 'Brazos'] },
+    { nombre: 'ESPALDA·BÍCEPS',  grupos: ['Espalda', 'Brazos'], minimos: { Espalda: 2 }, subgrupo: 'biceps' },
+    { nombre: 'CORE·TRÍCEPS',    grupos: ['Core', 'Brazos'], subgrupo: 'triceps' },
   ],
 };
 
@@ -102,6 +102,128 @@ export function letrasSugeridas(sesiones, alternancia = 'press_pull') {
 // dependa de él.
 export const MINIMO_ANILLO = 5;
 
+// ── Perfil: la forma que YA tienen las rutinas del usuario ─────────────────
+//
+// Las PLANTILLAS de arriba salieron de mirar las rutinas de Casa, pero de las
+// de UNA persona: son las de Nat. Las de Lean abren con PIERNAS·ESPALDA y
+// cierran con CORE·BÍCEPS, que no es lo mismo. Generar con la plantilla fija
+// le daba a Lean rutinas con la forma de Nat.
+//
+// Esto lo mide en vez de suponerlo. Para cada foco busca, posición por
+// posición, el nombre de circuito más frecuente, y los grupos musculares que
+// esa persona realmente pone ahí —sacados del catálogo, porque la rutina
+// guarda sólo el nombre del ejercicio—. Así un circuito que ella llama
+// 'ESPALDA·BÍCEPS' pide Espalda y Brazos porque es lo que tiene adentro, no
+// porque alguien lo haya escrito en una tabla.
+
+// Un grupo entra en la plantilla si llega al 15% de los slots de ese circuito.
+// El número no es a ojo: medido sobre las 40 rutinas de Casa, los grupos
+// legítimos de un circuito caen entre 20% y 47% (Espalda 20% en
+// PIERNAS·ESPALDA, Core 20% en PIERNAS·CORE, Brazos 47% en PECHO·TRÍCEPS) y lo
+// que se coló por error cae entre 3% y 13% (Piernas 13% en el HOMBROS·TRÍCEPS
+// de Nat, que es un desajuste conocido). El 15% parte justo en el medio del
+// hueco, así que copia la forma real sin copiar los errores.
+const UMBRAL_GRUPO = 0.15;
+
+function modal(valores) {
+  const cuenta = new Map();
+  for (const v of valores) cuenta.set(v, (cuenta.get(v) || 0) + 1);
+  let mejor = null;
+  for (const [v, n] of cuenta) if (!mejor || n > mejor.n) mejor = { v, n };
+  return mejor?.v;
+}
+
+function esHiitCircuito(nombre) {
+  return /\bhiit\b|\bhit\b/i.test(nombre || '');
+}
+
+// Devuelve null si no hay de dónde medir. Quien llama se queda entonces con
+// CONFIG_POR_DEFECTO, que es lo que hacía siempre.
+export function perfilDeUsuario(rutinas, usuario, { lugar = null } = {}) {
+  const propias = (rutinas || []).filter(r =>
+    r.usuario === usuario && !r.deletedAt && (!lugar || r.lugar === lugar) &&
+    Array.isArray(r.circuitos) && r.circuitos.length);
+  if (!propias.length) return null;
+
+  const porFoco = { press: [], pull: [], full: [] };
+  for (const r of propias) (porFoco[focoDe(r) || 'full'] ||= []).push(r);
+
+  const alternancia = (porFoco.press.length && porFoco.pull.length) ? 'press_pull' : 'full';
+  const focos = alternancia === 'press_pull' ? ['press', 'pull'] : ['full'];
+
+  const plantillas = {};
+  const cuposNoHiit = [], seriesNoHiit = [], repsNoHiit = [];
+  const hiitSeries = [], hiitReps = [], hiitCupos = [];
+
+  // Se cuenta UNA vez sobre todas las rutinas, no dentro del bucle de focos:
+  // ahí se contaba dos veces y se dividía por dos, y 20 de 20 rutinas con HIIT
+  // daba exactamente 0.5, que no supera el 0.5 y apagaba el HIIT.
+  const conHiit = propias.filter(r => r.circuitos.some(c => esHiitCircuito(c.nombre))).length;
+
+  for (const foco of focos) {
+    const rs = porFoco[foco];
+    if (!rs.length) continue;
+    const largo = modal(rs.map(r => r.circuitos.length)) || rs[0].circuitos.length;
+
+    // Para cada posición, el nombre más frecuente y los grupos que aparecen ahí.
+    const plant = [];
+    for (let ci = 0; ci < largo; ci++) {
+      const enPos = rs.map(r => r.circuitos[ci]).filter(Boolean);
+      if (!enPos.length) continue;
+      const nombre = modal(enPos.map(c => c.nombre)) || `CIRCUITO ${ci + 1}`;
+      // Los grupos se cuentan sobre TODOS los circuitos que llevan ese nombre,
+      // en cualquier posición: el mismo circuito puede estar 3º en unas rutinas
+      // y 4º en otras, y partir la muestra lo dejaría sin grupos.
+      const mismos = rs.flatMap(r => r.circuitos.filter(c => c.nombre === nombre));
+      const ejs = mismos.flatMap(c => c.ejercicios || []);
+      if (esHiitCircuito(nombre)) {
+        for (const c of mismos) hiitCupos.push((c.ejercicios || []).length);
+        for (const e of ejs) { if (e.series) hiitSeries.push(e.series); if (e.reps) hiitReps.push(String(e.reps)); }
+        continue;   // el HIIT no es una plantilla: se agrega aparte
+      }
+      for (const c of mismos) cuposNoHiit.push((c.ejercicios || []).length);
+      for (const e of ejs) { if (e.series) seriesNoHiit.push(e.series); if (e.reps) repsNoHiit.push(String(e.reps)); }
+
+      const cuenta = new Map();
+      for (const e of ejs) {
+        const g = findEjercicio(e.nombre)?.grupo;
+        if (g && g !== 'HIIT') cuenta.set(g, (cuenta.get(g) || 0) + 1);
+      }
+      const total = [...cuenta.values()].reduce((a, b) => a + b, 0);
+      const grupos = [...cuenta.entries()]
+        .filter(([, n]) => n / (total || 1) >= UMBRAL_GRUPO)
+        .sort((a, b) => b[1] - a[1])
+        .map(([g]) => g);
+      // El subgrupo sale del NOMBRE, no de lo que haya adentro: si el circuito
+      // se llama TRÍCEPS, lo que entra tiene que ser de tríceps, aunque en los
+      // datos medidos se haya colado un curl.
+      if (grupos.length) plant.push({ nombre, grupos, subgrupo: subgrupoDeNombre(nombre) });
+    }
+    if (plant.length) plantillas[foco] = plant;
+  }
+
+  if (!Object.keys(plantillas).length) return null;
+
+  const hiitActivo = conHiit / propias.length >= 0.5;
+  return {
+    usuario, lugar,
+    alternancia,
+    plantillas,
+    circuitos: Math.max(...Object.values(plantillas).map(p => p.length)) + (hiitActivo ? 1 : 0),
+    ejerciciosPorCircuito: modal(cuposNoHiit) || CONFIG_POR_DEFECTO.ejerciciosPorCircuito,
+    series: modal(seriesNoHiit) || CONFIG_POR_DEFECTO.series,
+    reps: modal(repsNoHiit) || CONFIG_POR_DEFECTO.reps,
+    hiit: {
+      activo: hiitActivo,
+      series: modal(hiitSeries) || CONFIG_POR_DEFECTO.hiit.series,
+      reps: modal(hiitReps) || CONFIG_POR_DEFECTO.hiit.reps,
+      ejercicios: modal(hiitCupos) || CONFIG_POR_DEFECTO.hiit.ejercicios,
+    },
+    // Para poder decirle al usuario de dónde salió.
+    muestra: { rutinas: propias.length, lugar },
+  };
+}
+
 // ── Armado del esqueleto ───────────────────────────────────────────────────
 
 // El anillo de rutinas, en el orden en que rotan: Press A, Pull A, Press B, …
@@ -119,17 +241,51 @@ function esqueleto(cfg) {
   return out;
 }
 
+// `cfg.plantillas` gana sobre las fijas: es lo que trae `perfilDeUsuario()`
+// cuando hay rutinas de las que medir.
 function circuitosDe(foco, cfg) {
-  const base = PLANTILLAS[foco] || PLANTILLAS.press;
+  const fuente = cfg.plantillas || PLANTILLAS;
+  const base = fuente[foco] || fuente.press || fuente.full || PLANTILLAS.press;
   return cfg.hiit?.activo ? [...base, CIRCUITO_HIIT] : [...base];
 }
 
 // ── Elección de ejercicios ─────────────────────────────────────────────────
 
+// ── Subgrupos: cuando el nombre del circuito es más fino que el grupo ──────
+//
+// El catálogo agrupa bíceps y tríceps juntos en 'Brazos', así que un circuito
+// HOMBROS·TRÍCEPS aceptaba un curl de bíceps y uno CORE·BÍCEPS aceptaba un
+// french press: el grupo decía Brazos y daba por bueno cualquiera. Era el mismo
+// error que ya se arregló a mano en las rutinas reales.
+//
+// El campo `musculos` los separa limpio —11 de bíceps, 10 de tríceps, cero
+// solapamiento sobre los 21 ejercicios de Brazos—, así que alcanza con mirarlo.
+export const SUBGRUPOS = {
+  biceps:  { grupo: 'Brazos', re: /b[íi]ceps|braquial/i },
+  triceps: { grupo: 'Brazos', re: /tr[íi]ceps/i },
+};
+
+// Un circuito que nombra los dos (o ninguno) no restringe nada.
+export function subgrupoDeNombre(nombre) {
+  const n = nombre || '';
+  const bi = /b[íi]ceps/i.test(n), tri = /tr[íi]ceps/i.test(n);
+  if (bi && !tri) return 'biceps';
+  if (tri && !bi) return 'triceps';
+  return null;
+}
+
+function cumpleSubgrupo(e, subgrupo) {
+  const s = subgrupo && SUBGRUPOS[subgrupo];
+  if (!s) return true;
+  if (e.grupo !== s.grupo) return true;      // la regla sólo aplica a su grupo
+  return s.re.test(e.musculos || '');
+}
+
 // Candidatos para un circuito: del grupo que toca y hacibles en ese lugar.
-function candidatos(grupos, equipo, repertorio = null) {
+function candidatos(grupos, equipo, repertorio = null, subgrupo = null) {
   return EJERCICIOS_CATALOGO.filter(e =>
     grupos.includes(e.grupo) &&
+    cumpleSubgrupo(e, subgrupo) &&
     (equipo === null || estaDisponible(e, equipo)) &&
     (!repertorio || repertorio.has(e.nombre)));
 }
@@ -137,11 +293,78 @@ function candidatos(grupos, equipo, repertorio = null) {
 // Elige el repertorio: qué ejercicios distintos puede usar el programa entero.
 // Se reparte por grupo en proporción a cuántos slots va a necesitar cada uno,
 // para no quedarse sin candidatos en los grupos chicos del catálogo.
-function elegirRepertorio(cfg, equipo, slotsPorGrupo, azar) {
+// Toma `cuota` de la mezcla alternando entre los subgrupos que el programa usa
+// de ese grupo. Sin esto, la cuota de 'Brazos' podía salir toda de bíceps y los
+// circuitos de tríceps se quedaban sin un solo candidato.
+function tomarCuota(mezcla, cuota, subgrupos) {
+  if (!subgrupos.length) return mezcla.slice(0, cuota);
+  const baldes = subgrupos.map(s => mezcla.filter(e => SUBGRUPOS[s].re.test(e.musculos || '')));
+  // Los que no caen en ningún subgrupo van al final: no los pide nadie en
+  // particular, pero tampoco hay que perderlos.
+  baldes.push(mezcla.filter(e => !subgrupos.some(s => SUBGRUPOS[s].re.test(e.musculos || ''))));
+  const out = [];
+  for (let v = 0; out.length < cuota; v++) {
+    let puso = false;
+    for (const b of baldes) {
+      if (v >= b.length || out.length >= cuota) continue;
+      out.push(b[v]); puso = true;
+    }
+    if (!puso) break;
+  }
+  return out;
+}
+
+// `n` es el tamaño del anillo, y hace falta: cuántas veces puede repetirse un
+// ejercicio no lo decide el gusto sino la adyacencia, que prohíbe ±1 y ±2. En
+// un anillo de 20 un ejercicio entra hasta 6 veces, pero en uno de 6 —dos
+// semanas de viaje a 3 por semana— entra DOS, y suponer 3 deja el repertorio
+// corto: medido, 11 de 30 circuitos quedaban sin llenar con letras=3 y ninguno
+// con letras=10. El divisor es entonces las vueltas que el anillo permite,
+// tope 3.
+// Cuántas veces puede aparecer un ejercicio: lo limita la adyacencia, que
+// prohíbe ±1 y ±2, no el gusto. En un anillo de n rutinas el máximo es
+// floor(n/3) — 6 en uno de 20, pero 2 en uno de 6.
+function vueltasPosibles(n) {
+  return Math.max(1, Math.floor(n / 3));
+}
+
+// Debajo de este tamaño el tope se apaga del todo. No es un número redondo
+// elegido a dedo: con n<=8 la adyacencia ya limita a 2 apariciones y el anillo
+// se recorre una sola vez (letrasSugeridas hace n ~= sesiones), así que la
+// progresión es inalcanzable por construcción y el tope sólo deja circuitos
+// a medio llenar. Para dos semanas de viaje importa que los días estén
+// completos, no progresar en seis sesiones.
+const ANILLO_SIN_TOPE = 8;
+
+// Cuántas veces va a aparecer un ejercicio EN LA PRÁCTICA: la mitad de lo que
+// la adyacencia permite, con tope 3.
+//
+// La mitad y no el máximo porque con el divisor pegado al máximo no sobra nada
+// y cualquier choque deja un hueco. Medido sobre 5 semillas × 2 usuarios × 2
+// lugares, el divisor igual al máximo dejaba de 10 a 18 slots sin llenar en
+// anillos de 6 a 12 rutinas. En el de 20 llenaba igual, y no por suerte: ahí el
+// máximo es 6 y el divisor estaba topeado en 3, o sea que ya venía con esta
+// misma holgura del doble. Esto la hace explícita y la extiende a los anillos
+// chicos, en vez de dejarla como efecto de un tope.
+function vueltasEsperadas(n) {
+  return Math.min(3, Math.max(1, vueltasPosibles(n) / 2));
+}
+
+function elegirRepertorio(cfg, equipo, slotsPorGrupo, azar, n = 20) {
+  const vueltas = vueltasEsperadas(n);
   const total = cfg.repertorio === 'auto'
-    ? Math.max(20, Math.round(Object.values(slotsPorGrupo).reduce((a, b) => a + b, 0) / 3))
+    ? Math.max(20, Math.round(Object.values(slotsPorGrupo).reduce((a, b) => a + b, 0) / vueltas))
     : cfg.repertorio;
   const slots = Object.values(slotsPorGrupo).reduce((a, b) => a + b, 0) || 1;
+  // Qué subgrupos pide el programa de cada grupo, según sus plantillas.
+  const subPorGrupo = {};
+  const fuente = cfg.plantillas || PLANTILLAS;
+  for (const plant of Object.values(fuente).flat()) {
+    if (!plant?.subgrupo) continue;
+    const g = SUBGRUPOS[plant.subgrupo]?.grupo;
+    if (!g) continue;
+    (subPorGrupo[g] ||= new Set()).add(plant.subgrupo);
+  }
   const set = new Set();
   for (const [grupo, n] of Object.entries(slotsPorGrupo)) {
     const pool = EJERCICIOS_CATALOGO
@@ -149,9 +372,12 @@ function elegirRepertorio(cfg, equipo, slotsPorGrupo, azar) {
     // mezcla reproducible
     const mezcla = pool.map(e => ({ e, k: azar() })).sort((a, b) => a.k - b.k).map(x => x.e);
     // cuota proporcional, pero nunca menos de lo que hace falta para llenar
-    // un circuito sin repetir dentro de él
-    const cuota = Math.max(cfg.ejerciciosPorCircuito, Math.round(total * n / slots));
-    mezcla.slice(0, cuota).forEach(e => set.add(e.nombre));
+    // un circuito sin repetir dentro de él. Con subgrupos hace falta ese mínimo
+    // POR subgrupo, si no un circuito de tríceps se queda corto.
+    const subs = [...(subPorGrupo[grupo] || [])];
+    const minimo = cfg.ejerciciosPorCircuito * Math.max(1, subs.length);
+    const cuota = Math.max(minimo, Math.round(total * n / slots));
+    tomarCuota(mezcla, cuota, subs).forEach(e => set.add(e.nombre));
   }
   return set;
 }
@@ -237,7 +463,10 @@ export function generarPrograma(configParcial = {}) {
       for (const g of plant.grupos) slotsPorGrupo[g] = (slotsPorGrupo[g] || 0) + cupo / plant.grupos.length;
     }
   }
-  const repertorio = cfg.repertorio ? elegirRepertorio(cfg, equipoDe(0), slotsPorGrupo, rng(cfg.semilla + 1)) : null;
+  // En un anillo chico el tope se apaga: ver ANILLO_SIN_TOPE.
+  const repertorio = (cfg.repertorio && n > ANILLO_SIN_TOPE)
+    ? elegirRepertorio(cfg, equipoDe(0), slotsPorGrupo, rng(cfg.semilla + 1), n)
+    : null;
 
   // Grilla de circuitos vacíos. Hace falta armarla antes de llenar nada para
   // poder colocar los anclas espaciados: si se fuera rutina por rutina, cuando
@@ -258,6 +487,7 @@ export function generarPrograma(configParcial = {}) {
     circ.ejercicios.length < circ.cupo &&
     !circ.ejercicios.some(x => x.nombre === e.nombre) &&
     circ.plant.grupos.includes(e.grupo) &&
+    cumpleSubgrupo(e, circ.plant.subgrupo) &&
     puedeColocar(e.nombre, i, familiasPorRutina);
 
   // ── Fase 1: los anclas, lo más espaciados que la adyacencia permita ──
@@ -298,7 +528,7 @@ export function generarPrograma(configParcial = {}) {
     const equipo = equipoDe(i);
     const circuitos = grilla[i].map((circ, ci) => {
       const plant = circ.plant;
-      const pool = candidatos(plant.grupos, equipo, repertorio);
+      const pool = candidatos(plant.grupos, equipo, repertorio, plant.subgrupo);
 
       // Los mínimos van primero. Sin esto, en ESPALDA·BÍCEPS los ejercicios de
       // brazos —que son muchos más en el catálogo— se llevaban casi todo y
