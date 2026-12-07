@@ -12,6 +12,7 @@ import { store } from '../../store.js';
 import { getLugares, getLugar } from '../../lugares.js';
 import { planificar, textoAviso, rutinasDeLugar, MINIMO_ROTACION } from '../../planificador.js';
 import { openGenerador } from './generador-ui.js';
+import { openLugarWizard } from './lugar-wizard.js';
 import { formatDateISO } from '../../utils/calendar.js';
 
 const DIAS = [
@@ -30,6 +31,25 @@ function usuariosConocidos() {
   const de = new Set(store.getAll(store.KEYS.rutinas).map(r => r.usuario).filter(Boolean));
   if (!de.size) { de.add('Lean'); de.add('Nat'); }
   return [...de];
+}
+
+// Cuántas veces vas a entrenar en el tramo: los días de la semana elegidos,
+// contados sobre el rango real de fechas. Es el número que necesita el
+// generador para no armar veinte rutinas para dos semanas de viaje, y se cuenta
+// día por día en vez de estimar por semanas porque los bordes del rango casi
+// nunca caen en lunes.
+export function sesionesDeTramo(t) {
+  if (!t?.desde || !t?.hasta || !t.dias?.length) return 0;
+  const a = new Date(t.desde + 'T00:00:00');
+  const b = new Date(t.hasta + 'T00:00:00');
+  if (isNaN(a) || isNaN(b) || b < a) return 0;
+  const dias = new Set(t.dias);
+  let n = 0;
+  for (const d = new Date(a); d <= b; d.setDate(d.getDate() + 1)) {
+    const iso = d.getDay() === 0 ? 7 : d.getDay();   // JS: 0=domingo → ISO 7
+    if (dias.has(iso)) n++;
+  }
+  return n;
 }
 
 // ── Render ─────────────────────────────────────────────────────────────────
@@ -120,15 +140,17 @@ function tarjetaTramo(t, i) {
       </div>
       <div class="plan-lugares">
         ${lugares.map(l => `<button class="lugar-chip ${t.lugar === l.id ? 'active' : ''}" data-lugar="${l.id}" data-i="${i}">${l.corto}</button>`).join('')}
+        <button class="lugar-chip nuevo" data-lugar-nuevo="${i}" title="Lugar nuevo"><i class="ph ph-plus"></i> Nuevo</button>
       </div>
       ${vacio ? `<div class="plan-alerta">
           Este lugar todavía no tiene rutinas de ${P.usuario}.
-          <button class="plan-link" data-generar="${t.lugar}">Generar rutinas</button>
+          <button class="plan-link" data-generar="${t.lugar}" data-i="${i}">Generar ${sesionesDeTramo(t)} sesiones</button>
         </div>`
       : corto ? `<div class="plan-alerta suave">
           Sólo ${cuantas} rutina${cuantas > 1 ? 's' : ''}. Con menos de ${MINIMO_ROTACION} vas a repetir ejercicios de un día para el otro.
+          <button class="plan-link" data-generar="${t.lugar}" data-i="${i}">Generar más</button>
         </div>`
-      : t.lugar ? `<div class="plan-ok">${cuantas} rutinas disponibles</div>` : ''}
+      : t.lugar ? `<div class="plan-ok">${cuantas} rutinas disponibles · ${sesionesDeTramo(t)} sesiones en el tramo</div>` : ''}
     </div>`;
 }
 
@@ -179,6 +201,22 @@ function pantallaPrevia() {
 
 // ── Eventos ────────────────────────────────────────────────────────────────
 
+// Irse al wizard de lugar o al generador cierra este modal. Esto saca una copia
+// del estado y devuelve la función que lo repone y vuelve a abrir el paso donde
+// estaba, con un hueco para ajustar algo antes de pintar (elegir el lugar que
+// se acaba de crear, por ejemplo). Nada de esto toca el store: el plan sigue
+// sin escribirse hasta el último botón.
+function guardarEstado() {
+  const copia = JSON.parse(JSON.stringify({
+    paso: P.paso, usuario: P.usuario, desde: P.desde, hasta: P.hasta, tramos: P.tramos,
+  }));
+  return (ajustar) => {
+    Object.assign(P, copia);
+    ajustar?.();
+    openModal('Planificar meses', '<div class="wiz"></div>', { onMount: render });
+  };
+}
+
 function bind(body) {
   body.querySelectorAll('[data-usuario]').forEach(b => b.addEventListener('click', () => {
     P.usuario = b.dataset.usuario; render();
@@ -221,12 +259,30 @@ function bind(body) {
     P.tramos.push({ desde: nuevoDesde, hasta: formatDateISO(b), dias: [...ult.dias], lugar: null });
     render();
   });
+  // Lugar nuevo sin salir del planificador: se define el equipamiento acá
+  // mismo y al volver queda elegido en el tramo. Antes había que cancelar,
+  // ir a Lugares, crearlo y empezar el plan de nuevo.
+  body.querySelectorAll('[data-lugar-nuevo]').forEach(b => b.addEventListener('click', () => {
+    const i = +b.dataset.lugarNuevo;
+    const volver = guardarEstado();
+    const antes = new Set(getLugares({ incluirBorrados: true }).map(l => l.id));
+    openLugarWizard({
+      alTerminar: () => volver(() => {
+        const nuevo = getLugares().find(l => !antes.has(l.id));
+        if (nuevo && P.tramos[i]) P.tramos[i].lugar = nuevo.id;
+      }),
+    });
+  }));
+
   // El puente al generador: se va, se vuelve, y el tramo queda como estaba.
+  // Le pasa las sesiones del tramo para que dimensione el anillo al viaje.
   body.querySelectorAll('[data-generar]').forEach(b => b.addEventListener('click', () => {
-    const estado = JSON.parse(JSON.stringify({ paso: P.paso, usuario: P.usuario, desde: P.desde, hasta: P.hasta, tramos: P.tramos }));
+    const volver = guardarEstado();
+    const t = P.tramos[+b.dataset.i];
     openGenerador({
       usuario: P.usuario, lugar: b.dataset.generar,
-      alTerminar: () => { Object.assign(P, estado); openModal('Planificar meses', '<div class="wiz"></div>', { onMount: render }); },
+      sesiones: t ? sesionesDeTramo(t) : null,
+      alTerminar: () => volver(),
     });
   }));
 
