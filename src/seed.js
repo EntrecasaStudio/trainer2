@@ -2731,6 +2731,14 @@ function migrateCompoundExercises() {
   ['Casa Press A — Nat', 4, 0, 'Jumping jacks', 'Saltar la cuerda', 4, '35s'],
   ['Casa Press D — Nat', 4, 1, 'Jumping jacks', 'Saltar la cuerda', 4, '35s'],
   ['Casa Press G — Nat', 4, 2, 'Jumping jacks', 'Saltar la cuerda', 4, '35s'],
+  // El curl con mancuerna de Press H pasa a barra. Es el único curl de Lean sin
+  // ninguna ventaja propia: el de equilibrio entrena tobillo y cadera, el de
+  // TRX cambia el ángulo, el martillo pega al braquial, el concentrado aísla, el
+  // de banda da tensión al final del rango. El plano con mancuerna sólo cargaba
+  // menos que la barra. Y deja al curl con barra apareciendo dos veces en el
+  // anillo (Press E y Press H, a distancia 6), que es lo que hace falta para
+  // progresar en algo.
+  ['Casa Press H — Lean', 3, 2, 'Bíceps curl', 'Bíceps curl con barra', 2, '10'],
   ];
 
   let changed = false;
