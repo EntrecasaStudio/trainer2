@@ -20,7 +20,7 @@ export const EJERCICIOS_CATALOGO = [
     equipo: [['barra', 'mancuernas']],
     musculos: 'Isquiotibiales, Glúteos, Erector espinal',
     tags: 'Romanian deadlift, RDL',
-    descripcion: 'De pie con la barra o dos mancuernas al frente, manos al ancho de hombros. Inclinando el torso hacia adelante manteniendo las piernas casi rectas (ligera flexión), bajá la barra por las piernas hasta sentir estiramiento en femorales. Volvé con la cadera, no la espalda. (Romanian Deadlift)'
+    descripcion: 'De pie con la barra o dos mancuernas al frente, manos al ancho de hombros. Inclinando el torso hacia adelante manteniendo las piernas casi rectas (ligera flexión), bajá la barra por las piernas hasta sentir estiramiento en femorales. Volvé con la cadera, no la espalda. CUÁNTO CARGAR depende del implemento: con dos mancuernas cargá el peso de UNA, porque cada mano lleva la suya; con barra cargá el total, porque los dos brazos mueven el mismo implemento. (Romanian Deadlift)'
   },
   {
     nombre: 'Peso muerto con barra',
@@ -494,7 +494,7 @@ export const EJERCICIOS_CATALOGO = [
     equipo: [['barra', 'barra_z']],
     musculos: 'Bíceps, Braquial, Antebrazo',
     tags: 'Barbell bicep curl',
-    descripcion: 'De pie con la barra —recta o Z— en agarre supino, codos pegados al cuerpo. Flexioná los codos subiendo la barra hacia el pecho sin mover los hombros. Bajá lento controlando la extensión. Trabaja cabeza larga y corta del bíceps braquial. (Barbell Bicep Curl)'
+    descripcion: 'De pie con la barra —recta o Z— en agarre supino, codos pegados al cuerpo. Flexioná los codos subiendo la barra hacia el pecho sin mover los hombros. Bajá lento controlando la extensión. Cargá el TOTAL de la barra, no la mitad: los dos brazos mueven el mismo implemento, así que el número es el que tiene la barra puesta. Por eso es una entrada aparte del curl con mancuernas y no el mismo ejercicio con otro fierro: si fueran uno, el historial saltaría de 10 a 30 kg sin que hayas ganado nada. Trabaja cabeza larga y corta del bíceps braquial. (Barbell Bicep Curl)'
   },
   {
     nombre: 'Bíceps curl martillo',
@@ -510,7 +510,7 @@ export const EJERCICIOS_CATALOGO = [
     equipo: [['banco_plano'], ['mancuernas', 'barra_z', 'barra']],
     musculos: 'Bíceps, Braquial',
     tags: 'Preacher curl, Incline bench curl',
-    descripcion: 'Sentado en banco inclinado (~45°), brazos colgando atrás del cuerpo con mancuernas, barra Z o barra. Flexioná los codos subiendo el peso. La posición inclinada estira la cabeza larga del bíceps al inicio, aumentando el rango de activación. Con barra recta la muñeca queda forzada en esa posición, así que si tenés barra Z usá esa; con mancuernas el problema no existe porque cada mano gira libre. Excelente para peak de bíceps. (Preacher Curl)'
+    descripcion: 'Sentado en banco inclinado (~45°), brazos colgando atrás del cuerpo con mancuernas, barra Z o barra. Flexioná los codos subiendo el peso. La posición inclinada estira la cabeza larga del bíceps al inicio, aumentando el rango de activación. Con barra recta la muñeca queda forzada en esa posición, así que si tenés barra Z usá esa; con mancuernas el problema no existe porque cada mano gira libre. Cargá el peso de UNA mancuerna cuando usás dos; con barra, el total. Excelente para peak de bíceps. (Preacher Curl)'
   },
   {
     nombre: 'Biceps alto en polea',
@@ -550,7 +550,7 @@ export const EJERCICIOS_CATALOGO = [
     equipo: [['mancuernas', 'barra_z', 'barra']],
     musculos: 'Tríceps, Antebrazo',
     tags: 'Skull crusher, Lying tricep extension',
-    descripcion: 'Acostado en banco plano o en el piso, con mancuernas, barra Z o barra recta, brazos extendidos vertical. Flexioná los codos bajando el peso hacia la frente o detrás de la cabeza, manteniendo los codos fijos apuntando al techo. Extendé volviendo a la posición inicial. Trabaja la cabeza larga del tríceps con máximo estiramiento. (Skull Crusher)'
+    descripcion: 'Acostado en banco plano o en el piso, con mancuernas, barra Z o barra recta, brazos extendidos vertical. Flexioná los codos bajando el peso hacia la frente o detrás de la cabeza, manteniendo los codos fijos apuntando al techo. Extendé volviendo a la posición inicial. CUÁNTO CARGAR depende del implemento: con dos mancuernas cargá el peso de UNA; con barra, recta o Z, cargá el total. Trabaja la cabeza larga del tríceps con máximo estiramiento. (Skull Crusher)'
   },
   {
     nombre: 'Bíceps curl con banda',
@@ -591,7 +591,7 @@ export const EJERCICIOS_CATALOGO = [
     equipo: [['cajon'], ['barra', 'mancuernas', 'discos']],
     musculos: 'Glúteos, Isquiotibiales, Cuádriceps',
     tags: 'hip thrust, glute bridge',
-    descripcion: 'Con la espalda apoyada en un cajón o banco y una barra, mancuernas o un disco sobre las caderas, empujá la cadera hacia arriba extendiendo la cadera. Mantené las rodillas a 90° y apretá los glúteos al tope. Bajá sin tocar el piso. También conocido como hip thrust.'
+    descripcion: 'Con la espalda apoyada en un cajón o banco y una barra, mancuernas o un disco sobre las caderas, empujá la cadera hacia arriba extendiendo la cadera. Mantené las rodillas a 90° y apretá los glúteos al tope. Bajá sin tocar el piso. Acá cargá siempre el TOTAL que te queda apoyado en la cadera, sea una barra, un disco o dos mancuernas: el peso no lo mueve un brazo, lo mueve la cadera, y lo que la cadera empuja es la suma. También conocido como hip thrust.'
   },
   {
     nombre: 'Empuje de cadera en piso con peso',
@@ -599,7 +599,7 @@ export const EJERCICIOS_CATALOGO = [
     equipo: [['mancuernas', 'kettlebell', 'discos', 'barra']],
     musculos: 'Glúteos, Isquiotibiales',
     tags: 'glute bridge, hip thrust, puente de gluteos',
-    descripcion: 'Acostado boca arriba con las rodillas flexionadas y los pies en el piso, colocá una kettlebell, una mancuerna, un disco o una barra sobre el pliegue de la cadera. Empujá la cadera hacia arriba apretando los glúteos al tope. Bajá controlado sin tocar el piso. Con barra sostenela con las dos manos y poné algo acolchado entre la barra y la cadera: sin eso el hueso se come toda la carga y vas a frenar por dolor antes que por glúteo. Variante sin cajón del hip thrust.'
+    descripcion: 'Acostado boca arriba con las rodillas flexionadas y los pies en el piso, colocá una kettlebell, una mancuerna, un disco o una barra sobre el pliegue de la cadera. Empujá la cadera hacia arriba apretando los glúteos al tope. Bajá controlado sin tocar el piso. Con barra sostenela con las dos manos y poné algo acolchado entre la barra y la cadera: sin eso el hueso se come toda la carga y vas a frenar por dolor antes que por glúteo. Cargá siempre el TOTAL que te queda apoyado en la cadera: el peso no lo mueve un brazo, lo mueve la cadera, y lo que la cadera empuja es la suma. Variante sin cajón del hip thrust.'
   },
   {
     nombre: 'Gluteos patada en polea',
@@ -631,7 +631,7 @@ export const EJERCICIOS_CATALOGO = [
     equipo: [['barra', 'mancuernas', 'kettlebell']],
     musculos: 'Glúteos, Aductores, Isquiotibiales',
     tags: 'Sumo deadlift',
-    descripcion: 'Con pies muy separados y puntas afuera, agarrá la barra —o dos mancuernas, o un kettlebell— entre las piernas con brazos rectos. Levantá extendiendo las caderas, mantené la espalda recta. Activa glúteos y aductores más que el peso muerto convencional. Excelente para fortalecer la cadena posterior. (Sumo Deadlift)'
+    descripcion: 'Con pies muy separados y puntas afuera, agarrá la barra —o dos mancuernas, o un kettlebell— entre las piernas con brazos rectos. Levantá extendiendo las caderas, mantené la espalda recta. CUÁNTO CARGAR depende del implemento: con dos mancuernas cargá el peso de UNA; con barra o con un kettlebell solo entre las piernas, cargá el total, porque es un implemento que mueven los dos brazos. Activa glúteos y aductores más que el peso muerto convencional. Excelente para fortalecer la cadena posterior. (Sumo Deadlift)'
   },
   // ── HIIT / FUNCIONAL ────────────────────────────────────────────────────────
   {
@@ -1294,7 +1294,7 @@ export const EJERCICIOS_CATALOGO = [
     equipo: [['mancuernas', 'kettlebell', 'discos']],
     musculos: 'Bíceps, Braquial, Antebrazo',
     tags: 'Dumbbell bicep curl, Bicep curl',
-    descripcion: 'De pie o sentado, con mancuerna, kettlebell o disco en agarre supino. Flexioná el codo llevando el peso al hombro sin mover el brazo superior ni balancear el torso. Con mancuerna podés rotar la muñeca al subir para cerrar más la contracción, que con una barra recta no se puede: ahí la muñeca queda fija. Si lo querés hacer con barra, es otro ejercicio del catálogo: Bíceps curl con barra. Bajá controlado. Bilateral o alternado. Trabaja bíceps braquial. (Dumbbell Bicep Curl)'
+    descripcion: 'De pie o sentado, con mancuerna, kettlebell o disco en agarre supino. Flexioná el codo llevando el peso al hombro sin mover el brazo superior ni balancear el torso. Bajá controlado. Bilateral o alternado. Cargá el peso de UNA mancuerna, no la suma: cada bíceps levanta la suya. Con barra es otro ejercicio del catálogo —Bíceps curl con barra— y ahí se carga el total, justamente para que el historial de cada uno siga siendo comparable consigo mismo. Además con mancuerna podés rotar la muñeca al subir para cerrar más la contracción, que con barra recta no se puede. Trabaja bíceps braquial. (Dumbbell Bicep Curl)'
   },
   // Bandas
   {
