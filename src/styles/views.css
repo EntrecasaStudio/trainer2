@@ -1676,3 +1676,39 @@
   border: 1px solid var(--color-border);
   color: var(--color-text);
 }
+
+/* ── Peso del chaleco (vista Usuario) ──────────────────────────────────── */
+.chaleco-ajuste {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  width: 100%;
+  margin-top: var(--space-sm);
+  padding: 10px 14px;
+  background: var(--color-surface-alt);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-sizing: border-box;
+}
+.chaleco-ajuste-label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  font-size: var(--text-sm);
+  color: var(--color-text);
+}
+.chaleco-ajuste-input { display: flex; align-items: center; gap: 6px; }
+.chaleco-ajuste-input > input {
+  width: 64px;
+  text-align: center;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: 6px;
+  color: var(--color-text);
+  font-family: var(--font-main);
+  font-size: var(--text-base);
+  font-weight: var(--fw-semibold);
+}
+.chaleco-ajuste-input > span { font-size: var(--text-sm); color: var(--color-text-muted); }

@@ -1,7 +1,7 @@
 import { store } from '../../store.js';
 import { registrarCambios } from '../../cambios.js';
 import { router } from '../../router.js';
-import { inferUsaPeso } from '../../utils/inferUsaPeso.js';
+import { inferUsaPeso, usaChaleco, getChalecoKg } from '../../utils/inferUsaPeso.js';
 import { parseDecimal } from '../../utils/format.js';
 import { formatTimer } from '../../utils/format.js';
 import { formatDateISO } from '../../utils/calendar.js';
@@ -331,6 +331,10 @@ export function mountWorkout(container, params) {
         duracion: e.duracion,
         descanso: e.descanso,
         usaPeso: inferUsaPeso(e.nombre),
+        // Se congela al armar la sesion: si despues se cambia el peso del
+        // chaleco en Usuario, esta sesion sigue diciendo con cuanto se entreno.
+        chaleco: usaChaleco(e.nombre),
+        chalecoKg: usaChaleco(e.nombre) ? getChalecoKg() : 0,
         seriesData: Array.from({ length: e.series || 2 }, () => ({
           reps: typeof (e.reps || e.repsObjetivo) === 'number' ? (e.reps || e.repsObjetivo) : parseRepsDefault(e.reps || e.repsObjetivo),
           peso: 0,
@@ -486,8 +490,13 @@ function renderWorkout(container) {
         ? `<button class="btn btn-primary" id="btn-next-circuit">
              Siguiente <i class="ph ph-arrow-right"></i>
            </button>`
-        : `<button class="btn btn-primary" id="btn-finish-workout" style="background:var(--color-tag-espalda);color:#1A1A1A;">
-             <i class="ph ph-check-circle"></i> Finalizar
+        : // NO va btn-primary: este botón ocupa el MISMO slot que "Siguiente"
+          // en todos los circuitos anteriores, y con el mismo estilo primario
+          // el pulgar que viene de tocar "Siguiente" cuatro veces cae acá. El
+          // recoloreo solo no alcanzaba. Contorno en vez de relleno, que se
+          // distingue de un golpe de vista sin dejar de ser el botón de acción.
+          `<button class="btn btn-finalizar" id="btn-finish-workout">
+             <i class="ph ph-flag-checkered"></i> Finalizar
            </button>`
       }
     </div>
@@ -630,6 +639,7 @@ function renderExerciseCard(e, ci, ei) {
         <div class="vuelta-headers">
           <span>Reps</span>
           ${e.usaPeso ? '<span>Peso (kg)</span>' : ''}
+          ${e.chaleco ? `<span class="chaleco-chip"><i class="ph ph-person-simple-walk"></i> Chaleco ${e.chalecoKg || '?'} kg</span>` : ''}
           <span class="vuelta-header-right"></span>
         </div>
 
@@ -775,7 +785,9 @@ function bindEvents(container) {
       renderWorkout(container);
     }
   });
-  container.querySelector('#btn-finish-workout')?.addEventListener('click', () => finishWorkout(container));
+  // Pasa por la compuerta. El camino "Salir → Finalizar y guardar" NO pasa por
+  // acá y se queda como estaba: ese diálogo ya es la confirmación.
+  container.querySelector('#btn-finish-workout')?.addEventListener('click', () => showFinishConfirm(container));
 
   bindExerciseEvents(container, container);
   if (editMode) initDragReorder(container);
@@ -967,7 +979,13 @@ function bindExerciseEvents(container, scope) {
           });
         }
         workoutState.circuitos.forEach(c => {
-          c.ejercicios.forEach(ej => { ej.usaPeso = inferUsaPeso(ej.nombre); });
+          c.ejercicios.forEach(ej => {
+            ej.usaPeso = inferUsaPeso(ej.nombre);
+            // El chaleco se relee igual que usaPeso: si se prendio desde la
+            // ficha mientras el entrenamiento estaba abierto, se refleja.
+            ej.chaleco = usaChaleco(ej.nombre);
+            ej.chalecoKg = ej.chaleco ? getChalecoKg() : 0;
+          });
         });
         persistWorkout();
         renderWorkout(document.getElementById('view-container'));
@@ -1385,6 +1403,8 @@ function showExercisePicker(container, ci, ei) {
             series: 3,
             reps: '10',
             usaPeso: inferUsaPeso(nombre),
+            chaleco: usaChaleco(nombre),
+            chalecoKg: usaChaleco(nombre) ? getChalecoKg() : 0,
             seriesData: Array.from({ length: 3 }, () => ({ reps: 10, peso: 0, done: false })),
           };
           prefillExercise(newEj);
@@ -1409,6 +1429,8 @@ function showExercisePicker(container, ci, ei) {
             series: oldE.series,
             reps: oldE.reps,
             usaPeso: inferUsaPeso(nombre),
+            chaleco: usaChaleco(nombre),
+            chalecoKg: usaChaleco(nombre) ? getChalecoKg() : 0,
             seriesData: Array.from({ length: oldE.seriesData.length }, () => ({
               reps: oldE.seriesData[0]?.reps || 8,
               peso: 0,
@@ -1629,6 +1651,66 @@ function showSaveRoutineChangesModal(container, rutinaId, circuitos, skipLabel, 
   });
 }
 
+// ── Confirmación antes de finalizar ─────────────────────────────────────────
+//
+// Por qué una compuerta y no un "deshacer" después: no se puede des-guardar una
+// sesión. `gym_sesiones` y `gym_ejercicio_progresion` están en IMMEDIATE_SYNC,
+// así que suben en milisegundos, y `mergeArraysById` es una unión sin lápidas:
+// siembra desde remoto y agrega lo local que falta. Una sesión borrada acá
+// vuelve de Firestore en el próximo sync y se reescribe en disco. Un deshacer
+// que falla en silencio deja un duplicado fantasma en el historial y la racha
+// de progresión sumada dos veces por un mismo entrenamiento.
+//
+// Así que la decisión se toma ANTES de que se escriba algo. Cero rollback.
+function showFinishConfirm(container) {
+  // El reloj se pausa mientras se decide: `finishWorkout` lee getElapsedSeconds()
+  // al entrar, y sin esto el tiempo de pensarlo se suma a la duración.
+  pauseTimer();
+
+  const sinMarcar = (workoutState?.circuitos || []).reduce((n, c) =>
+    n + c.ejercicios.reduce((m, e) => m + (e.seriesData || []).filter(s => !s.done).length, 0), 0);
+
+  const overlay = document.getElementById('modal-overlay');
+  overlay.classList.remove('hidden');
+  overlay.innerHTML = `
+    <div class="modal-sheet" style="text-align:center;">
+      <button class="modal-close modal-close-flotante" id="btn-cerrar-finalizar" aria-label="Seguir entrenando">&times;</button>
+      <h2 class="modal-title" style="margin-bottom:${sinMarcar ? 'var(--space-xs)' : 'var(--space-lg)'};">¿Terminás el entrenamiento?</h2>
+      ${sinMarcar ? `<p style="font-size:var(--text-sm);color:var(--color-text-muted);margin-bottom:var(--space-lg);">
+        ${sinMarcar === 1 ? 'Te queda 1 serie sin marcar.' : `Te quedan ${sinMarcar} series sin marcar.`}
+      </p>` : ''}
+      <div style="display:flex;flex-direction:column;gap:var(--space-sm);">
+        <button class="btn btn-primary btn-lg" id="btn-confirmar-finalizar"><i class="ph ph-check"></i> Finalizar y guardar</button>
+        <button class="btn btn-lg" id="btn-seguir-entrenando" style="color:var(--color-text-muted);">Seguir entrenando</button>
+      </div>
+    </div>
+  `;
+
+  // El primario aparece casi donde estaba el dedo al tocar "Finalizar", así que
+  // un doble toque rápido lo atravesaría y la compuerta no serviría de nada.
+  const primario = overlay.querySelector('#btn-confirmar-finalizar');
+  primario.style.pointerEvents = 'none';
+  setTimeout(() => { primario.style.pointerEvents = ''; }, 350);
+
+  function alEscapeFin(e) { if (e.key === 'Escape') seguir(); }
+  function alFondoFin(e) { if (e.target === overlay) seguir(); }
+  const cerrar = () => {
+    document.removeEventListener('keydown', alEscapeFin);
+    overlay.removeEventListener('click', alFondoFin);
+    overlay.classList.add('hidden');
+    overlay.innerHTML = '';
+  };
+  // Descartar = seguir entrenando, que es la opción segura. `startTimer` y no
+  // `resumeTimer`: el segundo no reinicia el intervalo y el reloj queda quieto.
+  const seguir = () => { cerrar(); startTimer(container); };
+
+  document.addEventListener('keydown', alEscapeFin);
+  overlay.addEventListener('click', alFondoFin);
+  overlay.querySelector('#btn-cerrar-finalizar').addEventListener('click', seguir);
+  overlay.querySelector('#btn-seguir-entrenando').addEventListener('click', seguir);
+  primario.addEventListener('click', () => { cerrar(); finishWorkout(container); });
+}
+
 // ── Exit dialog ──────────────────────────────────────────────────────────────
 function showExitDialog(container) {
   pauseTimer();
@@ -1716,6 +1798,25 @@ function finishWorkout(container) {
 
   workoutState.circuitos.forEach(c => {
     c.ejercicios.forEach(e => {
+      // Ejercicios con chaleco: no hay kg por serie, la carga es el chaleco y
+      // la progresion va por REPS. La racha se indexa por el estado del
+      // chaleco, asi que ponerselo o sacarselo arranca una racha nueva en vez
+      // de ensuciar la anterior: son dos niveles distintos del mismo ejercicio.
+      if (!e.usaPeso && e.chaleco) {
+        const hechas = (e.seriesData || []).filter(s => s.done);
+        if (!hechas.length) return;
+        const repsMin = Math.min(...hechas.map(s => Number(s.reps) || 0));
+        const todas = (e.seriesData || []).every(s => s.done);
+        const prev = store.getProgresion(e.nombre, usuario, workoutState.lugar);
+        const mismoNivel = prev && prev.chalecoKg === e.chalecoKg;
+        const prevCount = mismoNivel ? (prev.consecutiveComplete || 0) : 0;
+        store.setProgresion(e.nombre, usuario, {
+          chalecoKg: e.chalecoKg,
+          lastReps: repsMin,
+          consecutiveComplete: todas ? prevCount + 1 : 0,
+        }, workoutState.lugar);
+        return;
+      }
       if (!e.usaPeso) return;
       const doneSeries = e.seriesData.filter(s => s.done && s.peso > 0);
       if (doneSeries.length === 0) return;
