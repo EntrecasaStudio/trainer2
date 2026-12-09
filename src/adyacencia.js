@@ -46,6 +46,7 @@ export const FAMILIAS = {
 
   // bisagra de cadera a una pierna
   'Peso muerto a una pierna': 'hinge_unilateral',
+  'Peso muerto a una pierna con barra': 'hinge_unilateral',
   'Peso muerto a una pierna con TRX': 'hinge_unilateral',
   'Peso muerto dividido': 'hinge_unilateral',
   'Peso muerto a una pierna con remo': 'hinge_unilateral',
