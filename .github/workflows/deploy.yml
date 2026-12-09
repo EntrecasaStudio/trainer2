@@ -7,27 +7,21 @@ on:
     branches: [main]
   workflow_dispatch:
 
+# Permisos mínimos arriba; el deploy se los amplía en su propio job.
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
-# cancel-in-progress: false es lo que recomienda GitHub para Pages, y no es un
-# detalle: con true, un push a main cortaba el deploy del push anterior que
-# todavía estaba en vuelo, y el que quedaba fallaba al pedirle los metadatos del
-# artefacto a la API. Tres de los últimos ocho runs murieron así, siempre en
-# actions/deploy-pages y siempre DESPUÉS de que los tests y la subida del
-# artefacto pasaran bien. Mejor encolar y que cada deploy termine.
+# No cancelar un deploy en vuelo: es la recomendación de GitHub para Pages.
+# (Primero creí que ESTA era la causa de los fallos de deploy-pages. No lo era:
+# volvió a fallar igual con cancel-in-progress ya en false. La causa real está
+# explicada en el job `deploy`.)
 concurrency:
   group: pages
   cancel-in-progress: false
 
 jobs:
-  test-and-deploy:
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -59,6 +53,29 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: _site
-      - if: github.ref == 'refs/heads/main'
-        id: deployment
+
+  # El deploy va en un JOB APARTE, que es como lo hace la plantilla oficial de
+  # Pages y no un detalle de estilo.
+  #
+  # Con todo en un solo job, `deploy-pages` corre a milisegundos de que
+  # `upload-pages-artifact` termina, y falla pidiéndole los metadatos del
+  # artefacto a una API que todavía no lo ve: "Fetching artifact metadata
+  # failed" y después "No artifacts named github-pages were found", con la
+  # subida en verde el paso anterior. Pasó en 4 de los últimos 10 runs, siempre
+  # ahí y siempre después de que los tests y la subida pasaran.
+  #
+  # El corte entre jobs mete el cierre del run de build en el medio, que es lo
+  # que registra el artefacto antes de que alguien lo pida.
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
         uses: actions/deploy-pages@v4
