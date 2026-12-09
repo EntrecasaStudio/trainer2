@@ -250,7 +250,7 @@ export const EJERCICIOS_CATALOGO = [
   },
   {
     nombre: 'TRX chest press',
-    grupo: 'Pecho', tipo: 'funcional', usaPeso: false, chalecoOk: true,
+    grupo: 'Pecho', tipo: 'funcional', usaPeso: false,
     equipo: [['trx']],
     musculos: 'Pectoral mayor, Deltoides anterior, Tríceps',
     tags: 'TRX chest press, TRX push-up',
@@ -258,7 +258,7 @@ export const EJERCICIOS_CATALOGO = [
   },
   {
     nombre: 'TRX chest press narrow',
-    grupo: 'Pecho', tipo: 'funcional', usaPeso: false, chalecoOk: true,
+    grupo: 'Pecho', tipo: 'funcional', usaPeso: false,
     equipo: [['trx']],
     musculos: 'Tríceps, Pectoral mayor, Deltoides anterior',
     tags: 'TRX narrow chest press, TRX close grip push-up',
@@ -266,7 +266,7 @@ export const EJERCICIOS_CATALOGO = [
   },
   {
     nombre: 'TRX archer press',
-    grupo: 'Pecho', tipo: 'funcional', usaPeso: false, chalecoOk: true,
+    grupo: 'Pecho', tipo: 'funcional', usaPeso: false,
     equipo: [['trx']],
     musculos: 'Pectoral mayor, Deltoides anterior, Tríceps',
     tags: 'TRX archer push-up, TRX archer press',
@@ -274,7 +274,7 @@ export const EJERCICIOS_CATALOGO = [
   },
   {
     nombre: 'TRX pec press',
-    grupo: 'Pecho', tipo: 'funcional', usaPeso: false, chalecoOk: true,
+    grupo: 'Pecho', tipo: 'funcional', usaPeso: false,
     equipo: [['trx']],
     musculos: 'Pectoral mayor (porción inferior), Tríceps, Deltoides anterior',
     tags: 'TRX chest press neutral grip, TRX pec press, TRX foot cradle chest press',
@@ -290,7 +290,7 @@ export const EJERCICIOS_CATALOGO = [
   },
   {
     nombre: 'Flexiones diamante',
-    grupo: 'Pecho', tipo: 'funcional', usaPeso: false, chalecoOk: true,
+    grupo: 'Pecho', tipo: 'funcional', usaPeso: false,
     equipo: [],
     musculos: 'Tríceps, Pectoral mayor, Deltoides anterior',
     tags: 'Diamond push-up, Close grip push-up',
@@ -772,7 +772,7 @@ export const EJERCICIOS_CATALOGO = [
   // ── FUNCIONAL / RÍO ────────────────────────────────────────────────────────
   {
     nombre: 'Flexiones',
-    grupo: 'Pecho', tipo: 'funcional', usaPeso: false, chalecoOk: true,
+    grupo: 'Pecho', tipo: 'funcional', usaPeso: false,
     equipo: [],
     musculos: 'Pectoral mayor, Deltoides anterior, Tríceps',
     tags: 'Push-up, Push-ups',
@@ -788,7 +788,7 @@ export const EJERCICIOS_CATALOGO = [
   },
   {
     nombre: 'Flexiones declinadas',
-    grupo: 'Pecho', tipo: 'funcional', usaPeso: false, chalecoOk: true,
+    grupo: 'Pecho', tipo: 'funcional', usaPeso: false,
     equipo: [['banco_regulable', 'cajon']],
     musculos: 'Pectoral mayor (superior), Deltoides anterior, Tríceps',
     descripcion: 'Flexiones con los pies elevados en un banco. El ángulo de declive traslada el trabajo al pectoral superior y deltoides anterior, y es más difícil que la flexión standard. Mantené el core firme y bajá el pecho controlado entre las manos.',
@@ -796,7 +796,7 @@ export const EJERCICIOS_CATALOGO = [
   },
   {
     nombre: 'Flexiones inclinadas',
-    grupo: 'Pecho', tipo: 'funcional', usaPeso: false, chalecoOk: true,
+    grupo: 'Pecho', tipo: 'funcional', usaPeso: false,
     equipo: [['banco_regulable', 'cajon']],
     musculos: 'Pectoral mayor (inferior), Tríceps',
     descripcion: 'Flexiones con las manos elevadas en un banco o superficie. El ángulo inclinado traslada el trabajo al pectoral inferior y es más fácil que la flexión standard. Mantené el core firme y bajá el pecho controlado hacia el borde del banco.',
@@ -804,7 +804,7 @@ export const EJERCICIOS_CATALOGO = [
   },
   {
     nombre: 'Dips en paralelas',
-    grupo: 'Pecho', tipo: 'funcional', usaPeso: false, chalecoOk: true,
+    grupo: 'Pecho', tipo: 'funcional', usaPeso: false,
     equipo: [['paralelas']],
     musculos: 'Pectoral mayor, Tríceps, Deltoides anterior',
     tags: 'Parallel bar dips, Chest dips',
@@ -844,7 +844,7 @@ export const EJERCICIOS_CATALOGO = [
   },
   {
     nombre: 'TRX row',
-    grupo: 'Espalda', tipo: 'funcional', usaPeso: false, chalecoOk: true,
+    grupo: 'Espalda', tipo: 'funcional', usaPeso: false,
     equipo: [['trx']],
     musculos: 'Dorsal ancho, Romboides, Bíceps',
     tags: 'TRX row, TRX inverted row',
@@ -852,7 +852,7 @@ export const EJERCICIOS_CATALOGO = [
   },
   {
     nombre: 'TRX power pull',
-    grupo: 'Espalda', tipo: 'funcional', usaPeso: false, chalecoOk: true,
+    grupo: 'Espalda', tipo: 'funcional', usaPeso: false,
     equipo: [['trx']],
     musculos: 'Dorsal ancho, Romboides, Oblicuos',
     tags: 'TRX power pull',
@@ -860,7 +860,7 @@ export const EJERCICIOS_CATALOGO = [
   },
   {
     nombre: 'Remo alto en TRX',
-    grupo: 'Espalda', tipo: 'funcional', usaPeso: false, chalecoOk: true,
+    grupo: 'Espalda', tipo: 'funcional', usaPeso: false,
     equipo: [['trx']],
     musculos: 'Deltoides posterior, Trapecio, Infraespinoso',
     tags: 'TRX high row',
@@ -868,7 +868,7 @@ export const EJERCICIOS_CATALOGO = [
   },
   {
     nombre: 'TRX face pull',
-    grupo: 'Hombros', tipo: 'funcional', usaPeso: false, chalecoOk: true,
+    grupo: 'Hombros', tipo: 'funcional', usaPeso: false,
     equipo: [['trx']],
     musculos: 'Deltoides posterior, Infraespinoso, Trapecio',
     tags: 'TRX face pull',
@@ -1068,7 +1068,7 @@ export const EJERCICIOS_CATALOGO = [
   },
   {
     nombre: 'Bear crawl',
-    grupo: 'HIIT', tipo: 'funcional', usaPeso: false, chalecoOk: true,
+    grupo: 'HIIT', tipo: 'funcional', usaPeso: false,
     equipo: [['espacio_desplazamiento']],
     musculos: 'Deltoides anterior, Cuádriceps, Recto abdominal',
     tags: 'Bear crawl',
@@ -1198,7 +1198,7 @@ export const EJERCICIOS_CATALOGO = [
   },
   {
     nombre: 'Plié dips',
-    grupo: 'Piernas', tipo: 'funcional', usaPeso: false, chalecoOk: true,
+    grupo: 'Piernas', tipo: 'funcional', usaPeso: false,
     equipo: [],
     musculos: 'Aductores, Cuádriceps, Glúteos',
     tags: 'Plié squat pulses',
@@ -1222,7 +1222,7 @@ export const EJERCICIOS_CATALOGO = [
   },
   {
     nombre: 'Narrow to wide squat',
-    grupo: 'Piernas', tipo: 'funcional', usaPeso: false, chalecoOk: true,
+    grupo: 'Piernas', tipo: 'funcional', usaPeso: false,
     equipo: [],
     musculos: 'Cuádriceps, Aductores, Glúteos',
     tags: 'Narrow to wide squat',
@@ -1354,7 +1354,7 @@ export const EJERCICIOS_CATALOGO = [
   // TRX — Piernas
   {
     nombre: 'Sentadilla búlgara con TRX',
-    grupo: 'Piernas', tipo: 'funcional', usaPeso: false, chalecoOk: true,
+    grupo: 'Piernas', tipo: 'funcional', usaPeso: false,
     equipo: [['trx']],
     musculos: 'Cuádriceps, Glúteos, Isquiotibiales',
     tags: 'TRX Bulgarian split squat',
@@ -1372,7 +1372,7 @@ export const EJERCICIOS_CATALOGO = [
   // TRX — Tríceps
   {
     nombre: 'Tríceps alto en TRX',
-    grupo: 'Brazos', tipo: 'funcional', usaPeso: false, chalecoOk: true,
+    grupo: 'Brazos', tipo: 'funcional', usaPeso: false,
     equipo: [['trx']],
     musculos: 'Tríceps, Deltoides anterior',
     tags: 'TRX tricep extension, TRX skull crusher',
@@ -1380,7 +1380,7 @@ export const EJERCICIOS_CATALOGO = [
   },
   {
     nombre: 'Tríceps alto en TRX a un brazo',
-    grupo: 'Brazos', tipo: 'funcional', usaPeso: false, chalecoOk: true,
+    grupo: 'Brazos', tipo: 'funcional', usaPeso: false,
     equipo: [['trx']],
     musculos: 'Tríceps, Deltoides anterior, Core',
     tags: 'single arm trx triceps, triceps unilateral',
@@ -1453,7 +1453,7 @@ export const EJERCICIOS_CATALOGO = [
   },
   {
     nombre: 'Flexión con toque de hombro',
-    grupo: 'Pecho', tipo: 'funcional', usaPeso: false, chalecoOk: true,
+    grupo: 'Pecho', tipo: 'funcional', usaPeso: false,
     equipo: [],
     musculos: 'Pectoral mayor, Tríceps, Deltoides anterior, Core',
     tags: 'push-up to shoulder tap, pushup shoulder tap',
@@ -1470,7 +1470,7 @@ export const EJERCICIOS_CATALOGO = [
   // ── RECOVERY (post-cirugía, sin Valsalva, cargas livianas) ─────────────────
   {
     nombre: 'Sentadilla corporal',
-    grupo: 'Piernas', tipo: 'funcional', usaPeso: false, chalecoOk: true,
+    grupo: 'Piernas', tipo: 'funcional', usaPeso: false,
     equipo: [],
     musculos: 'Cuádriceps, Glúteos, Isquiotibiales',
     tags: 'Bodyweight squat, Air squat',
@@ -1486,7 +1486,7 @@ export const EJERCICIOS_CATALOGO = [
   },
   {
     nombre: 'Estocadas estáticas',
-    grupo: 'Piernas', tipo: 'funcional', usaPeso: false, chalecoOk: true,
+    grupo: 'Piernas', tipo: 'funcional', usaPeso: false,
     equipo: [],
     musculos: 'Cuádriceps, Glúteos, Isquiotibiales',
     tags: 'Static lunges, Split squat',
@@ -1494,7 +1494,7 @@ export const EJERCICIOS_CATALOGO = [
   },
   {
     nombre: 'Calf raises',
-    grupo: 'Piernas', tipo: 'funcional', usaPeso: false, chalecoOk: true,
+    grupo: 'Piernas', tipo: 'funcional', usaPeso: false,
     equipo: [],
     musculos: 'Gemelos, Pantorrillas',
     tags: 'Calf raises, Standing calf raise',
@@ -1510,7 +1510,7 @@ export const EJERCICIOS_CATALOGO = [
   },
   {
     nombre: 'Hip hinge corporal',
-    grupo: 'Piernas', tipo: 'funcional', usaPeso: false, chalecoOk: true,
+    grupo: 'Piernas', tipo: 'funcional', usaPeso: false,
     equipo: [],
     musculos: 'Isquiotibiales, Glúteos, Erector espinal',
     tags: 'Bodyweight hip hinge, Good morning',
@@ -1608,7 +1608,7 @@ export const EJERCICIOS_CATALOGO = [
   },
   {
     nombre: 'Sentadilla con remo en TRX',
-    grupo: 'Piernas', tipo: 'funcional', usaPeso: false, chalecoOk: true,
+    grupo: 'Piernas', tipo: 'funcional', usaPeso: false,
     equipo: [['trx']],
     musculos: 'Cuádriceps, Glúteos, Dorsal ancho, Romboides',
     tags: 'TRX squat to row',

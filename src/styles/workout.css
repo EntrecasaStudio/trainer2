@@ -764,19 +764,3 @@
   from { opacity: 0; transform: translateY(12px); }
   to   { opacity: 1; transform: translateY(0); }
 }
-
-/* El chaleco no es un campo por serie: es constante toda la sesión, así que se
-   muestra una vez en la card y no veintiocho veces en la grilla de vueltas. */
-.chaleco-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 10px;
-  letter-spacing: 0.3px;
-  padding: 2px 7px;
-  border-radius: var(--radius-full);
-  background: rgba(255,205,0,0.12);
-  border: 1px solid rgba(255,205,0,0.28);
-  color: var(--color-accent);
-  white-space: nowrap;
-}

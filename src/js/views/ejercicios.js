@@ -2,7 +2,7 @@ import { EJERCICIOS_CATALOGO, GRUPOS_MUSCULARES, searchEjercicios, findEjercicio
 import { store } from '../../store.js';
 import { router } from '../../router.js';
 import { getMuscleSvgCropped, getMuscleSvg, musculosToGrupoSvg } from '../../utils/muscle-illustrations.js';
-import { inferUsaPeso, usaPesoBase, chalecoAplica, usaChaleco, setUsaChaleco, getChalecoKg } from '../../utils/inferUsaPeso.js';
+import { inferUsaPeso, usaPesoBase } from '../../utils/inferUsaPeso.js';
 import { getGrupoColor } from '../../utils/format.js';
 import { chipsDeEquipo } from '../../equipamiento.js';
 
@@ -288,18 +288,6 @@ function showDetailModal(data, allowEdit, onChange) {
             ).join('') : ''}
         </div>
 
-        ${/* El toggle aparece SÓLO donde el catálogo dice que el chaleco suma
-              algo. En dominadas o fondos no aparece, y no es un olvido: esos
-              ya tienen campo de kg y el peso agregado va ahí. */
-          chalecoAplica(data.nombre) ? `
-        <button class="chaleco-toggle ${usaChaleco(data.nombre) ? 'activo' : ''}" id="btn-chaleco" aria-pressed="${usaChaleco(data.nombre)}">
-          <i class="ph ${usaChaleco(data.nombre) ? 'ph-check-square' : 'ph-square'}"></i>
-          <span class="chaleco-toggle-txt">
-            <strong>Con chaleco</strong>
-            <small>${getChalecoKg() ? `${getChalecoKg()} kg · se suma a este ejercicio` : 'Definí el peso del chaleco en Usuario'}</small>
-          </span>
-        </button>` : ''}
-
         <div class="ejercicio-muscle-section">
           <div class="ejercicio-muscle-svg">${getMuscleSvg(musculosToGrupoSvg(data.grupo, data.musculos), 100)}</div>
           <div class="ejercicio-muscle-text">
@@ -325,13 +313,6 @@ function showDetailModal(data, allowEdit, onChange) {
       overlay.innerHTML = '';
       editingEjercicio = null;
     }
-  });
-
-  // No cierra la ficha: es un interruptor, se ve el cambio y se sigue leyendo.
-  overlay.querySelector('#btn-chaleco')?.addEventListener('click', () => {
-    setUsaChaleco(data.nombre, !usaChaleco(data.nombre));
-    showDetailModal(data, allowEdit, onChange);
-    onChange?.();
   });
 
   overlay.querySelector('#btn-edit-ejercicio')?.addEventListener('click', () => {

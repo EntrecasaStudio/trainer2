@@ -3,36 +3,10 @@ import { getSyncStatus, downloadAllData, uploadAllData } from '../services/sync.
 import { store } from '../../store.js';
 import { getLugares } from '../../lugares.js';
 import { openCambiosSheet } from './cambios-ui.js';
-import { getChalecoKg, setChalecoKg } from '../../utils/inferUsaPeso.js';
 import { EJERCICIOS_CATALOGO, GRUPOS_MUSCULARES } from '../../ejercicios-catalogo.js';
 
 export function mountUsuario(container) {
   render(container);
-}
-
-// El peso del chaleco es uno y global: hay un solo chaleco, y repetirlo por
-// ejercicio sería pedir el mismo dato veinticinco veces. Vive acá porque es una
-// propiedad del equipamiento, no de un ejercicio.
-function filaChaleco() {
-  const kg = getChalecoKg();
-  return `
-      <div class="chaleco-ajuste">
-        <span class="chaleco-ajuste-label"><i class="ph ph-person-simple-walk"></i> Chaleco de peso</span>
-        <div class="chaleco-ajuste-input">
-          <input type="number" id="input-chaleco-kg" inputmode="decimal" step="0.5" min="0"
-                 placeholder="\u2014" value="${kg || ''}">
-          <span>kg</span>
-        </div>
-      </div>`;
-}
-
-function bindChaleco(container) {
-  const inp = container.querySelector('#input-chaleco-kg');
-  if (!inp) return;
-  // Se guarda al salir del campo y no en cada tecla: con 'input', borrar para
-  // corregir dejaria el chaleco en 0 a mitad de tipear.
-  inp.addEventListener('change', () => setChalecoKg(inp.value));
-  inp.addEventListener('blur', () => setChalecoKg(inp.value));
 }
 
 function render(container) {
@@ -106,8 +80,6 @@ function render(container) {
         <i class="ph ph-barbell" style="font-size:16px;margin-right:var(--space-xs);"></i> Ver catálogo de ejercicios
       </button>
 
-      ${filaChaleco()}
-
       <button class="btn btn-secondary" id="btn-cambios" style="width:100%;margin-top:var(--space-sm);">
         <i class="ph ph-clock-counter-clockwise" style="font-size:16px;margin-right:var(--space-xs);"></i> Cambios en las rutinas
       </button>
@@ -145,7 +117,6 @@ function render(container) {
     showAppVersion(container);
 
     container.querySelector('#btn-catalogo')?.addEventListener('click', () => openCatalogo());
-    bindChaleco(container);
 
     container.querySelector('#btn-reset-app').addEventListener('click', () => resetApp());
 
@@ -191,8 +162,6 @@ function render(container) {
         <i class="ph ph-barbell" style="font-size:16px;margin-right:var(--space-xs);"></i> Ver catálogo de ejercicios
       </button>
 
-      ${filaChaleco()}
-
       <button class="btn btn-secondary" id="btn-cambios" style="width:100%;margin-top:var(--space-sm);">
         <i class="ph ph-clock-counter-clockwise" style="font-size:16px;margin-right:var(--space-xs);"></i> Cambios en las rutinas
       </button>
@@ -203,7 +172,6 @@ function render(container) {
     `;
 
     container.querySelector('#btn-catalogo')?.addEventListener('click', () => openCatalogo());
-    bindChaleco(container);
     container.querySelector('#btn-cambios')?.addEventListener('click', () => openCambiosSheet());
     container.querySelector('#btn-reset-app').addEventListener('click', () => resetApp());
 
