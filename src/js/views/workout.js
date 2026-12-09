@@ -1,7 +1,7 @@
 import { store } from '../../store.js';
 import { registrarCambios } from '../../cambios.js';
 import { router } from '../../router.js';
-import { inferUsaPeso, usaChaleco, getChalecoKg } from '../../utils/inferUsaPeso.js';
+import { inferUsaPeso } from '../../utils/inferUsaPeso.js';
 import { parseDecimal } from '../../utils/format.js';
 import { formatTimer } from '../../utils/format.js';
 import { formatDateISO } from '../../utils/calendar.js';
@@ -331,10 +331,6 @@ export function mountWorkout(container, params) {
         duracion: e.duracion,
         descanso: e.descanso,
         usaPeso: inferUsaPeso(e.nombre),
-        // Se congela al armar la sesion: si despues se cambia el peso del
-        // chaleco en Usuario, esta sesion sigue diciendo con cuanto se entreno.
-        chaleco: usaChaleco(e.nombre),
-        chalecoKg: usaChaleco(e.nombre) ? getChalecoKg() : 0,
         seriesData: Array.from({ length: e.series || 2 }, () => ({
           reps: typeof (e.reps || e.repsObjetivo) === 'number' ? (e.reps || e.repsObjetivo) : parseRepsDefault(e.reps || e.repsObjetivo),
           peso: 0,
@@ -639,7 +635,6 @@ function renderExerciseCard(e, ci, ei) {
         <div class="vuelta-headers">
           <span>Reps</span>
           ${e.usaPeso ? '<span>Peso (kg)</span>' : ''}
-          ${e.chaleco ? `<span class="chaleco-chip"><i class="ph ph-person-simple-walk"></i> Chaleco ${e.chalecoKg || '?'} kg</span>` : ''}
           <span class="vuelta-header-right"></span>
         </div>
 
@@ -981,10 +976,6 @@ function bindExerciseEvents(container, scope) {
         workoutState.circuitos.forEach(c => {
           c.ejercicios.forEach(ej => {
             ej.usaPeso = inferUsaPeso(ej.nombre);
-            // El chaleco se relee igual que usaPeso: si se prendio desde la
-            // ficha mientras el entrenamiento estaba abierto, se refleja.
-            ej.chaleco = usaChaleco(ej.nombre);
-            ej.chalecoKg = ej.chaleco ? getChalecoKg() : 0;
           });
         });
         persistWorkout();
@@ -1403,8 +1394,6 @@ function showExercisePicker(container, ci, ei) {
             series: 3,
             reps: '10',
             usaPeso: inferUsaPeso(nombre),
-            chaleco: usaChaleco(nombre),
-            chalecoKg: usaChaleco(nombre) ? getChalecoKg() : 0,
             seriesData: Array.from({ length: 3 }, () => ({ reps: 10, peso: 0, done: false })),
           };
           prefillExercise(newEj);
@@ -1429,8 +1418,6 @@ function showExercisePicker(container, ci, ei) {
             series: oldE.series,
             reps: oldE.reps,
             usaPeso: inferUsaPeso(nombre),
-            chaleco: usaChaleco(nombre),
-            chalecoKg: usaChaleco(nombre) ? getChalecoKg() : 0,
             seriesData: Array.from({ length: oldE.seriesData.length }, () => ({
               reps: oldE.seriesData[0]?.reps || 8,
               peso: 0,
@@ -1798,25 +1785,6 @@ function finishWorkout(container) {
 
   workoutState.circuitos.forEach(c => {
     c.ejercicios.forEach(e => {
-      // Ejercicios con chaleco: no hay kg por serie, la carga es el chaleco y
-      // la progresion va por REPS. La racha se indexa por el estado del
-      // chaleco, asi que ponerselo o sacarselo arranca una racha nueva en vez
-      // de ensuciar la anterior: son dos niveles distintos del mismo ejercicio.
-      if (!e.usaPeso && e.chaleco) {
-        const hechas = (e.seriesData || []).filter(s => s.done);
-        if (!hechas.length) return;
-        const repsMin = Math.min(...hechas.map(s => Number(s.reps) || 0));
-        const todas = (e.seriesData || []).every(s => s.done);
-        const prev = store.getProgresion(e.nombre, usuario, workoutState.lugar);
-        const mismoNivel = prev && prev.chalecoKg === e.chalecoKg;
-        const prevCount = mismoNivel ? (prev.consecutiveComplete || 0) : 0;
-        store.setProgresion(e.nombre, usuario, {
-          chalecoKg: e.chalecoKg,
-          lastReps: repsMin,
-          consecutiveComplete: todas ? prevCount + 1 : 0,
-        }, workoutState.lugar);
-        return;
-      }
       if (!e.usaPeso) return;
       const doneSeries = e.seriesData.filter(s => s.done && s.peso > 0);
       if (doneSeries.length === 0) return;
