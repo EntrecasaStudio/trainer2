@@ -1118,6 +1118,19 @@ export const EJERCICIOS_CATALOGO = [
     descripcion: 'Kettlebell en una mano a la altura del hombro (rack). Bajá a sentadilla profunda y al subir empujá la kettlebell en press sobre la cabeza con un brazo. Bajá al hombro y repetí. Alterná manos entre series. Genera inestabilidad que activa más el core. (Single Arm Kettlebell Thruster)'
   },
   {
+    nombre: 'Peso muerto a una pierna con barra',
+    grupo: 'Piernas', tipo: 'funcional', usaPeso: true,
+    // Entrada aparte y no una opción más de equipo del unilateral común, por
+    // las dos razones que ya usa el catálogo: el setup cambia —la barra va en
+    // las DOS manos y centrada, así que se pierde la carga desbalanceada que es
+    // media gracia del de una mano— y cambia lo que significa el número que se
+    // registra, que con mancuerna es el peso de una y acá es el total.
+    equipo: [['barra']],
+    musculos: 'Isquiotibiales, Glúteos, Erector espinal, Core',
+    tags: 'Single leg barbell deadlift, Single leg barbell RDL',
+    descripcion: 'De pie sobre una pierna, la barra tomada con las dos manos al ancho de hombros. Llevá la cadera atrás e inclinate bajando la barra pegada a la pierna de apoyo, con la pierna libre estirándose hacia atrás, hasta sentir el estiramiento en el femoral. Volvé con la cadera, no con la espalda. Cargá el TOTAL de la barra, no la mitad: las dos manos mueven el mismo implemento. OJO con el techo real: acá no te limita el femoral sino el equilibrio, así que vas a poder mucho menos que en el peso muerto a dos piernas. Si querés cargar de verdad el unilateral, dejá la punta del pie de atrás apoyada como pata de apoyo (B-stance) y repartí 80/20: deja de ser a una pierna estricta pero te permite el peso que el femoral aguanta. (Single Leg Barbell Deadlift)'
+  },
+  {
     nombre: 'Peso muerto a una pierna',
     grupo: 'Piernas', tipo: 'funcional', usaPeso: true,
     equipo: [['mancuernas', 'kettlebell', 'discos']],
