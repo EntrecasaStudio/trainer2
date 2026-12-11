@@ -45,6 +45,15 @@ export const FAMILIAS = {
   'Peso muerto rumano con remo': 'rdl_bilateral',
 
   // bisagra de cadera a una pierna
+  // press por encima de la cabeza
+  //
+  // El "suave" es el mismo movimiento con la misma lista de musculos: existe
+  // para hacerlo sin apnea y al 40-50% de la carga, no para entrenar otra cosa.
+  // Sin declararlos juntos, familiaDe() los veia como ejercicios distintos y
+  // los dos terminaron en la misma sesion de Nat, en Press A y en Press D.
+  'Press militar': 'press_militar',
+  'Press militar suave con kettlebell': 'press_militar',
+
   'Peso muerto a una pierna': 'hinge_unilateral',
   'Peso muerto a una pierna con barra': 'hinge_unilateral',
   'Peso muerto a una pierna con TRX': 'hinge_unilateral',
