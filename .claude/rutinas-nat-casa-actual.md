@@ -26,7 +26,7 @@ Las marcadas [MODIFICADA] difieren del seed.js (el usuario las editó desde la a
   C5 HIIT: Saltos laterales (4x20), Sentadilla con salto (4x8), Bear crawl (4x8m)
 
 ## Casa Press D — Nat [MODIFICADA]
-  C1 PIERNAS·GLÚTEOS: Sentadilla dividida con pie delantero elevado (2x10), Curl de isquios deslizante (2x10), Zancadas (2x10)
+  C1 PIERNAS·GLÚTEOS: Sentadilla dividida con pie delantero elevado (2x10), Curl de isquios deslizante (2x10), Peso muerto sumo (2x10)
   C2 PECHO·HOMBROS: Flexiones declinadas (2x12), Press militar (2x10), TRX chest press (2x12)
   C3 HOMBROS·TRÍCEPS: Press militar suave con kettlebell (2x12), Zancada cruzada con vuelo lateral (2x10), Fondos en banco (2x15)
   C4 CORE·PIERNAS: Plancha estrella con peso (2x6), Bird-dog (2x10), Puente de glúteo con banda en rodillas (2x15)

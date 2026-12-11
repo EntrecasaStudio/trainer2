@@ -2763,6 +2763,23 @@ function migrateCompoundExercises() {
   ['Casa Press A — Nat', 0, 0, 'Peso muerto a una pierna con TRX', 'Sumo squat to calf raise', 2, '12'],
   ['Casa Pull C — Nat', 0, 1, 'Peso muerto a una pierna con TRX', 'Patada de glúteo con tobillera', 2, '15'],
   ['Casa Press I — Nat', 0, 2, 'Peso muerto a una pierna con TRX', 'Standing weighted hip abduction', 2, '15'],
+  // El C1 de Press D era sentadilla dividida + curl de isquios + zancadas: dos
+  // movimientos dominantes de rodilla y uno de flexion de rodilla, o sea cero
+  // extension de cadera cargada. Para un dia de pierna con enfasis en gluteo
+  // eso queda sesgado a cuadriceps.
+  //
+  // La zancada era ademas el eslabon debil: con la tibia y el torso verticales
+  // la flexion de cadera queda corta, asi que es sobre todo cuadriceps, y se
+  // pisa con la sentadilla dividida, que es el mismo patron de apoyo dividido.
+  //
+  // Entra peso muerto sumo, que es bilateral (complementa dos unilaterales),
+  // es extension de cadera cargada y con la barra llega a 85 kg.
+  //
+  // No entra hip thrust ni RDL a una pierna, que seria lo primero que uno
+  // pensaria: hip_thrust ya esta en Pull D y Press E —las dos en la ventana de
+  // esta rutina— y ocupa 9 de las 20 rutinas de Nat, y hinge_unilateral esta
+  // en Press C.
+  ['Casa Press D — Nat', 0, 2, 'Zancadas', 'Peso muerto sumo', 2, '10'],
   ];
 
   let changed = false;
