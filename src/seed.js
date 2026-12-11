@@ -2780,6 +2780,27 @@ function migrateCompoundExercises() {
   // esta rutina— y ocupa 9 de las 20 rutinas de Nat, y hinge_unilateral esta
   // en Press C.
   ['Casa Press D — Nat', 0, 2, 'Zancadas', 'Peso muerto sumo', 2, '10'],
+  // 'Press militar suave con kettlebell' es del programa Recovery de Nat
+  // (post-cirugia osea: sin Valsalva, sin apnea, cargas al 40-50%). Llego a
+  // Casa por el commit que saco ejercicios de pierna de los circuitos de
+  // hombros: el filtro eligio "el menos usado" y le toco el press de
+  // recuperacion. Quedo en Press A y Press D, los dos junto al press militar
+  // normal en la misma sesion.
+  //
+  // Nat ya esta recuperada, asi que el suave vuelve a ser solo de Recovery.
+  // Cada reemplazo cubre lo que al circuito le faltaba: Press A C3 no tenia
+  // NADA de triceps pese a llamarse HOMBROS·TRICEPS, y Press D C3 ya tenia
+  // triceps con los fondos, asi que ahi entra deltoides posterior.
+  //
+  // Ninguno de los dos es otro press por encima de la cabeza: el C2 de las dos
+  // rutinas ya tiene uno, que era justamente el problema.
+  // OJO con lo que se pone aca: este slot arrastra una cadena de parches que
+  // VUELVE al valor original del seed ('Fondos en banco' → pull-through →
+  // zancada lateral → press suave). Poner de nuevo 'Fondos en banco' cerraba
+  // el circulo y cada carga de la app recorria los cuatro en loop. El
+  // reemplazo tiene que ser algo que no sea oldName de ningun parche del slot.
+  ['Casa Press A — Nat', 2, 0, 'Press militar suave con kettlebell', 'Tríceps alto en TRX a un brazo', 2, '12'],
+  ['Casa Press D — Nat', 2, 0, 'Press militar suave con kettlebell', 'Pájaros con mancuerna', 2, '12'],
   ];
 
   let changed = false;

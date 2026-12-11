@@ -7,7 +7,7 @@ Las marcadas [MODIFICADA] difieren del seed.js (el usuario las editó desde la a
 ## Casa Press A — Nat [MODIFICADA]
   C1 PIERNAS·GLÚTEOS: Sumo squat to calf raise (2x12), Step-up alto con inclinación (2x10), Copenhague (2x15)
   C2 PECHO·HOMBROS: Floor press (2x10), Press militar (2x10), Flexiones declinadas (2x10)
-  C3 HOMBROS·TRÍCEPS: Press militar suave con kettlebell (2x12), Vuelos laterales (2x12), Déficit reverse lunge (2x15)
+  C3 HOMBROS·TRÍCEPS: Tríceps alto en TRX a un brazo (2x12), Vuelos laterales (2x12), Déficit reverse lunge (2x15)
   C4 CORE·PIERNAS: Ab wheel (2x8), Plancha (2x25s), Puente rana con peso (2x25)
   C5 HIIT: Saltar la cuerda (4x35s), Mountain climbers (4x15), Burpees (4x6)
 
@@ -28,7 +28,7 @@ Las marcadas [MODIFICADA] difieren del seed.js (el usuario las editó desde la a
 ## Casa Press D — Nat [MODIFICADA]
   C1 PIERNAS·GLÚTEOS: Sentadilla dividida con pie delantero elevado (2x10), Curl de isquios deslizante (2x10), Peso muerto sumo (2x10)
   C2 PECHO·HOMBROS: Flexiones declinadas (2x12), Press militar (2x10), TRX chest press (2x12)
-  C3 HOMBROS·TRÍCEPS: Press militar suave con kettlebell (2x12), Zancada cruzada con vuelo lateral (2x10), Fondos en banco (2x15)
+  C3 HOMBROS·TRÍCEPS: Pájaros con mancuerna (2x12), Zancada cruzada con vuelo lateral (2x10), Fondos en banco (2x15)
   C4 CORE·PIERNAS: Plancha estrella con peso (2x6), Bird-dog (2x10), Puente de glúteo con banda en rodillas (2x15)
   C5 HIIT: Burpees (4x6), Saltar la cuerda (4x35s), Estocada con salto (4x8)
 
