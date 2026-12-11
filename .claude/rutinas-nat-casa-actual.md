@@ -5,7 +5,7 @@ Nat entrena con MAYOR foco en piernas y glúteos comparado con Lean.
 Las marcadas [MODIFICADA] difieren del seed.js (el usuario las editó desde la app).
 
 ## Casa Press A — Nat [MODIFICADA]
-  C1 PIERNAS·GLÚTEOS: Peso muerto a una pierna con TRX (2x10), Step-up alto con inclinación (2x10), Copenhague (2x15)
+  C1 PIERNAS·GLÚTEOS: Sumo squat to calf raise (2x12), Step-up alto con inclinación (2x10), Copenhague (2x15)
   C2 PECHO·HOMBROS: Floor press (2x10), Press militar (2x10), Flexiones declinadas (2x10)
   C3 HOMBROS·TRÍCEPS: Press militar suave con kettlebell (2x12), Vuelos laterales (2x12), Déficit reverse lunge (2x15)
   C4 CORE·PIERNAS: Ab wheel (2x8), Plancha (2x25s), Puente rana con peso (2x25)
@@ -61,7 +61,7 @@ Las marcadas [MODIFICADA] difieren del seed.js (el usuario las editó desde la a
   C5 HIIT: Activación glúteo con loop band (4x15), Jumping jacks (4x25), Estocada con salto (4x8)
 
 ## Casa Pull C — Nat [MODIFICADA]
-  C1 PIERNAS·GLÚTEOS: Swing con kettlebell (2x12), Peso muerto a una pierna con TRX (2x10), Step up (2x12)
+  C1 PIERNAS·GLÚTEOS: Swing con kettlebell (2x12), Patada de glúteo con tobillera (2x15), Step up (2x12)
   C2 PIERNAS·CORE: Zancadas (2x10), Elevated side leg lifts (2x12), Dead bug (2x10)
   C3 ESPALDA·BÍCEPS: Dominadas australianas (2x15), Bíceps curl con banda (2x12), TRX power pull (2x10)
   C4 CORE·TRÍCEPS: Ab wheel (2x8), Extensión de tríceps con banda (2x15), Bíceps curl en equilibrio (2x10)
@@ -103,7 +103,7 @@ Las marcadas [MODIFICADA] difieren del seed.js (el usuario las editó desde la a
   C5 HIIT: Burpees (4x6), Sentadilla con salto (4x8), Bear crawl (4x8m)
 
 ## Casa Press I — Nat
-  C1 PIERNAS·GLÚTEOS: Step-up con rodilla al pecho (2x10), Sentadilla búlgara (2x10), Peso muerto a una pierna con TRX (2x10)
+  C1 PIERNAS·GLÚTEOS: Step-up con rodilla al pecho (2x10), Sentadilla búlgara (2x10), Standing weighted hip abduction (2x15)
   C2 PECHO·HOMBROS: Thruster con kettlebell (2x8), Banda press de pecho (2x15), Vuelo lateral inclinado (2x10)
   C3 HOMBROS·TRÍCEPS: Arranque con mancuerna (2x12), Elevaciones de hombro adelante (2x12), Patada de tríceps con mancuerna (2x12)
   C4 CORE·PIERNAS: Plancha estrella con peso (2x6), Dead bug (2x12), Curl de isquios con TRX a una pierna (2x8)

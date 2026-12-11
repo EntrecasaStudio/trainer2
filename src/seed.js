@@ -2533,7 +2533,12 @@ function migrateCompoundExercises() {
     ['Casa Press A — Nat', 0, 1, 'Step up', 'Step-up alto con inclinación', 2, '10'],
     ['Casa Press B — Nat', 0, 2, 'Step up', 'Step-up alto con inclinación', 2, '10'],
     ['Casa Pull A — Nat', 0, 0, 'Curl de isquios con TRX', 'Curl de isquios deslizante', 2, '10'],
-    ['Casa Press A — Nat', 0, 0, 'Sumo squat to calf raise', 'Peso muerto a una pierna con TRX', 2, '10'],
+    // (Acá estaba el parche que metía 'Peso muerto a una pierna con TRX' en este
+    // slot. Se saca, no se neutraliza con otro encima: dejarlo convertía cada
+    // carga en un ping-pong —este lo ponía, el de más abajo lo volvía a sacar—
+    // y el resultado pasaba a depender del orden del array. Sin él, los dos
+    // caminos llegan al mismo lado: en una instalación que ya tiene el TRX, lo
+    // corrige el parche del final; en un seed nuevo nunca se puso.)
     ['Casa Press D — Nat', 0, 1, 'Abducción con pausa', 'Curl de isquios deslizante', 2, '10'],
     ['Casa Press A — Nat', 2, 0, 'Pull-through con banda', 'Zancada lateral con TRX', 2, '12'],
     ['Casa Press F — Nat', 2, 0, 'Pull-through con banda', 'Peso muerto a una pierna con TRX', 2, '10'],
@@ -2739,6 +2744,25 @@ function migrateCompoundExercises() {
   // anillo (Press E y Press H, a distancia 6), que es lo que hace falta para
   // progresar en algo.
   ['Casa Press H — Lean', 3, 2, 'Bíceps curl', 'Bíceps curl con barra', 2, '10'],
+  // ── Los tres pesos muertos a una pierna que caían en días seguidos ────────
+  // Causa: el 18/11 metí 'Peso muerto a una pierna con TRX' en tres rutinas de
+  // Nat. Ese nombre NO estaba todavía en la familia hinge_unilateral, así que
+  // familiaDe() lo trataba como familia propia y la regla de adyacencia no veía
+  // que la rutina de al lado ya tenía otra bisagra a una pierna. El 21/11 se
+  // completó la familia y los tres choques aparecieron de golpe. La auditoría
+  // los viene reportando desde entonces; nadie los movió porque la auditoría
+  // informa, no corrige.
+  //
+  // Se reemplazan los tres 'con TRX' —que son los que yo agregué— y no los
+  // vecinos, que son del seed. Quedan cuatro bisagras unilaterales en el anillo
+  // (i1, i4, i11, i15) con separación mínima de 3, que es justo lo que pide la
+  // regla.
+  //
+  // Ninguno de los reemplazos es otra bisagra: el problema era tener dos
+  // seguidas, así que meter un peso muerto distinto no arreglaba nada.
+  ['Casa Press A — Nat', 0, 0, 'Peso muerto a una pierna con TRX', 'Sumo squat to calf raise', 2, '12'],
+  ['Casa Pull C — Nat', 0, 1, 'Peso muerto a una pierna con TRX', 'Patada de glúteo con tobillera', 2, '15'],
+  ['Casa Press I — Nat', 0, 2, 'Peso muerto a una pierna con TRX', 'Standing weighted hip abduction', 2, '15'],
   ];
 
   let changed = false;

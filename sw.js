@@ -1,4 +1,4 @@
-const CACHE = 'trainer2-v2-485';
+const CACHE = 'trainer2-v2-486';
 const PRECACHE = [
   './',
   './index.html',
