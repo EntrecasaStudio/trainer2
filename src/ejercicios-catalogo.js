@@ -2114,7 +2114,17 @@ export function coincideBusqueda(ejercicio, query) {
   if (!palabras.length) return true;
   const heno = normalizarTexto(
     (ejercicio?.nombre || '') + ' ' + (ejercicio?.grupo || '') + ' ' + (ejercicio?.tags || ''));
-  return palabras.every(p => heno.includes(p));
+  // Se compara por la RAÍZ, sin la "s" final. Buscar substring a secas sólo
+  // funciona en una dirección: "pajaro" encuentra "Pájaros" porque es prefijo,
+  // pero "mancuernas" NO encuentra "mancuerna" porque sobra una letra. Y nadie
+  // sabe de memoria si el catálogo dice el ejercicio en singular o en plural
+  // —de hecho dice "Pájaros con mancuerna", mezclando los dos—.
+  //
+  // Sacarle la "s" a lo que se escribe alcanza para las dos direcciones,
+  // porque la raíz es prefijo del singular Y del plural. No rompe las palabras
+  // que terminan en "s" sin ser plurales: "press" busca "pres", que sigue
+  // siendo prefijo de "press".
+  return palabras.every(p => heno.includes(p.length >= 4 ? p.replace(/s$/, '') : p));
 }
 
 export function searchEjercicios(query, tipoFilter = 'todos') {
