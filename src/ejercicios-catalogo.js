@@ -2101,11 +2101,23 @@ export function normalizarTexto(s) {
   return (s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 }
 
+// Parte la consulta en palabras y pide que estén TODAS, en cualquier orden y en
+// cualquier parte del nombre, el grupo o los tags.
+//
+// Antes era un único substring contiguo contra cada campo por separado, y eso
+// hacía que no encontrara casi nada en cuanto la frase no coincidía letra por
+// letra: "curl barra" no devolvía "Bíceps curl con barra" porque sobra un "con"
+// en el medio, y "pajaro con mancuerna" no devolvía "Pájaros con mancuerna"
+// porque falta la "s". Buscar en singular algo que está en plural daba cero.
+export function coincideBusqueda(ejercicio, query) {
+  const palabras = normalizarTexto(query).split(/\s+/).filter(Boolean);
+  if (!palabras.length) return true;
+  const heno = normalizarTexto(
+    (ejercicio?.nombre || '') + ' ' + (ejercicio?.grupo || '') + ' ' + (ejercicio?.tags || ''));
+  return palabras.every(p => heno.includes(p));
+}
+
 export function searchEjercicios(query, tipoFilter = 'todos') {
-  const q = normalizarTexto(query);
-  return EJERCICIOS_CATALOGO.filter(e => {
-    const matchQuery = !q || normalizarTexto(e.nombre).includes(q) || normalizarTexto(e.grupo).includes(q) || (e.tags && normalizarTexto(e.tags).includes(q));
-    const matchTipo = tipoFilter === 'todos' || e.tipo === tipoFilter;
-    return matchQuery && matchTipo;
-  });
+  return EJERCICIOS_CATALOGO.filter(e =>
+    coincideBusqueda(e, query) && (tipoFilter === 'todos' || e.tipo === tipoFilter));
 }
