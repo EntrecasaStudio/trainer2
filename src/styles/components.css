@@ -332,12 +332,32 @@
 /* Modal */
 .modal-overlay {
   position: fixed;
-  inset: 0;
-  background: rgba(0,0,0,0.6);
+  /* Contra el viewport VISUAL, no el layout viewport. Con el teclado abierto en
+     iOS el layout viewport NO se encoge, asi que un inset:0 deja el borde de
+     abajo detras del teclado — y como los sheets van anclados abajo, un sheet
+     corto quedaba tapado entero. Las variables las escribe viewport.js.
+     El fallback es 100vh y no 100dvh a proposito: dvh adentro de var() seria
+     invalido en navegadores viejos y el alto colapsaria a auto. */
+  top: var(--vv-top, 0px);
+  left: 0;
+  width: 100%;
+  height: var(--vv-height, 100vh);
   z-index: 90;
   display: flex;
   align-items: flex-end;
   justify-content: center;
+}
+
+/* El velo va aparte y cubre TODO el layout viewport, asi no queda una franja
+   sin oscurecer mientras el teclado entra o sale. Un tap sobre un
+   pseudo-elemento reporta como target al elemento que lo genera, asi que
+   cerrar tocando el fondo sigue funcionando igual. */
+.modal-overlay::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.6);
+  z-index: -1;
 }
 
 .modal-sheet {
@@ -348,7 +368,7 @@
   border-radius: var(--radius-xl) var(--radius-xl) 0 0;
   width: 100%;
   max-width: 500px;
-  max-height: 80vh;
+  max-height: 80%;   /* del overlay, que ya es el area visible */
   overflow-y: auto;
   padding: var(--space-lg);
   animation: sheetUp 0.3s ease;
@@ -757,7 +777,7 @@
 
 /* ── Ejercicio detail modal ──────────────────────────────────────────────── */
 .ejercicio-detail-sheet {
-  max-height: 70vh;
+  max-height: 70%;
 }
 .ejercicio-detail-sheet .modal-header .btn-icon,
 .ejercicio-detail-sheet .modal-header .modal-close {
@@ -917,4 +937,55 @@
   fill: color-mix(in srgb, var(--color-accent) 75%, transparent);
   stroke: var(--color-accent);
   stroke-width: 1.1;
+}
+
+/* ── Sheets con buscador ────────────────────────────────────────────────── */
+/* Alto FIJO, no max-height. Si el sheet no puede encogerse, una lista vacia no
+   puede empujar el campo de busqueda hacia abajo: el sheet queda como un marco
+   quieto con una zona que scrollea adentro. Con min-height el campo seguiria
+   moviendose al tipear, solo que menos. */
+.modal-sheet--search {
+  display: flex;
+  flex-direction: column;
+  height: 85%;
+  max-height: 85%;
+  overflow: hidden;          /* scrollea la lista, no el sheet */
+}
+.modal-sheet--search .picker-search {
+  flex: 0 0 auto;
+  margin-bottom: var(--space-md);
+}
+.modal-sheet--search .picker-results {
+  flex: 1 1 auto;
+  min-height: 0;             /* sin esto flexbox no deja scrollear al hijo */
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+
+/* 16px exactos: debajo de ese tamano iOS hace zoom solo al enfocar, y el zoom
+   mueve el viewport visual y vuelve a tirar los sheets fuera de pantalla. Hoy
+   lo tapa el maximum-scale=1.0 del meta, que algun dia hay que sacar porque
+   bloquea el pinch-zoom. Solo adentro de modales: los buscadores de pagina
+   quedan como estan. */
+.modal-sheet .search-input { font-size: 16px; }
+
+/* Estado vacio de un buscador: tiene que ocupar lugar y decir como salir. */
+.picker-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: var(--space-xs);
+  min-height: 160px;
+  padding: var(--space-lg) var(--space-md);
+  color: var(--color-text-muted);
+}
+.picker-empty > i { font-size: 32px; opacity: 0.35; }
+.picker-empty-title { font-size: var(--text-sm); color: var(--color-text); margin: 0; }
+.picker-empty-hint { font-size: var(--text-xs); margin: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .modal-sheet { animation: none; }
 }
