@@ -1313,134 +1313,159 @@ function showExercisePicker(container, ci, ei) {
   const oldName = ei !== null ? workoutState.circuitos[ci].ejercicios[ei]?.nombre : null;
   const similar = oldName ? getSimilarExercises(oldName) : [];
 
-  function renderPicker() {
+  const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+
+  // Este picker solo cerraba con la cruz. El resto de la app cierra tocando el
+  // fondo o con Escape, y un sheet que no se puede descartar es justo lo que
+  // molesta cuando queda mal posicionado.
+  function alEscapePicker(e) { if (e.key === 'Escape') cerrar(); }
+  function alFondoPicker(e) { if (e.target === overlay) cerrar(); }
+  function cerrar() {
+    document.removeEventListener('keydown', alEscapePicker);
+    overlay.removeEventListener('click', alFondoPicker);
+    overlay.classList.add('hidden');
+    overlay.innerHTML = '';
+  }
+  document.addEventListener('keydown', alEscapePicker);
+  overlay.addEventListener('click', alFondoPicker);
+
+  // El sheet se arma UNA sola vez y despues solo se parchea la lista.
+  //
+  // Antes se reescribia overlay.innerHTML entero en cada tecla, asi que
+  // .modal-sheet era un elemento nuevo por letra y la animacion sheetUp
+  // arrancaba de cero —desde translateY(100%), o sea fuera de pantalla— cada
+  // vez. Tipeando a velocidad normal el sheet nunca terminaba de llegar. Por
+  // eso habia un focus() + setSelectionRange() aca: el input se destruia y
+  // habia que devolverle el foco y el cursor a mano.
+  overlay.innerHTML = `
+    <div class="modal-sheet modal-sheet--search">
+      <div class="modal-header">
+        <h2 class="modal-title">${ei === null ? 'Agregar ejercicio' : 'Reemplazar ejercicio'}</h2>
+        <button class="modal-close">&times;</button>
+      </div>
+      <div class="picker-search">
+        <input type="text" class="search-input" placeholder="Buscar ejercicio..."
+               autocomplete="off" autocorrect="off" autocapitalize="none"
+               spellcheck="false" enterkeyhint="search" style="width:100%;box-sizing:border-box;">
+      </div>
+      <div class="picker-results" style="display:flex;flex-direction:column;gap:2px;"></div>
+    </div>
+  `;
+
+  const input = overlay.querySelector('.search-input');
+  const lista = overlay.querySelector('.picker-results');
+  overlay.querySelector('.modal-close').addEventListener('click', cerrar);
+
+  function elegir(nombre) {
+    const circ = workoutState.circuitos[ci];
+    if (ei === null) {
+      const newEj = {
+        id: crypto.randomUUID(),
+        nombre,
+        tipo: 'fuerza',
+        series: 3,
+        reps: '10',
+        usaPeso: inferUsaPeso(nombre),
+        seriesData: Array.from({ length: 3 }, () => ({ reps: 10, peso: 0, done: false })),
+      };
+      prefillExercise(newEj);
+      circ.ejercicios.push(newEj);
+      cerrar();
+      persistWorkout();
+      refreshExercises(container);
+      showToastAction(`Agregado: ${nombre}`, '↺ Deshacer', () => {
+        circ.ejercicios.pop();
+        persistWorkout();
+        refreshExercises(container);
+      });
+    } else {
+      const oldE = circ.ejercicios[ei];
+      const backup = { ...oldE };
+      const newE = {
+        id: crypto.randomUUID(),
+        nombre,
+        tipo: 'fuerza',
+        series: oldE.series,
+        reps: oldE.reps,
+        usaPeso: inferUsaPeso(nombre),
+        seriesData: Array.from({ length: oldE.seriesData.length }, () => ({
+          reps: oldE.seriesData[0]?.reps || 8,
+          peso: 0,
+          done: false,
+        })),
+      };
+      prefillExercise(newE);
+      circ.ejercicios[ei] = newE;
+      cerrar();
+      persistWorkout();
+      refreshExercises(container);
+      showToastAction(`Reemplazado → ${nombre}`, '↺ Deshacer', () => {
+        circ.ejercicios[ei] = backup;
+        persistWorkout();
+        refreshExercises(container);
+      });
+    }
+  }
+
+  function renderResultados() {
     const results = searchQuery ? searchEjercicios(searchQuery, 'todos') : EJERCICIOS_CATALOGO;
 
-    let similarFiltered = [];
-    if (similar.length > 0 && searchQuery) {
-      // Mismo criterio que el buscador: sin tildes y por palabras sueltas.
-      similarFiltered = similar.filter(e => coincideBusqueda(e, searchQuery));
-    } else {
-      similarFiltered = similar;
-    }
+    // Mismo criterio que el buscador: sin tildes y por palabras sueltas.
+    const similarFiltered = (similar.length > 0 && searchQuery)
+      ? similar.filter(e => coincideBusqueda(e, searchQuery))
+      : similar;
 
     const similarNames = new Set(similarFiltered.map(e => e.nombre));
     const rest = results.filter(e => !similarNames.has(e.nombre) && e.nombre !== oldName);
-    const grouped = {};
-    rest.forEach(e => {
-      if (!grouped[e.grupo]) grouped[e.grupo] = [];
-      grouped[e.grupo].push(e);
-    });
 
-    const similarHTML = similarFiltered.length > 0 ? `
+    if (!similarFiltered.length && !rest.length) {
+      lista.innerHTML = `
+        <div class="picker-empty">
+          <i class="ph-light ph-magnifying-glass" aria-hidden="true"></i>
+          <p class="picker-empty-title">Nada coincide con “${esc(searchQuery)}”</p>
+          <p class="picker-empty-hint">Probá con una palabra sola: “sentadilla”, “banda”, “remo”.</p>
+        </div>`;
+      return;
+    }
+
+    const grouped = {};
+    for (const e of rest) (grouped[e.grupo] ||= []).push(e);
+
+    const similarHTML = similarFiltered.length ? `
       <div style="font-size:var(--text-xs);color:var(--color-warning);font-weight:var(--fw-semibold);letter-spacing:0.5px;padding:var(--space-sm) var(--space-xs);display:flex;align-items:center;gap:4px;">
         <i class="ph-light ph-lightning" style="font-size:14px;"></i> Similares
       </div>
       ${similarFiltered.map(e => `
-        <div class="ejercicio-picker-item" data-nombre="${e.nombre}" style="padding:var(--space-sm) var(--space-md);background:var(--color-surface-alt);border-radius:var(--radius-sm);cursor:pointer;border-left:3px solid var(--color-warning);">
+        <div class="ejercicio-picker-item" data-nombre="${esc(e.nombre)}" style="padding:var(--space-sm) var(--space-md);background:var(--color-surface-alt);border-radius:var(--radius-sm);cursor:pointer;border-left:3px solid var(--color-warning);">
           <span style="font-size:var(--text-sm);">${e.nombre}</span>
           <span style="font-size:var(--text-xs);color:var(--color-text-muted);margin-left:var(--space-xs);">${e.musculos || ''}</span>
-        </div>
-      `).join('')}
-    ` : '';
+        </div>`).join('')}` : '';
 
-    overlay.innerHTML = `
-      <div class="modal-sheet" style="max-height:85vh;">
-        <div class="modal-header">
-          <h2 class="modal-title">${ei === null ? 'Agregar ejercicio' : 'Reemplazar ejercicio'}</h2>
-          <button class="modal-close">&times;</button>
-        </div>
-        <div style="position:relative;margin-bottom:var(--space-md);">
-          <input type="text" class="search-input" placeholder="Buscar ejercicio..." value="${searchQuery}" style="width:100%;box-sizing:border-box;">
-        </div>
-        <div style="max-height:60vh;overflow-y:auto;display:flex;flex-direction:column;gap:2px;">
-          ${similarHTML}
-          ${Object.entries(grouped).map(([grupo, ejs]) => `
-            <div style="font-size:var(--text-xs);color:var(--color-accent);font-weight:var(--fw-semibold);letter-spacing:0.5px;padding:var(--space-sm) var(--space-xs);">${grupo}</div>
-            ${ejs.map(e => `
-              <div class="ejercicio-picker-item" data-nombre="${e.nombre}" style="padding:var(--space-sm) var(--space-md);background:var(--color-surface-alt);border-radius:var(--radius-sm);cursor:pointer;">
-                <span style="font-size:var(--text-sm);">${e.nombre}</span>
-              </div>
-            `).join('')}
-          `).join('')}
-        </div>
-      </div>
-    `;
+    lista.innerHTML = similarHTML + Object.entries(grouped).map(([grupo, ejs]) => `
+      <div style="font-size:var(--text-xs);color:var(--color-accent);font-weight:var(--fw-semibold);letter-spacing:0.5px;padding:var(--space-sm) var(--space-xs);">${grupo}</div>
+      ${ejs.map(e => `
+        <div class="ejercicio-picker-item" data-nombre="${esc(e.nombre)}" style="padding:var(--space-sm) var(--space-md);background:var(--color-surface-alt);border-radius:var(--radius-sm);cursor:pointer;">
+          <span style="font-size:var(--text-sm);">${e.nombre}</span>
+        </div>`).join('')}`).join('');
 
-    overlay.querySelector('.modal-close').addEventListener('click', () => {
-      overlay.classList.add('hidden');
-      overlay.innerHTML = '';
-    });
-
-    overlay.querySelector('.search-input').addEventListener('input', (e) => {
-      searchQuery = e.target.value;
-      renderPicker();
-      // Re-focus input and restore cursor
-      const input = overlay.querySelector('.search-input');
-      if (input) { input.focus(); input.setSelectionRange(input.value.length, input.value.length); }
-    });
-
-    overlay.querySelectorAll('.ejercicio-picker-item').forEach(item => {
-      item.addEventListener('click', () => {
-        const nombre = item.dataset.nombre;
-        const circ = workoutState.circuitos[ci];
-
-        if (ei === null) {
-          // ADD new exercise
-          const newEj = {
-            id: crypto.randomUUID(),
-            nombre,
-            tipo: 'fuerza',
-            series: 3,
-            reps: '10',
-            usaPeso: inferUsaPeso(nombre),
-            seriesData: Array.from({ length: 3 }, () => ({ reps: 10, peso: 0, done: false })),
-          };
-          prefillExercise(newEj);
-          circ.ejercicios.push(newEj);
-          overlay.classList.add('hidden');
-          overlay.innerHTML = '';
-          persistWorkout();
-          refreshExercises(container);
-          showToastAction(`Agregado: ${nombre}`, '↺ Deshacer', () => {
-            circ.ejercicios.pop();
-            persistWorkout();
-            refreshExercises(container);
-          });
-        } else {
-          // REPLACE existing exercise
-          const oldE = circ.ejercicios[ei];
-          const backup = { ...oldE };
-          const newE = {
-            id: crypto.randomUUID(),
-            nombre,
-            tipo: 'fuerza',
-            series: oldE.series,
-            reps: oldE.reps,
-            usaPeso: inferUsaPeso(nombre),
-            seriesData: Array.from({ length: oldE.seriesData.length }, () => ({
-              reps: oldE.seriesData[0]?.reps || 8,
-              peso: 0,
-              done: false,
-            })),
-          };
-          prefillExercise(newE);
-          circ.ejercicios[ei] = newE;
-          overlay.classList.add('hidden');
-          overlay.innerHTML = '';
-          persistWorkout();
-          refreshExercises(container);
-          showToastAction(`Reemplazado → ${nombre}`, '↺ Deshacer', () => {
-            circ.ejercicios[ei] = backup;
-            persistWorkout();
-            refreshExercises(container);
-          });
-        }
-      });
-    });
+    lista.scrollTop = 0;
   }
 
-  renderPicker();
+  // Un solo handler delegado en la lista: antes se ataban 249, uno por fila,
+  // en cada tecla.
+  lista.addEventListener('click', (e) => {
+    const item = e.target.closest('.ejercicio-picker-item');
+    if (item && lista.contains(item)) elegir(item.dataset.nombre);
+  });
+
+  input.addEventListener('input', (e) => {
+    searchQuery = e.target.value;
+    renderResultados();
+    // Sin focus() ni setSelectionRange(): el input ya no se destruye, asi que
+    // el cursor, el teclado y la composicion del IME se quedan donde estaban.
+  });
+
+  renderResultados();
 }
 
 // ── Timer ────────────────────────────────────────────────────────────────────

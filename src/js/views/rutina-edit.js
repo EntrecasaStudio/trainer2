@@ -304,8 +304,32 @@ function showExercisePicker(container, ci, ei) {
   let query = '';
   const isReplace = ei !== null && ei !== undefined;
   const title = isReplace ? 'Cambiar ejercicio' : 'Agregar ejercicio';
+  const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 
-  function renderPicker() {
+  // El sheet se arma UNA vez; despues solo se parchea la lista. Antes
+  // openOverlay() corria en cada tecla, asi que el sheet era un elemento nuevo
+  // por letra, la animacion sheetUp arrancaba de cero —desde fuera de
+  // pantalla— y habia que devolverle el foco al input a mano.
+  const { overlay, close } = openOverlay(`
+    <div class="modal-sheet modal-sheet--search">
+      <div class="modal-header">
+        <h2 class="modal-title">${title}</h2>
+        <button class="modal-close">&times;</button>
+      </div>
+      <div class="picker-search">
+        <input type="text" class="search-input" id="ej-picker-search"
+               placeholder="Buscar o crear nuevo..." autocomplete="off" autocorrect="off"
+               autocapitalize="none" spellcheck="false" enterkeyhint="search" style="width:100%;">
+      </div>
+      <div class="picker-results ej-picker-list"></div>
+    </div>
+  `);
+
+  const input = overlay.querySelector('#ej-picker-search');
+  const lista = overlay.querySelector('.picker-results');
+  overlay.querySelector('.modal-close').addEventListener('click', close);
+
+  function renderResultados() {
     const results = searchEjercicios(query, 'todos');
     const grouped = {};
     results.forEach(e => {
@@ -313,67 +337,57 @@ function showExercisePicker(container, ci, ei) {
       grouped[e.grupo].push(e);
     });
 
-    // Check if query matches any existing exercise exactly
     const q = query.trim().toLowerCase();
     const exactMatch = q && EJERCICIOS_CATALOGO.some(e => e.nombre.toLowerCase() === q);
     const showCreateNew = q.length > 2 && !exactMatch;
 
-    const { overlay, close } = openOverlay(`
-      <div class="modal-sheet" style="max-height:85vh;">
-        <div class="modal-header">
-          <h2 class="modal-title">${title}</h2>
-          <button class="modal-close">&times;</button>
-        </div>
-        <div class="modal-body">
-          <div style="margin-bottom:var(--space-md);">
-            <input type="text" class="search-input" id="ej-picker-search" placeholder="Buscar o crear nuevo..." value="${query}" style="width:100%;">
-          </div>
-          ${showCreateNew ? `
-            <button class="btn btn-secondary ej-picker-create" id="ej-picker-create" style="width:100%;margin-bottom:var(--space-md);text-align:left;">
-              <i class="ph ph-plus" style="font-size:16px;margin-right:var(--space-xs);"></i>
-              Crear "<strong>${query.trim()}</strong>"
-            </button>
-          ` : ''}
-          <div class="ej-picker-list" style="max-height:50vh;overflow-y:auto;">
-            ${GRUPOS_MUSCULARES.filter(g => grouped[g]).map(grupo => `
-              <div style="margin-bottom:var(--space-sm);">
-                <div style="font-size:var(--text-xs);font-weight:var(--fw-semibold);color:var(--color-text-muted);letter-spacing:0.5px;padding:var(--space-xs) 0;">${grupo}</div>
-                ${grouped[grupo].map(e => `
-                  <div class="ej-picker-item" data-nombre="${e.nombre}" style="padding:var(--space-sm);cursor:pointer;border-radius:var(--radius-sm);transition:background 0.1s;">
-                    <span style="font-size:var(--text-sm);color:var(--color-text);">${e.nombre}</span>
-                    <span style="font-size:var(--text-xs);color:var(--color-text-muted);margin-left:var(--space-xs);">${e.tipo === 'funcional' ? 'F' : 'M'}</span>
-                  </div>
-                `).join('')}
-              </div>
-            `).join('')}
-          </div>
-        </div>
-      </div>
-    `);
+    // "Crear X" va ADENTRO de la zona que scrollea: si estuviera afuera,
+    // aparecer y desaparecer con la consulta cambiaria el alto del sheet y
+    // moveria el campo de busqueda, que es el bug que estamos sacando.
+    const crear = showCreateNew ? `
+      <button class="btn btn-secondary ej-picker-create" id="ej-picker-create" style="width:100%;margin-bottom:var(--space-md);text-align:left;">
+        <i class="ph ph-plus" style="font-size:16px;margin-right:var(--space-xs);"></i>
+        Crear "<strong>${esc(query.trim())}</strong>"
+      </button>` : '';
 
-    overlay.querySelector('.modal-close').addEventListener('click', close);
+    if (!results.length) {
+      lista.innerHTML = crear + `
+        <div class="picker-empty">
+          <i class="ph-light ph-magnifying-glass" aria-hidden="true"></i>
+          <p class="picker-empty-title">Nada coincide con "${esc(query)}"</p>
+          <p class="picker-empty-hint">Proba con una palabra sola, o crealo con el boton de arriba.</p>
+        </div>`;
+      return;
+    }
 
-    overlay.querySelector('#ej-picker-search').addEventListener('input', (e) => {
-      query = e.target.value;
-      renderPicker();
-      document.getElementById('ej-picker-search')?.focus();
-    });
-
-    // Select existing exercise
-    overlay.querySelectorAll('.ej-picker-item').forEach(item => {
-      item.addEventListener('click', () => {
-        selectExercise(item.dataset.nombre, ci, ei, container, close);
-      });
-    });
-
-    // Create new custom exercise
-    overlay.querySelector('#ej-picker-create')?.addEventListener('click', () => {
-      const nombre = query.trim();
-      selectExercise(nombre, ci, ei, container, close);
-    });
+    lista.innerHTML = crear + GRUPOS_MUSCULARES.filter(g => grouped[g]).map(grupo => `
+      <div style="margin-bottom:var(--space-sm);">
+        <div style="font-size:var(--text-xs);font-weight:var(--fw-semibold);color:var(--color-text-muted);letter-spacing:0.5px;padding:var(--space-xs) 0;">${grupo}</div>
+        ${grouped[grupo].map(e => `
+          <div class="ej-picker-item" data-nombre="${esc(e.nombre)}" style="padding:var(--space-sm);cursor:pointer;border-radius:var(--radius-sm);transition:background 0.1s;">
+            <span style="font-size:var(--text-sm);color:var(--color-text);">${e.nombre}</span>
+            <span style="font-size:var(--text-xs);color:var(--color-text-muted);margin-left:var(--space-xs);">${e.tipo === 'funcional' ? 'F' : 'M'}</span>
+          </div>`).join('')}
+      </div>`).join('');
+    lista.scrollTop = 0;
   }
 
-  renderPicker();
+  // Un handler delegado en vez de uno por fila en cada tecla.
+  lista.addEventListener('click', (e) => {
+    if (e.target.closest('#ej-picker-create')) {
+      selectExercise(query.trim(), ci, ei, container, close);
+      return;
+    }
+    const item = e.target.closest('.ej-picker-item');
+    if (item && lista.contains(item)) selectExercise(item.dataset.nombre, ci, ei, container, close);
+  });
+
+  input.addEventListener('input', (e) => {
+    query = e.target.value;
+    renderResultados();   // sin focus(): el input ya no se destruye
+  });
+
+  renderResultados();
 }
 
 function selectExercise(nombre, ci, ei, container, closeFn) {

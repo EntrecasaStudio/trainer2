@@ -1,5 +1,6 @@
 import { router } from './router.js';
 import { renderNav, updateNavActive } from './js/components/nav.js';
+import { initViewportVars } from './js/components/viewport.js';
 import { mountHome } from './js/views/home.js';
 import { mountRutinas } from './js/views/rutinas.js';
 import { mountWorkout, hasActiveWorkout, saveActiveWorkout } from './js/views/workout.js';
@@ -15,6 +16,7 @@ import { uploadAllData, downloadAllData, startRealtimeSync, stopRealtimeSync, cl
 let _appBooted = false;
 
 async function bootApp() {
+  initViewportVars();   // antes de montar vistas: el CSS de los modales lo usa
   const { store } = await import('./store.js');
   document.body.setAttribute('data-usuario', store.getActiveUser());
 
