@@ -7,7 +7,7 @@ import { formatTimer } from '../../utils/format.js';
 import { formatDateISO } from '../../utils/calendar.js';
 import { showToast, showToastAction } from '../components/toast.js';
 import { openEjercicioInfo } from './ejercicios.js';
-import { EJERCICIOS_CATALOGO, GRUPOS_MUSCULARES, searchEjercicios } from '../../ejercicios-catalogo.js';
+import { EJERCICIOS_CATALOGO, GRUPOS_MUSCULARES, searchEjercicios, coincideBusqueda } from '../../ejercicios-catalogo.js';
 
 // Patterns where the chaleco doesn't add real load (handheld weight isolated
 // movements) or isn't advisable (axial load on spinal mobility drills).
@@ -1318,8 +1318,8 @@ function showExercisePicker(container, ci, ei) {
 
     let similarFiltered = [];
     if (similar.length > 0 && searchQuery) {
-      const q = searchQuery.toLowerCase();
-      similarFiltered = similar.filter(e => e.nombre.toLowerCase().includes(q));
+      // Mismo criterio que el buscador: sin tildes y por palabras sueltas.
+      similarFiltered = similar.filter(e => coincideBusqueda(e, searchQuery));
     } else {
       similarFiltered = similar;
     }
