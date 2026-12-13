@@ -1,4 +1,4 @@
-const CACHE = 'trainer2-v2-498';
+const CACHE = 'trainer2-v2-499';
 const PRECACHE = [
   './',
   './index.html',
@@ -51,8 +51,29 @@ self.addEventListener('install', (e) => {
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
 
+  // El worker solo se mete con GETs del propio origen. Todo lo demas pasa
+  // derecho al navegador, sin tocarlo.
+  //
+  // ESTO ERA EL BUG. Habia un catch-all que agarraba TODO lo que no fuera JS
+  // o CSS propio y lo volvia a pedir desde el worker:
+  //
+  //     e.respondWith(caches.match(e.request).then(r => r || fetch(e.request)));
+  //
+  // Firestore no habla por pedidos sueltos: abre un canal (WebChannel) con
+  // respuestas que van llegando de a pedazos, y una respuesta en streaming
+  // que pasa por el worker llega cortada. El SDK lo lee como que no hay red y
+  // se declara offline — "Failed to get document because the client is
+  // offline"— con el WiFi andando.
+  //
+  // Y no servia para nada: esa rama nunca guardaba en el cache (el unico
+  // caches.put esta en la rama de abajo), asi que para lo ajeno al origen era
+  // buscar en un cache donde nunca hubo nada y despues ir a la red igual.
+  // Puro rodeo con un riesgo encima.
+  if (e.request.method !== 'GET') return;
+  if (url.origin !== self.location.origin) return;
+
   // Network-first for own JS/CSS/HTML — always get latest, fallback to cache offline
-  if (url.origin === self.location.origin && (url.pathname.endsWith('.js') || url.pathname.endsWith('.css') || url.pathname.endsWith('.html') || url.pathname === '/' || url.pathname.endsWith('/'))) {
+  if (url.pathname.endsWith('.js') || url.pathname.endsWith('.css') || url.pathname.endsWith('.html') || url.pathname === '/' || url.pathname.endsWith('/')) {
     e.respondWith(
       fetch(e.request)
         .then(resp => {
@@ -65,7 +86,7 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
-  // Cache-first for images, fonts, external CDN
+  // Cache-first para las imagenes propias, que estan en PRECACHE.
   e.respondWith(
     caches.match(e.request).then(r => r || fetch(e.request))
   );
