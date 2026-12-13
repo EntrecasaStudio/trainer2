@@ -41,6 +41,28 @@ let _suppressSync = false;
 export function setSuppressSync(val) { _suppressSync = val; }
 const _dirtyKeys = new Set();
 
+// El ultimo fallo de sincronizacion, guardado en disco.
+//
+// Hasta ahora cada error se escribia con console.warn y nada mas. En un iPhone
+// no hay consola, asi que una bajada podia fallar entera y la app seguia
+// diciendo "sincronizado": fue exactamente como un telefono quedo sin el
+// historial de un usuario y mostraba meses enteros en rojo.
+const KEY_ULTIMO_ERROR = 'gym_sync_last_error';
+
+function registrarErrorSync(detalle) {
+  try {
+    localStorage.setItem(KEY_ULTIMO_ERROR, JSON.stringify({ cuando: new Date().toISOString(), detalle }));
+  } catch {}
+}
+
+export function getUltimoErrorSync() {
+  try { return JSON.parse(localStorage.getItem(KEY_ULTIMO_ERROR) || 'null'); } catch { return null; }
+}
+
+export function limpiarErrorSync() {
+  try { localStorage.removeItem(KEY_ULTIMO_ERROR); } catch {}
+}
+
 // ── Sync status ──────────────────────────
 let _syncStatus = (typeof navigator !== 'undefined' && navigator.onLine) ? 'synced' : 'offline';
 const _statusListeners = new Set();
@@ -157,6 +179,7 @@ async function uploadKey(key) {
         });
       }, delay);
     } else {
+      registrarErrorSync('No se pudo subir ' + key + ' — ' + err.message);
       _setSyncStatus('error');
     }
   }
@@ -365,6 +388,7 @@ export async function downloadAllData() {
     }
 
     const data = snap.data();
+    const fallos = [];
     _suppressSync = true;
 
     for (const [key, field] of Object.entries(SYNC_KEYS)) {
@@ -387,12 +411,23 @@ export async function downloadAllData() {
         }
       } catch (keyErr) {
         console.warn(`[sync] error processing ${key}:`, keyErr.message);
+        fallos.push(`${key}: ${keyErr.message}`);
       }
     }
 
     repairStaleReferences();
 
     _suppressSync = false;
+    if (fallos.length) {
+      // Esto antes se tragaba: devolvia true igual y el estado quedaba en
+      // "sincronizado" con los datos sin bajar.
+      registrarErrorSync('No se pudieron bajar ' + fallos.length + ' de ' +
+        Object.keys(SYNC_KEYS).length + ' bloques — ' + fallos.join(' | '));
+      _setSyncStatus('error');
+      console.warn('[sync] download finished WITH ERRORS:', fallos);
+      return true;
+    }
+    limpiarErrorSync();
     console.log('[sync] downloaded all data');
     return true;
   } catch (err) {

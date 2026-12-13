@@ -1,4 +1,4 @@
-import { store } from '../../store.js';
+import { store, adelgazarSesion } from '../../store.js';
 import { registrarCambios } from '../../cambios.js';
 import { router } from '../../router.js';
 import { inferUsaPeso } from '../../utils/inferUsaPeso.js';
@@ -1841,7 +1841,7 @@ function finishWorkout(container) {
     circuitos: workoutState.circuitos,
     pendingSync: true,
   };
-  store.push(store.KEYS.sesiones, sesion);
+  store.push(store.KEYS.sesiones, adelgazarSesion(sesion));
 
   const minutes = Math.floor(elapsedSeconds / 60);
   const totalSeriesDone = workoutState.circuitos.reduce((sum, c) =>

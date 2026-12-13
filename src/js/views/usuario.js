@@ -1,5 +1,5 @@
 import { getCurrentUser, loginWithGoogle, logout } from '../services/firebase.js';
-import { getSyncStatus, downloadAllData, uploadAllData } from '../services/sync.js';
+import { getSyncStatus, downloadAllData, uploadAllData, getUltimoErrorSync } from '../services/sync.js';
 import { store } from '../../store.js';
 import { getLugares } from '../../lugares.js';
 import { openCambiosSheet } from './cambios-ui.js';
@@ -7,6 +7,53 @@ import { EJERCICIOS_CATALOGO, GRUPOS_MUSCULARES } from '../../ejercicios-catalog
 
 export function mountUsuario(container) {
   render(container);
+}
+
+// Diagnostico de sincronizacion.
+//
+// Existe porque los errores de sync vivian solo en console.warn, y en un
+// telefono no hay consola: la app podia fallar al bajar el historial y seguir
+// diciendo "sincronizado". Con esto, mirar que le falta a un dispositivo es
+// leer dos lineas en vez de una ronda de preguntas.
+//
+// El limite de 1 MiB no es decorativo: es el tope duro de un documento de
+// Firestore. Pasado eso fallan TODAS las escrituras.
+const LIMITE_DOC = 1048576;
+
+function panelDiagnostico() {
+  const KEYS = {
+    gym_rutinas: 'Rutinas', gym_sesiones: 'Sesiones', gym_day_overrides: 'Calendario',
+    gym_ejercicio_progresion: 'Progresión', gym_ejercicios_custom: 'Ejercicios propios',
+    gym_lugares: 'Lugares', gym_cambios_rutina: 'Cambios',
+  };
+  let total = 0;
+  const filas = Object.entries(KEYS).map(([k, label]) => {
+    const raw = localStorage.getItem(k) || '';
+    const bytes = raw.length;
+    total += bytes;
+    let n = 0;
+    try { const v = JSON.parse(raw || 'null'); n = Array.isArray(v) ? v.length : (v ? Object.keys(v).length : 0); } catch {}
+    return `<div class="diag-fila"><span>${label}</span><span>${n}</span><span>${(bytes/1024).toFixed(0)} KB</span></div>`;
+  }).join('');
+
+  const pct = Math.round(total / LIMITE_DOC * 100);
+  const err = getUltimoErrorSync();
+  const ses = (() => { try { return JSON.parse(localStorage.getItem('gym_sesiones') || '[]'); } catch { return []; } })();
+  const porUsuario = ses.reduce((a, x) => { a[x.usuario] = (a[x.usuario] || 0) + 1; return a; }, {});
+
+  return `
+    <details class="diag">
+      <summary>Diagnóstico de sincronización</summary>
+      ${err ? `<div class="diag-error">
+        <strong>Último error</strong> · ${new Date(err.cuando).toLocaleString('es-AR')}<br>${err.detalle}
+      </div>` : '<div class="diag-ok">Sin errores registrados</div>'}
+      <div class="diag-fila diag-head"><span>Bloque</span><span>items</span><span>peso</span></div>
+      ${filas}
+      <div class="diag-fila diag-total ${pct >= 80 ? 'diag-alerta' : ''}">
+        <span>Total</span><span>${pct}% de 1 MiB</span><span>${(total/1024).toFixed(0)} KB</span>
+      </div>
+      <div class="diag-nota">Sesiones por usuario: ${Object.entries(porUsuario).map(([u, n]) => u + ' ' + n).join(' · ') || 'ninguna'}</div>
+    </details>`;
 }
 
 function render(container) {
@@ -79,6 +126,8 @@ function render(container) {
       <button class="btn btn-secondary" id="btn-catalogo" style="width:100%;margin-top:var(--space-sm);">
         <i class="ph ph-barbell" style="font-size:16px;margin-right:var(--space-xs);"></i> Ver catálogo de ejercicios
       </button>
+
+      ${panelDiagnostico()}
 
       <button class="btn btn-secondary" id="btn-cambios" style="width:100%;margin-top:var(--space-sm);">
         <i class="ph ph-clock-counter-clockwise" style="font-size:16px;margin-right:var(--space-xs);"></i> Cambios en las rutinas
@@ -161,6 +210,8 @@ function render(container) {
       <button class="btn btn-secondary" id="btn-catalogo" style="width:100%;margin-top:var(--space-sm);">
         <i class="ph ph-barbell" style="font-size:16px;margin-right:var(--space-xs);"></i> Ver catálogo de ejercicios
       </button>
+
+      ${panelDiagnostico()}
 
       <button class="btn btn-secondary" id="btn-cambios" style="width:100%;margin-top:var(--space-sm);">
         <i class="ph ph-clock-counter-clockwise" style="font-size:16px;margin-right:var(--space-xs);"></i> Cambios en las rutinas

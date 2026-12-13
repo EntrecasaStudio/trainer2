@@ -179,3 +179,43 @@ export const store = {
 
   KEYS,
 };
+
+// Lo que se guarda de una sesion, sin lo que nadie lee.
+//
+// Una sesion pesa ~4.2 KB y con ~200 de historia el documento de Firestore
+// ronda los 900 KB, contra un limite duro de 1 MiB. Cuando lo cruce, TODAS las
+// escrituras fallan.
+//
+// De los ejercicios de una sesion guardada, el resto de la app solo lee
+// `nombre` y `seriesData` (y `chaleco`/`chalecoPeso`, que usa el precargado del
+// proximo entrenamiento). `id`, `tipo`, `series`, `reps` y `usaPeso` no los lee
+// nadie: `id` es un uuid de 36 caracteres por ejercicio, `series` es
+// seriesData.length y `tipo`/`usaPeso` salen del catalogo por nombre. Son ~107
+// de los ~257 bytes de cada ejercicio.
+export function adelgazarSesion(sesion) {
+  return {
+    ...sesion,
+    pendingSync: undefined,
+    circuitos: (sesion.circuitos || []).map(c => ({
+      id: c.id,
+      numero: c.numero,
+      nombre: c.nombre,
+      completed: c.completed,
+      ejercicios: (c.ejercicios || []).map(e => {
+        // Las sesiones del backup viejo guardan `vueltas`, no `seriesData`. Si
+        // se las adelgaza con este molde se quedan con seriesData vacio y se
+        // pierde el historial entero: se devuelven intactas. Solo se toca lo
+        // que tiene el formato actual.
+        if (!Array.isArray(e.seriesData)) return e;
+        const out = { nombre: e.nombre, seriesData: e.seriesData.map(s => {
+          const v = { reps: s.reps, peso: s.peso, done: s.done };
+          if (s.bandaSize) v.bandaSize = s.bandaSize;
+          if (s.bandaNivel) v.bandaNivel = s.bandaNivel;
+          return v;
+        }) };
+        if (e.chaleco) { out.chaleco = true; out.chalecoPeso = e.chalecoPeso || 0; }
+        return out;
+      }),
+    })),
+  };
+}
