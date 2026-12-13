@@ -254,45 +254,86 @@ function renderList(container) {
   });
 }
 
+const TIPO_NOMBRE = { funcional: 'Funcional', maquina: 'Máquina' };
+
+// La ficha del ejercicio: pares rótulo-valor.
+//
+// Antes esto eran dos filas de pastillas y las dos mentían.
+//
+// "Funcional | Máquina" parecía un segmented control —una rellena, la otra con
+// contorno, 31px de alto, borde redondo— pero eran dos <span> con
+// pointer-events:none: prometían un toque que no pasaba nunca, y la mitad de
+// la fila era la opción que NO aplica. El toggle de verdad está en el modal de
+// edición, atrás del lápiz, y ahí la pastilla sí corresponde.
+//
+// "Usa peso" y el equipamiento tenían la misma forma, el mismo alto y el mismo
+// radio: se leían como hermanos. No lo son. El equipo es un requisito físico
+// —qué necesito para hacerlo— y "usa peso" es una consecuencia de registro
+// —la app me va a pedir kilos—. Tampoco uno depende del otro: 72 ejercicios
+// del catálogo declaran equipo sin llevar peso (una banda, una barra de
+// dominadas), así que anidarlos mentiría en el otro sentido.
+//
+// Un par rótulo-valor no promete nada tocable, dice qué es cada cosa, y un
+// lector de pantalla lee "Equipo: mancuernas o kettlebells" en vez de dos
+// textos sueltos. Varios requisitos van apilados: el apilado es el "y", y el
+// "o" queda adentro de cada renglón.
+function fichaDelEjercicio(data) {
+  const filas = [];
+
+  const tipo = TIPO_NOMBRE[data.tipo];
+  if (tipo) filas.push(['Tipo', `<span class="tipo-tag">${tipo}</span>`]);
+
+  // Sólo si el ejercicio declara equipo. `[]` significa peso corporal y se
+  // muestra; `undefined` —un ejercicio que no está en el catálogo— no se
+  // conoce, y decir "Peso corporal" ahí sería inventar.
+  if (Array.isArray(data.equipo)) {
+    filas.push(['Equipo', chipsDeEquipo(data.equipo).map(c =>
+      `<span class="ficha-equipo"><i class="ph ${c.icono}" aria-hidden="true"></i>${c.label}</span>`
+    ).join('')]);
+  }
+
+  if (inferUsaPeso(data.nombre)) {
+    filas.push(['Carga', '<span class="ficha-carga"><i class="ph ph-barbell" aria-hidden="true"></i>Se anota con kilos</span>']);
+  }
+
+  if (!filas.length) return '';
+  return `<dl class="ejercicio-ficha">${filas.map(([rotulo, valor]) =>
+    `<div class="ficha-fila"><dt class="ficha-rotulo">${rotulo}</dt><dd class="ficha-valor">${valor}</dd></div>`
+  ).join('')}</dl>`;
+}
+
 function showDetailModal(data, allowEdit, onChange) {
   const overlay = document.getElementById('modal-overlay');
   overlay.classList.remove('hidden');
 
   overlay.innerHTML = `
-    <div class="modal-sheet ejercicio-detail-sheet">
+    <div class="modal-sheet ejercicio-detail-sheet" role="dialog" aria-modal="true" aria-labelledby="ejercicio-detalle-titulo">
       <div class="modal-header">
         <div>
-          <span style="font-size:var(--text-xs);color:${getGrupoColor(data.grupo)};font-weight:var(--fw-semibold);letter-spacing:0.5px;">${data.grupo}</span>
-          <h2 class="modal-title" style="margin-top:2px;">${data.nombre}</h2>
+          <span class="ejercicio-detail-grupo" style="color:${getGrupoColor(data.grupo)};">${data.grupo}</span>
+          <h2 class="modal-title" id="ejercicio-detalle-titulo" style="margin-top:2px;">${data.nombre}</h2>
         </div>
         <div style="display:flex;gap:var(--space-sm);align-items:center;">
-          <a class="btn-icon" id="btn-youtube-ejercicio" href="${youtubeSearchUrl(data)}" target="_blank" rel="noopener noreferrer" title="Buscar en YouTube" style="text-decoration:none;color:inherit;"><i class="ph ph-youtube-logo" style="font-size:20px;color:var(--color-text-muted);"></i></a>
-          ${allowEdit ? `<button class="btn-icon" id="btn-edit-ejercicio" title="Editar"><i class="ph ph-pencil-simple" style="font-size:20px;color:var(--color-text-muted);"></i></button>` : ''}
-          <button class="modal-close">&times;</button>
+          <a class="btn-icon" id="btn-youtube-ejercicio" href="${youtubeSearchUrl(data)}" target="_blank" rel="noopener noreferrer" aria-label="Buscar «${data.nombre}» en YouTube" title="Buscar en YouTube" style="text-decoration:none;color:inherit;"><i class="ph ph-youtube-logo" style="font-size:20px;color:var(--color-text-muted);" aria-hidden="true"></i></a>
+          ${allowEdit ? `<button class="btn-icon" id="btn-edit-ejercicio" aria-label="Editar ejercicio" title="Editar"><i class="ph ph-pencil-simple" style="font-size:20px;color:var(--color-text-muted);" aria-hidden="true"></i></button>` : ''}
+          <button class="modal-close" aria-label="Cerrar"><span aria-hidden="true">&times;</span></button>
         </div>
       </div>
 
       <div class="ejercicio-detail-body">
-        <div class="ejercicio-tipo-toggle">
-          <span class="tipo-pill tipo-tab--funcional ${data.tipo === 'funcional' ? 'active' : ''}" style="pointer-events:none;">Funcional</span>
-          <span class="tipo-pill tipo-tab--maquina ${data.tipo === 'maquina' ? 'active' : ''}" style="pointer-events:none;">Máquina</span>
-        </div>
-
-        <div class="ejercicio-attrs">
-          ${inferUsaPeso(data.nombre) ? `<span class="attr-chip"><i class="ph ph-barbell"></i> Usa peso</span>` : ''}
-          ${/* Sólo si el ejercicio declara equipo. `[]` significa peso corporal y se
-                muestra; `undefined` —un ejercicio que no está en el catálogo— no se
-                conoce, y decir "Peso corporal" ahí sería inventar. */
-            Array.isArray(data.equipo) ? chipsDeEquipo(data.equipo).map(c =>
-              `<span class="attr-chip attr-chip-equipo"><i class="ph ${c.icono}"></i> ${c.label}</span>`
-            ).join('') : ''}
-        </div>
+        ${fichaDelEjercicio(data)}
 
         <div class="ejercicio-muscle-section">
-          <div class="ejercicio-muscle-svg">${getMuscleSvg(musculosToGrupoSvg(data.grupo, data.musculos), 100)}</div>
+          <div class="ejercicio-muscle-svg" aria-hidden="true">${getMuscleSvg(musculosToGrupoSvg(data.grupo, data.musculos), 100)}</div>
           <div class="ejercicio-muscle-text">
-            <span class="ejercicio-muscle-grupo" style="color:${getGrupoColor(data.grupo)};">${data.grupo}</span>
-            ${data.musculos ? `<span class="ejercicio-muscle-detail">${data.musculos}</span>` : ''}
+            ${/* El grupo ya está arriba del título, en su color. Repetirlo acá en
+                 mayúsculas y negrita le daba más peso al dato duplicado que al
+                 que sólo vive en esta tarjeta, que es la lista de músculos. Si
+                 el ejercicio no la tiene, el grupo vuelve para que no quede un
+                 muñequito sin texto al lado. */''}
+            ${data.musculos
+              ? `<span class="ejercicio-muscle-detail">${data.musculos}</span>`
+              : `<span class="ejercicio-muscle-grupo" style="color:${getGrupoColor(data.grupo)};">${data.grupo}</span>`}
           </div>
         </div>
 
@@ -338,9 +379,9 @@ function openEditModal(data, onChange) {
         <textarea id="edit-desc" rows="5" style="background:var(--color-surface-alt);border:1px solid var(--color-border);border-radius:var(--radius-md);padding:var(--space-sm);color:var(--color-text);font-family:var(--font-main);font-size:var(--text-sm);resize:vertical;">${data.descripcion || ''}</textarea>
 
         <label style="font-size:var(--text-sm);color:var(--color-text-muted);">Tipo</label>
-        <div style="display:flex;gap:var(--space-sm);">
-          <button class="tipo-pill tipo-tab--funcional ${data.tipo==='funcional'?'active':''}" data-tipo="funcional">Funcional</button>
-          <button class="tipo-pill tipo-tab--maquina ${data.tipo==='maquina'?'active':''}" data-tipo="maquina">Máquina</button>
+        <div style="display:flex;gap:var(--space-sm);" role="radiogroup" aria-label="Tipo">
+          <button class="tipo-pill tipo-tab--funcional ${data.tipo==='funcional'?'active':''}" data-tipo="funcional" role="radio" aria-checked="${data.tipo==='funcional'}">Funcional</button>
+          <button class="tipo-pill tipo-tab--maquina ${data.tipo==='maquina'?'active':''}" data-tipo="maquina" role="radio" aria-checked="${data.tipo==='maquina'}">Máquina</button>
         </div>
 
         <label style="font-size:var(--text-sm);color:var(--color-text-muted);">Usa peso</label>
@@ -359,8 +400,12 @@ function openEditModal(data, onChange) {
   overlay.querySelectorAll('.tipo-pill[data-tipo]').forEach(pill => {
     pill.addEventListener('click', () => {
       selectedTipo = pill.dataset.tipo;
-      overlay.querySelectorAll('.tipo-pill[data-tipo]').forEach(p => p.classList.remove('active'));
+      overlay.querySelectorAll('.tipo-pill[data-tipo]').forEach(p => {
+        p.classList.remove('active');
+        p.setAttribute('aria-checked', 'false');
+      });
       pill.classList.add('active');
+      pill.setAttribute('aria-checked', 'true');
     });
   });
 
@@ -468,9 +513,9 @@ function openNewEjercicioModal(viewContainer) {
         </div>
         <div class="edit-field">
           <label class="edit-label">Tipo</label>
-          <div style="display:flex;gap:var(--space-sm);">
-            <button class="tipo-pill tipo-tab--funcional active" data-tipo="funcional">Funcional</button>
-            <button class="tipo-pill tipo-tab--maquina" data-tipo="maquina">Máquina</button>
+          <div style="display:flex;gap:var(--space-sm);" role="radiogroup" aria-label="Tipo">
+            <button class="tipo-pill tipo-tab--funcional active" data-tipo="funcional" role="radio" aria-checked="true">Funcional</button>
+            <button class="tipo-pill tipo-tab--maquina" data-tipo="maquina" role="radio" aria-checked="false">Máquina</button>
           </div>
         </div>
         <div class="edit-field">
@@ -498,8 +543,12 @@ function openNewEjercicioModal(viewContainer) {
   overlay.querySelectorAll('.tipo-pill[data-tipo]').forEach(pill => {
     pill.addEventListener('click', () => {
       selectedTipo = pill.dataset.tipo;
-      overlay.querySelectorAll('.tipo-pill[data-tipo]').forEach(p => p.classList.remove('active'));
+      overlay.querySelectorAll('.tipo-pill[data-tipo]').forEach(p => {
+        p.classList.remove('active');
+        p.setAttribute('aria-checked', 'false');
+      });
       pill.classList.add('active');
+      pill.setAttribute('aria-checked', 'true');
     });
   });
 
