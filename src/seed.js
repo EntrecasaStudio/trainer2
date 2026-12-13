@@ -1,4 +1,4 @@
-import { store, adelgazarSesion } from './store.js';
+import { store, adelgazarSesion, setSellarOverrides } from './store.js';
 import { formatDateISO, getCycleWeek, getFocusForDay, getISODayOfWeek, getRioFocusForSaturday } from './utils/calendar.js';
 import { findEjercicio } from './ejercicios-catalogo.js';
 import { keywordUsaPeso } from './utils/inferUsaPeso.js';
@@ -2985,6 +2985,20 @@ function migrateCasaHiitTo4Series() {
 }
 
 export async function seedV2() {
+  // El seed no es intencion del usuario: son reparaciones deterministas, asi
+  // que no sella el calendario. Si sellara, el arranque del telefono viejo
+  // marcaria su calendario desactualizado como el mas nuevo —esto corre ANTES
+  // de bajar los datos— y la fusion por usuario lo haria ganar. Que es
+  // exactamente lo que vinimos a arreglar.
+  setSellarOverrides(false);
+  try {
+    await seedV2Interno();
+  } finally {
+    setSellarOverrides(true);
+  }
+}
+
+async function seedV2Interno() {
   // Always run migrations (idempotent, fast)
   deduplicateRutinas();
   backfillSesionLugar();
