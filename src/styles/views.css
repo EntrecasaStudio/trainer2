@@ -388,18 +388,59 @@
   color: var(--color-text-muted);
 }
 
-.rutinas-filters-row {
+/* Los lugares son filtros con estado: van todos visibles, a lo ancho, y
+   envuelven solos.
+
+   Antes compartian una fila flex con los cuatro botones de accion, que tenian
+   flex-shrink: 0. Los botones se quedaban con el ancho entero, los chips —que
+   eran el flex: 1— terminaban en una columna de 87px, y "Ejercicios" quedaba
+   fuera de la pantalla. Se veia como dos cosas sueltas al lado de la otra. */
+.rutinas-filters {
   display: flex;
-  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-md);
+}
+
+/* Las acciones, en una grilla de cuatro columnas iguales con el icono arriba
+   y la etiqueta abajo: entra en cualquier ancho de telefono sin scroll
+   horizontal, sin recortes y sin depender del largo de cada palabra. */
+.rutinas-acciones {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
   gap: var(--space-sm);
   margin-bottom: var(--space-lg);
 }
 
-.rutinas-filters {
+.accion-chip {
   display: flex;
-  gap: var(--space-sm);
-  flex: 1;
-  flex-wrap: wrap;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: 58px;
+  padding: 8px 2px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  color: var(--color-text);
+  font-family: var(--font-main);
+  font-size: var(--text-xs);
+  line-height: 1.1;
+  text-align: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.12s, border-color 0.12s;
+}
+
+.accion-chip i {
+  font-size: 19px;
+  color: var(--color-accent);
+}
+
+.accion-chip:active {
+  transform: scale(0.96);
+  border-color: var(--color-accent);
 }
 
 .rutina-list-item {
@@ -479,15 +520,20 @@
   color: var(--tag-color);
 }
 
-/* Etiqueta filter chips */
+/* Etiqueta filter chips.
+
+   Sin padding propio: el contenedor de la vista ya separa 16px de los bordes,
+   y estos 24px dejaban las etiquetas corridas a la derecha respecto de los
+   lugares y de la lista. Y con aire abajo, que pegadas al primer item de la
+   lista se leian como parte de el. */
 .etiqueta-filters {
   display: flex;
   gap: 6px;
-  padding: 0 var(--space-lg);
+  margin-bottom: var(--space-md);
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
 }
-.etiqueta-filters:empty { display: none; }
+.etiqueta-filters:empty { display: none; margin-bottom: 0; }
 .etiqueta-filter-chip {
   display: inline-flex;
   align-items: center;
