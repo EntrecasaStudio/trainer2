@@ -335,7 +335,13 @@ async function start() {
       });
     });
     const text = `# Rutinas de ${user}${suffix}\n${lines.join('\n')}`;
-    navigator.clipboard?.writeText(text).then(() => console.log('Copiado al clipboard'));
+    // El clipboard NO se escribe aca. Antes esto era
+    // `navigator.clipboard?.writeText(text).then(...)` sin catch, y quien
+    // llamaba descartaba la promesa: el boton decia "Copiado" aunque el
+    // portapapeles hubiera fallado, y el pegado salia vacio. Como el export es
+    // la unica via para analizar las rutinas de verdad, un "Copiado" que
+    // miente produce exactamente el analisis desactualizado que el CLAUDE.md
+    // manda evitar. Ahora copia quien puede avisar del resultado.
     console.log(text);
     return text;
   };
@@ -361,7 +367,7 @@ async function start() {
       });
     });
     const text = `# Últimas ${count} sesiones de ${user}\n${lines.join('\n')}`;
-    navigator.clipboard?.writeText(text).then(() => console.log('Copiado al clipboard'));
+    // Ver el comentario de exportRutinas: el clipboard lo escribe el llamador.
     console.log(text);
     return text;
   };

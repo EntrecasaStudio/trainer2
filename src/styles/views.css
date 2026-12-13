@@ -1724,21 +1724,51 @@
 }
 
 /* ── Diagnóstico de sincronización (Usuario) ───────────────────────────── */
+/* El panel colgaba de la tarjeta de estado como "mas detalle de lo de
+   arriba", pero tenia `background: var(--color-surface-alt)`, que es
+   EXACTAMENTE el fondo de .btn-secondary, con el mismo radio y el mismo
+   ancho. No es que pareciera un boton: era un boton, salvo que al tocarlo se
+   desplegaba en el lugar. Sin fondo ni borde, y con el texto en muted, se lee
+   como lo que es. */
 .diag {
-  margin-top: var(--space-sm);
-  background: var(--color-surface-alt);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  padding: 10px 14px;
-  font-size: var(--text-xs);
+  margin: var(--space-sm) 0 0;
+  padding: 2px var(--space-md);
+  /* 10.24px (--text-xs) para una tabla de numeros que existe para
+     diagnosticar, en una PWA donde el pinch-zoom esta suprimido: no era
+     incomodo, era ilegible sin salida. */
+  font-size: 13px;
 }
 .diag > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
   cursor: pointer;
+  /* Sin padding propio el alto util era el line box, ~17px, por debajo del
+     minimo de 24x24. */
+  padding: 10px 0;
   font-size: var(--text-sm);
-  color: var(--color-text);
+  color: var(--color-text-muted);
+  list-style: none;
   -webkit-tap-highlight-color: transparent;
 }
-.diag[open] > summary { margin-bottom: var(--space-sm); }
+.diag > summary::-webkit-details-marker { display: none; }
+/* El caret que gira es la mitad del mensaje: abajo = se despliega aca, no
+   "voy a otra pantalla". Sin esto el panel era un boton con triangulito. */
+.diag > summary::after {
+  content: '';
+  width: 7px; height: 7px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg) translate(-2px, -2px);
+  transition: transform 0.15s ease;
+  flex: 0 0 auto;
+}
+.diag[open] > summary::after { transform: rotate(225deg) translate(-2px, -2px); }
+.diag[open] > summary {
+  margin-bottom: var(--space-sm);
+  border-bottom: 1px solid var(--color-border);
+}
 .diag-fila {
   display: grid;
   grid-template-columns: 1fr auto auto;
@@ -1762,4 +1792,263 @@
   word-break: break-word;
 }
 .diag-ok { color: var(--color-text-muted); margin-bottom: var(--space-sm); }
-.diag-nota { margin-top: 6px; color: var(--color-text-muted); }
+.diag-nota { margin-top: 6px; font-size: 12px; color: var(--color-text-muted); }
+
+/* ── Pantalla Usuario ─────────────────────────────────────────────────────
+   Antes era una pila de nueve controles con la misma clase (`btn
+   btn-secondary`), el mismo ancho y el mismo fondo, para seis naturalezas
+   distintas: navegar, desplegar, abrir una hoja, ejecutar, destruir y salir.
+   Y como `.btn` centra su contenido, ninguna etiqueta alineaba con la de
+   arriba: se leia como un menu de debug.
+
+   Ahora hay tres idiomas, uno por naturaleza: una tarjeta llena para el
+   estado, una lista agrupada y mas callada para las herramientas, y nada
+   relleno para lo irreversible, al final y lejos. */
+
+/* El estado, la cuenta, los numeros y el remedio son UNA pregunta sola
+   —¿este dispositivo esta al dia?— y antes eran tres recuadros distintos uno
+   abajo del otro, afirmando tres temas. */
+.estado-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  padding: var(--space-md);
+}
+
+/* El contenedor carga el error. Antes se anidaba un recuadro rojo adentro de
+   un bloque gris para decir lo mismo dos veces. */
+.estado-card.con-error {
+  border-color: var(--color-danger);
+}
+
+/* La conclusion es lo unico que la mayoria de las visitas necesita leer, y
+   estaba en el tamano mas chico de la pantalla. */
+.estado-titular {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  font-size: var(--text-base);
+  font-weight: var(--fw-semibold);
+  color: var(--color-text);
+}
+
+.estado-punto {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.estado-motivo {
+  margin-top: var(--space-sm);
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--color-danger);
+}
+.estado-motivo .cuando { color: var(--color-text-muted); }
+
+/* La cuenta baja de rango: es una sola para los dos, no sirve para cambiar de
+   usuario y no se toca nunca. Pero no se borra, porque es la unica prueba de
+   con que cuenta estas. */
+.estado-cuenta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  margin-top: var(--space-sm);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  min-width: 0;
+}
+.estado-cuenta img,
+.estado-cuenta .avatar-vacio {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--color-surface-alt);
+}
+.estado-cuenta .avatar-vacio {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.estado-cuenta .texto {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Los numeros no se leen, se cotejan entre dos dispositivos: son pie de
+   tarjeta, no un bloque propio. */
+.estado-pie {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  margin-top: var(--space-md);
+  padding-top: var(--space-sm);
+  border-top: 1px solid var(--color-border);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.estado-accion {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  width: 100%;
+  justify-content: center;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text);
+  font-family: var(--font-main);
+  font-size: var(--text-sm);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+/* Cuando hay algo que arreglar, el remedio deja de ser discreto. */
+.estado-card.con-error .estado-accion {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: #1A1A1A;
+  font-weight: var(--fw-semibold);
+}
+.estado-accion:active { transform: scale(0.98); }
+.estado-accion[disabled] { opacity: 0.6; }
+
+.ajustes-titulo {
+  margin: var(--space-lg) 0 var(--space-sm);
+  font-size: var(--text-xs);
+  font-weight: var(--fw-semibold);
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+/* Un escalon mas callada que los botones de antes: son herramientas, no
+   llamados a la accion. */
+.ajustes-lista {
+  background: var(--color-surface);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.ajustes-fila {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  width: 100%;
+  min-height: 52px;
+  padding: var(--space-sm) var(--space-md);
+  background: transparent;
+  border: none;
+  border-top: 1px solid var(--color-border);
+  color: var(--color-text);
+  font-family: var(--font-main);
+  font-size: var(--text-sm);
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.ajustes-fila:first-child { border-top: none; }
+.ajustes-fila:active { background: var(--color-surface-alt); }
+
+.ajustes-fila > i:first-child {
+  font-size: 18px;
+  color: var(--color-text-muted);
+  flex-shrink: 0;
+}
+
+.ajustes-fila .etiqueta {
+  flex: 1;
+  min-width: 0;
+}
+
+/* La fila de copiar rutinas tiene dos blancos: la etiqueta copia y el valor
+   elige el lugar. El contenedor no es tocable, asi que la etiqueta es un
+   boton propio y toma todo el alto de la fila para que el blanco sea la fila
+   entera y no solo el renglon de texto. */
+.ajustes-fila.fila-compuesta { cursor: default; }
+.ajustes-fila button.etiqueta {
+  align-self: stretch;
+  padding: 0;
+  background: none;
+  border: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* El chevron dice "esto te lleva a otro lado"; sin el, navegar y ejecutar se
+   veian igual. */
+.ajustes-fila .ir {
+  font-size: 16px;
+  color: var(--color-text-muted);
+  flex-shrink: 0;
+}
+
+/* El valor a la derecha de la fila. Antes esto era un <select> pegado al
+   boton con las esquinas cuadradas Y un gap de 4px al mismo tiempo: las dos
+   cosas a la vez, pegado y separado. Un select nativo nunca va a compartir
+   metricas con un boton propio, asi que deja de competir con el y pasa a ser
+   el valor de la fila. Sigue siendo nativo, que en iOS abre la ruedita. */
+.ajustes-valor {
+  flex-shrink: 0;
+  max-width: 45%;
+  padding: 4px 2px 4px 8px;
+  background: transparent;
+  border: none;
+  color: var(--color-text-muted);
+  font-family: var(--font-main);
+  font-size: var(--text-sm);
+  text-align: right;
+  cursor: pointer;
+}
+
+.ajustes-pie {
+  margin-top: var(--space-xl);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.ajustes-link {
+  padding: var(--space-sm) var(--space-md);
+  background: none;
+  border: none;
+  color: var(--color-text-muted);
+  font-family: var(--font-main);
+  font-size: var(--text-sm);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Lejos y sin relleno. Un bloque rojo solido seria el elemento mas fuerte de
+   la pantalla para la accion menos usada: atraeria el pulgar en vez de
+   alejarlo. El peligro real era estar a 8px de "Cerrar sesion", del mismo
+   tamano. */
+.ajustes-peligro {
+  margin-top: var(--space-xl);
+  text-align: center;
+}
+.ajustes-peligro button {
+  padding: var(--space-sm) var(--space-md);
+  background: none;
+  border: none;
+  color: var(--color-danger);
+  font-family: var(--font-main);
+  font-size: var(--text-sm);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.ajustes-peligro .aclaracion {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  margin-top: 2px;
+}
