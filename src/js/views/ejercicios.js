@@ -321,6 +321,13 @@ function showDetailModal(data, allowEdit, onChange) {
       </div>
 
       <div class="ejercicio-detail-body">
+        ${/* La descripción primero. Este sheet se abre sobre todo desde la
+             pantalla de entreno, en el medio de una serie, y lo que se viene a
+             buscar es cómo se hace el ejercicio: antes estaba abajo de la
+             ficha y de la tarjeta de músculos, o sea atrás de dos bloques de
+             metadata. El resto es ficha, y la ficha se consulta, no se lee. */''}
+        <p class="ejercicio-descripcion" id="ejercicio-desc-text">${data.descripcion || 'Sin descripción.'}</p>
+
         ${fichaDelEjercicio(data)}
 
         <div class="ejercicio-muscle-section">
@@ -336,8 +343,6 @@ function showDetailModal(data, allowEdit, onChange) {
               : `<span class="ejercicio-muscle-grupo" style="color:${getGrupoColor(data.grupo)};">${data.grupo}</span>`}
           </div>
         </div>
-
-        <p class="ejercicio-descripcion" id="ejercicio-desc-text">${data.descripcion || 'Sin descripción.'}</p>
       </div>
     </div>
   `;
