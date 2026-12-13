@@ -49,6 +49,21 @@ export const LUGARES_BUILTIN = [
              'colchoneta', 'exterior', 'espacio_desplazamiento', 'espacio_salto'],
   },
   {
+    // Dia de HIIT suelto, para cuando se quiere cambiar la rutina del dia por
+    // una sesion de acondicionamiento. Va en un LUGAR APARTE y no como una
+    // rutina mas de Casa: la app recuerda la posicion del anillo por lugar, y
+    // una rutina de Casa que no se llame Press/Pull entra igual a la lista
+    // pero al final, asi que al terminarla la cuenta da (20+1) % 21 = 0 y la
+    // rotacion de Casa se reinicia en Press A. Medido.
+    //
+    // El equipamiento es el de Casa: se hace en el mismo lugar fisico.
+    id: 'HIIT', nombre: 'HIIT', corto: 'HIIT', badge: 'HIIT',
+    color: '#F97316', icono: 'ph-lightning', builtin: true,
+    equipo: ['mancuernas', 'kettlebell', 'discos', 'barra', 'trx', 'bandas', 'loop_band',
+             'chaleco', 'tobilleras', 'ab_wheel', 'sliders', 'cajon', 'escaleras', 'cuerda',
+             'colchoneta', 'espacio_desplazamiento', 'espacio_salto'],
+  },
+  {
     id: 'RECOVERY', nombre: 'Recovery', corto: 'Recovery', badge: 'REC',
     color: '#FF6B8B', icono: 'ph-heartbeat', builtin: true,
     equipo: ['bandas', 'loop_band', 'kettlebell', 'trx', 'colchoneta'],
