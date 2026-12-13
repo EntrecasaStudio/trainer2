@@ -1,4 +1,4 @@
-import { store } from './store.js';
+import { store, adelgazarSesion } from './store.js';
 import { formatDateISO, getCycleWeek, getFocusForDay, getISODayOfWeek, getRioFocusForSaturday } from './utils/calendar.js';
 import { findEjercicio } from './ejercicios-catalogo.js';
 import { keywordUsaPeso } from './utils/inferUsaPeso.js';
@@ -1795,6 +1795,31 @@ function ensureCasaRoutinesExist() {
 // Mismo patron que ensureCasaRoutinesExist: el seed completo solo corre la
 // primera vez, asi que las rutinas nuevas necesitan entrar por aca para llegar
 // a una instalacion que ya existe. Compara por nombre, asi que no duplica.
+// Las sesiones viejas se guardaron con campos que nadie lee: un uuid por
+// ejercicio, mas tipo, series, reps y usaPeso. Son ~107 de los ~257 bytes de
+// cada ejercicio, o sea un 36% de cada sesion.
+//
+// Importa porque el documento de Firestore tiene un limite duro de 1 MiB y con
+// ~200 sesiones de historia ya ronda los 900 KB. Cuando lo cruza, todas las
+// escrituras fallan — y fallan en silencio, que es como llegamos a que un
+// telefono mostrara noviembre y diciembre enteros en rojo.
+//
+// Solo saca campos que ningun lector usa; `nombre`, `seriesData`, el chaleco y
+// los datos de banda se conservan. Es idempotente: si ya estan adelgazadas no
+// reescribe nada.
+function adelgazarSesionesViejas() {
+  const sesiones = store.getAll(store.KEYS.sesiones);
+  if (!sesiones.length) return;
+  const antes = JSON.stringify(sesiones);
+  const flacas = sesiones.map(adelgazarSesion);
+  const despues = JSON.stringify(flacas);
+  if (despues.length >= antes.length) return;
+  store.set(store.KEYS.sesiones, flacas);
+  const ahorro = Math.round((1 - despues.length / antes.length) * 100);
+  console.log('[Seed] Sesiones adelgazadas: ' + Math.round(antes.length/1024) + ' KB -> ' +
+    Math.round(despues.length/1024) + ' KB (' + ahorro + '% menos)');
+}
+
 function ensureHiitRoutinesExist() {
   const rutinas = store.getAll(store.KEYS.rutinas);
   const existentes = new Set(rutinas.filter(r => r.lugar === 'HIIT').map(r => r.nombre));
@@ -2972,6 +2997,7 @@ export async function seedV2() {
   replaceBoxExercisesInRio();
   ensureCasaRoutinesExist();
   ensureHiitRoutinesExist();
+  adelgazarSesionesViejas();
   migrateCompoundExercises();
   migrateCasaHiitTo4Series();
   migrateVueloLateralToInclinado();

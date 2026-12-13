@@ -1676,3 +1676,44 @@
   border: 1px solid var(--color-border);
   color: var(--color-text);
 }
+
+/* ── Diagnóstico de sincronización (Usuario) ───────────────────────────── */
+.diag {
+  margin-top: var(--space-sm);
+  background: var(--color-surface-alt);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 10px 14px;
+  font-size: var(--text-xs);
+}
+.diag > summary {
+  cursor: pointer;
+  font-size: var(--text-sm);
+  color: var(--color-text);
+  -webkit-tap-highlight-color: transparent;
+}
+.diag[open] > summary { margin-bottom: var(--space-sm); }
+.diag-fila {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: var(--space-sm);
+  padding: 3px 0;
+  color: var(--color-text-muted);
+}
+.diag-fila > span:nth-child(2) { min-width: 56px; text-align: right; }
+.diag-fila > span:nth-child(3) { min-width: 54px; text-align: right; }
+.diag-head { color: var(--color-text); font-weight: var(--fw-semibold); border-bottom: 1px solid var(--color-border); }
+.diag-total { border-top: 1px solid var(--color-border); margin-top: 4px; padding-top: 6px; color: var(--color-text); }
+.diag-alerta { color: var(--color-danger); font-weight: var(--fw-semibold); }
+.diag-error {
+  background: rgba(255,59,48,0.12);
+  border: 1px solid rgba(255,59,48,0.3);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+  margin-bottom: var(--space-sm);
+  color: var(--color-text);
+  line-height: 1.4;
+  word-break: break-word;
+}
+.diag-ok { color: var(--color-text-muted); margin-bottom: var(--space-sm); }
+.diag-nota { margin-top: 6px; color: var(--color-text-muted); }
