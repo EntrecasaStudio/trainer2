@@ -66,19 +66,19 @@ export function mountRutinas(container) {
       <input type="text" class="rutinas-search-input" id="rutinas-search-input"
              placeholder="Buscar rutina..." value="" autocomplete="off">
     </div>
-    <div class="rutinas-filters-row">
-      <div class="rutinas-filters" id="lugar-filters"></div>
-      <button class="btn btn-secondary btn-sm" data-action="open-generar" style="flex-shrink:0;gap:4px;" title="Generar rutinas">
-        <i class="ph ph-sparkle" style="font-size:16px;"></i> Generar
+    <div class="rutinas-filters" id="lugar-filters"></div>
+    <div class="rutinas-acciones">
+      <button class="accion-chip" data-action="open-generar" title="Generar rutinas">
+        <i class="ph ph-sparkle"></i><span>Generar</span>
       </button>
-      <button class="btn btn-secondary btn-sm" data-action="open-plan" style="flex-shrink:0;gap:4px;" title="Planificar meses">
-        <i class="ph ph-calendar-plus" style="font-size:16px;"></i> Planificar
+      <button class="accion-chip" data-action="open-plan" title="Planificar meses">
+        <i class="ph ph-calendar-plus"></i><span>Planificar</span>
       </button>
-      <button class="btn btn-secondary btn-sm" data-action="open-lugares" style="flex-shrink:0;gap:4px;" title="Lugares">
-        <i class="ph ph-map-pin" style="font-size:16px;"></i> Lugares
+      <button class="accion-chip" data-action="open-lugares" title="Lugares">
+        <i class="ph ph-map-pin"></i><span>Lugares</span>
       </button>
-      <button class="btn btn-secondary btn-sm" data-action="open-ejercicios" style="flex-shrink:0;gap:4px;">
-        <i class="ph ph-barbell" style="font-size:16px;"></i> Ejercicios
+      <button class="accion-chip" data-action="open-ejercicios" title="Ejercicios">
+        <i class="ph ph-barbell"></i><span>Ejercicios</span>
       </button>
     </div>
     <div class="etiqueta-filters" id="etiqueta-filters"></div>
