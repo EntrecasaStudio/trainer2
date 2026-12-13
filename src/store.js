@@ -15,6 +15,43 @@ const KEYS = {
   cambios: 'gym_cambios_rutina',
 };
 
+// El calendario de cada usuario lleva un sello con la ultima vez que cambio en
+// ESTE dispositivo. La sincronizacion lo usa para fusionar `gym_day_overrides`
+// por usuario en vez de reemplazarlo entero, que era lo que hacia que
+// planificar en el iPad se llevara puesto lo que Nat habia planificado en el
+// iPhone.
+//
+// Se sella acá, en el unico embudo de escritura, comparando contra lo que habia
+// y marcando solo los usuarios cuyo sub-objeto cambio de verdad. Sellar a los
+// dos en cada escritura haria que cualquier toque en el calendario de Lean
+// volviera autoritativo el de Nat en este dispositivo, aunque estuviera viejo.
+//
+// La sincronizacion escribe el calendario con localStorage.setItem directo, no
+// con store.set, asi que bajar datos no sella nada: un sello significa siempre
+// una edicion hecha acá.
+const KEY_OVERRIDES_TS = 'gym_day_overrides_ts';
+
+// seedV2() lo baja mientras corre: ver el comentario allá.
+let _sellarActivo = true;
+export function setSellarOverrides(activo) { _sellarActivo = activo; }
+
+function sellarOverrides(nuevo) {
+  if (!_sellarActivo) return;
+  try {
+    const previo = JSON.parse(localStorage.getItem(KEYS.overrides) || '{}') || {};
+    const sellos = JSON.parse(localStorage.getItem(KEY_OVERRIDES_TS) || '{}') || {};
+    const ahora = new Date().toISOString();
+    let cambio = false;
+    for (const usuario of new Set([...Object.keys(previo), ...Object.keys(nuevo || {})])) {
+      if (JSON.stringify(previo[usuario]) !== JSON.stringify((nuevo || {})[usuario])) {
+        sellos[usuario] = ahora;
+        cambio = true;
+      }
+    }
+    if (cambio) localStorage.setItem(KEY_OVERRIDES_TS, JSON.stringify(sellos));
+  } catch {}
+}
+
 export const store = {
   get(key) {
     try {
@@ -26,6 +63,7 @@ export const store = {
   },
 
   set(key, value) {
+    if (key === KEYS.overrides) sellarOverrides(value);
     localStorage.setItem(key, JSON.stringify(value));
     this._notify(key, value);
     queueSync(key);

@@ -34,6 +34,84 @@ const SYNC_KEYS = {
 // el iPhone, se quieren los dos. Un reemplazo del array entero perdería uno.
 const MERGEABLE_KEYS = new Set(['gym_rutinas', 'gym_sesiones', 'gym_lugares', 'gym_cambios_rutina']);
 
+// El calendario no es un array con ids, asi que mergeArraysById no le sirve:
+// es { usuario: { fecha: override } }, y hasta ahora se reemplazaba entero. Si
+// Lean planificaba en el iPad y Nat en el iPhone, el ultimo que subia se
+// llevaba puesto el calendario del otro.
+//
+// Se fusiona POR USUARIO, no por fecha, y a proposito: planificar un periodo
+// lo REEMPLAZA (`aplicar()` en planificador-ui.js borra las fechas del tramo
+// que no sean manuales). Fusionando por fecha, los dias que el planificador
+// saco volverian del otro dispositivo en la proxima bajada. El calendario de
+// cada usuario es una unidad; lo que se quiere es que el de Nat y el de Lean
+// no se pisen.
+//
+// El sello de cada usuario esta en gym_day_overrides_ts, lo escribe
+// store.set() cuando cambia el sub-objeto de ese usuario, y viaja dentro del
+// campo de Firestore bajo `_sellos` (no es un nombre de usuario; se saca al
+// bajar, asi que el dato local nunca lo contiene).
+const CLAVE_OVERRIDES = 'gym_day_overrides';
+const KEY_SELLOS = 'gym_day_overrides_ts';
+const CAMPO_SELLOS = '_sellos';
+
+// Claves que se pueden fusionar con lo remoto sin perder nada. Importa en dos
+// lados: una bajada puede tomarlas aunque haya una subida pendiente, y no hace
+// falta vaciarlas antes de bajar.
+function esFusionable(key) {
+  return MERGEABLE_KEYS.has(key) || key === CLAVE_OVERRIDES;
+}
+
+function leerSellos() {
+  try { return JSON.parse(localStorage.getItem(KEY_SELLOS) || '{}') || {}; } catch { return {}; }
+}
+
+function guardarSellos(sellos) {
+  try { localStorage.setItem(KEY_SELLOS, JSON.stringify(sellos)); } catch {}
+}
+
+export function separarSellos(remoto) {
+  if (!remoto || typeof remoto !== 'object') return { datos: {}, sellos: {} };
+  const datos = {};
+  let sellos = {};
+  for (const [k, v] of Object.entries(remoto)) {
+    if (k === CAMPO_SELLOS) { if (v && typeof v === 'object') sellos = v; }
+    else datos[k] = v;
+  }
+  return { datos, sellos };
+}
+
+export function mergeOverrides(local, sellosLocal, remoto, sellosRemoto) {
+  const datos = {};
+  const sellos = {};
+  const usuarios = new Set([...Object.keys(local || {}), ...Object.keys(remoto || {})]);
+  for (const u of usuarios) {
+    const tl = sellosLocal[u] || '';
+    const tr = sellosRemoto[u] || '';
+    const hayLocal = (local || {})[u] !== undefined;
+    const hayRemoto = (remoto || {})[u] !== undefined;
+    // Un empate lo gana el remoto, y el dato viejo sin sellos es todo empates:
+    // es lo que hacia la bajada hasta ahora, y asi un telefono con el
+    // calendario desactualizado y sin sello no pisa al que esta bien. Lo local
+    // se impone solo si su sello es estrictamente mas nuevo.
+    const ganaLocal = hayLocal && (tl > tr || !hayRemoto);
+    datos[u] = ganaLocal ? local[u] : remoto[u];
+    const sello = ganaLocal ? tl : tr;
+    if (sello) sellos[u] = sello;
+  }
+  return { datos, sellos };
+}
+
+// Baja el calendario fusionandolo, y deja los sellos en disco. Devuelve el JSON
+// resultante para que quien llama sepa si cambio algo.
+function bajarOverrides(remotoCrudo) {
+  const { datos: datosRemotos, sellos: sellosRemotos } = separarSellos(remotoCrudo);
+  let local = {};
+  try { local = JSON.parse(localStorage.getItem(CLAVE_OVERRIDES) || '{}') || {}; } catch {}
+  const { datos, sellos } = mergeOverrides(local, leerSellos(), datosRemotos, sellosRemotos);
+  guardarSellos(sellos);
+  return JSON.stringify(datos);
+}
+
 const _timers = {};
 const DEBOUNCE_MS = 2000;
 let _unsubscribe = null;
@@ -143,6 +221,40 @@ async function uploadMergeableUnion(key, field, localData) {
   return merged;
 }
 
+// Sube el calendario como la union de local + remoto, igual que los arrays.
+//
+// Y lo escribe con `mergeFields`, no con `merge: true`. Esto NO es un detalle:
+// con `merge: true` Firestore fusiona los mapas anidados clave por clave, asi
+// que una fecha borrada acá seguia existiendo allá para siempre y volvia en la
+// proxima bajada. `mergeFields` reemplaza el campo entero y deja el resto del
+// documento como estaba, que es lo que hace falta para que un borrado viaje.
+async function uploadOverridesUnion(field, local) {
+  const ref = getDocRef();
+  if (!ref) return null;
+  const { doc, getDoc, setDoc } = await fs();
+  let remotoCrudo = {};
+  try {
+    const snap = await getDoc(doc(ref.db, 'users', ref.uid));
+    const val = snap.exists() ? snap.data()[field] : null;
+    if (val && typeof val === 'object') remotoCrudo = val;
+  } catch {}
+  const { datos: datosRemotos, sellos: sellosRemotos } = separarSellos(remotoCrudo);
+  const { datos, sellos } = mergeOverrides(local, leerSellos(), datosRemotos, sellosRemotos);
+  await setDoc(doc(ref.db, 'users', ref.uid), {
+    [field]: { ...datos, [CAMPO_SELLOS]: sellos },
+    lastUpdated: Date.now(),
+  }, { mergeFields: [field, 'lastUpdated'] });
+  const prev = _suppressSync;
+  try {
+    _suppressSync = true;
+    localStorage.setItem(CLAVE_OVERRIDES, JSON.stringify(datos));
+    guardarSellos(sellos);
+  } catch {} finally {
+    _suppressSync = prev;
+  }
+  return datos;
+}
+
 async function uploadKey(key) {
   const ref = getDocRef();
   if (!ref) return;
@@ -159,6 +271,13 @@ async function uploadKey(key) {
         return;
       }
       await uploadMergeableUnion(key, field, data);
+    } else if (key === CLAVE_OVERRIDES) {
+      if (!data || typeof data !== 'object' || Object.keys(data).length === 0) {
+        console.log(`[sync] skip upload ${key}: vacio, pisaria el calendario remoto`);
+        _dirtyKeys.delete(key);
+        return;
+      }
+      await uploadOverridesUnion(field, data);
     } else {
       const { doc, setDoc } = await fs();
       await setDoc(doc(ref.db, 'users', ref.uid), { [field]: data, lastUpdated: Date.now() }, { merge: true });
@@ -205,6 +324,13 @@ export async function uploadAllData() {
         }
         const merged = await uploadMergeableUnion(key, field, data);
         console.log(`[sync] uploaded (union) ${key}: ${Array.isArray(merged) ? merged.length + ' items' : 'obj'}`);
+      } else if (key === CLAVE_OVERRIDES) {
+        if (!data || typeof data !== 'object' || Object.keys(data).length === 0) {
+          console.log(`[sync] skip upload ${key}: vacio, pisaria el calendario remoto`);
+          continue;
+        }
+        const datos = await uploadOverridesUnion(field, data);
+        console.log(`[sync] uploaded (union) ${key}: ${Object.keys(datos || {}).join(', ')}`);
       } else {
         await setDoc(doc(ref.db, 'users', ref.uid), { [field]: data, lastUpdated: Date.now() }, { merge: true });
         console.log(`[sync] uploaded ${key}: obj`);
@@ -364,7 +490,7 @@ function repairStaleReferences() {
 async function flushPendingSyncs(excludeMergeable) {
   const keys = [..._dirtyKeys];
   if (keys.length === 0) return;
-  const toFlush = excludeMergeable ? keys.filter(k => !MERGEABLE_KEYS.has(k)) : keys;
+  const toFlush = excludeMergeable ? keys.filter(k => !esFusionable(k)) : keys;
   if (toFlush.length === 0) return;
   for (const key of Object.keys(_timers)) {
     clearTimeout(_timers[key]);
@@ -393,7 +519,7 @@ export async function downloadAllData() {
 
     for (const [key, field] of Object.entries(SYNC_KEYS)) {
       try {
-        if (_dirtyKeys.has(key) && !MERGEABLE_KEYS.has(key)) continue;
+        if (_dirtyKeys.has(key) && !esFusionable(key)) continue;
         if (data[field] === undefined || data[field] === null) {
           console.log(`[sync] skip ${key}: no remote data`);
           continue;
@@ -405,6 +531,9 @@ export async function downloadAllData() {
           const merged = mergeArraysById(localArr, data[field], key);
           localStorage.setItem(key, JSON.stringify(merged));
           console.log(`[sync] merged ${key}: local ${localArr.length} + remote ${data[field].length} → ${merged.length}`);
+        } else if (key === CLAVE_OVERRIDES) {
+          localStorage.setItem(key, bajarOverrides(data[field]));
+          console.log(`[sync] merged ${key} por usuario`);
         } else {
           localStorage.setItem(key, JSON.stringify(data[field]));
           console.log(`[sync] wrote ${key}`);
@@ -468,7 +597,7 @@ export async function startRealtimeSync(onUpdate) {
         // A pending local upload wins for whole-value keys, but mergeable
         // arrays are unioned by id, so remote items are safe to take even
         // while dirty — matching what downloadAllData() does.
-        if (_dirtyKeys.has(key) && !MERGEABLE_KEYS.has(key)) continue;
+        if (_dirtyKeys.has(key) && !esFusionable(key)) continue;
 
         if (MERGEABLE_KEYS.has(key) && Array.isArray(data[field])) {
           const localRaw = localStorage.getItem(key);
@@ -476,6 +605,12 @@ export async function startRealtimeSync(onUpdate) {
           const merged = mergeArraysById(localArr, data[field], key);
           const mergedJSON = JSON.stringify(merged);
           if (mergedJSON !== localRaw) {
+            localStorage.setItem(key, mergedJSON);
+            changed = true;
+          }
+        } else if (key === CLAVE_OVERRIDES) {
+          const mergedJSON = bajarOverrides(data[field]);
+          if (mergedJSON !== localStorage.getItem(key)) {
             localStorage.setItem(key, mergedJSON);
             changed = true;
           }

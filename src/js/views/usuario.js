@@ -20,6 +20,17 @@ export function mountUsuario(container) {
 // Firestore. Pasado eso fallan TODAS las escrituras.
 const LIMITE_DOC = 1048576;
 
+// La ultima vez que el calendario de cada usuario se edito EN ESTE
+// dispositivo. Es el sello con el que la sincronizacion decide quien gana, asi
+// que verlo explica por que un telefono tiene el calendario que tiene.
+function sellosCalendario() {
+  let sellos = {};
+  try { sellos = JSON.parse(localStorage.getItem('gym_day_overrides_ts') || '{}') || {}; } catch {}
+  const filas = Object.entries(sellos)
+    .map(([u, t]) => `${u} ${new Date(t).toLocaleDateString('es-AR')}`);
+  return filas.join(' · ') || 'nunca';
+}
+
 function panelDiagnostico() {
   const KEYS = {
     gym_rutinas: 'Rutinas', gym_sesiones: 'Sesiones', gym_day_overrides: 'Calendario',
@@ -53,6 +64,7 @@ function panelDiagnostico() {
         <span>Total</span><span>${pct}% de 1 MiB</span><span>${(total/1024).toFixed(0)} KB</span>
       </div>
       <div class="diag-nota">Sesiones por usuario: ${Object.entries(porUsuario).map(([u, n]) => u + ' ' + n).join(' · ') || 'ninguna'}</div>
+      <div class="diag-nota">Calendario editado acá: ${sellosCalendario()}</div>
     </details>`;
 }
 
