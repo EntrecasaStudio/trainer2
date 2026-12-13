@@ -769,10 +769,12 @@
   border-color: #5AC8FA;
   color: #1A1A1A;
 }
+/* Texto oscuro y no blanco: #fff sobre #0A84FF da 3.65:1, debajo del 4.5:1
+   que pide texto de este tamaño. #1A1A1A sobre el mismo azul da 4.77:1. */
 .tipo-pill.tipo-tab--maquina.active {
   background: #0A84FF;
   border-color: #0A84FF;
-  color: #fff;
+  color: #1A1A1A;
 }
 
 /* ── Ejercicio detail modal ──────────────────────────────────────────────── */
@@ -796,36 +798,81 @@
   padding-top: var(--space-sm);
 }
 
-.ejercicio-tipo-toggle {
+/* El grupo arriba del título. Estaba en --text-xs, o sea 10.24px: demasiado
+   chico para leerse con el teléfono apoyado a medio metro. */
+.ejercicio-detail-grupo {
+  font-size: 12px;
+  font-weight: var(--fw-semibold);
+  letter-spacing: 0.5px;
+}
+
+/* Ficha del ejercicio: pares rótulo-valor. Reemplaza dos filas de pastillas
+   —el porqué está en fichaDelEjercicio(), en views/ejercicios.js—. */
+.ejercicio-ficha {
   display: flex;
-  gap: var(--space-sm);
+  flex-direction: column;
+  gap: 9px;
+  margin: 0;
 }
 
-.ejercicio-attrs {
+.ficha-fila {
   display: flex;
-  gap: var(--space-xs);
-  flex-wrap: wrap;
+  gap: var(--space-md);
+  align-items: baseline;
 }
 
-.attr-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-xs);
-  background: rgba(255,205,0,0.10);
-  color: var(--color-accent);
-  font-size: var(--text-xs);
-  font-weight: var(--fw-medium);
-  padding: 4px 10px;
-  border-radius: var(--radius-full);
-  border: 1px solid rgba(255,205,0,0.2);
-}
-
-/* El equipamiento es un dato, no un énfasis: el amarillo queda para "Usa peso",
-   que es lo que cambia cómo se registra la serie. */
-.attr-chip-equipo {
-  background: var(--color-surface-alt);
+.ficha-rotulo {
+  flex: 0 0 60px;
+  font-size: var(--text-sm);
   color: var(--color-text-muted);
-  border-color: var(--color-border);
+}
+
+/* En columna porque varios requisitos de equipo son un "y", no un "o": uno
+   debajo del otro no se leen como alternativas entre las que elegir. El "o"
+   vive adentro de cada renglón. */
+.ficha-valor {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--color-text);
+}
+
+.ficha-equipo,
+.ficha-carga {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.ficha-equipo i,
+.ficha-carga i {
+  font-size: 13px;
+  flex-shrink: 0;
+  color: var(--color-text-muted);
+}
+
+/* El amarillo queda para la carga, que es lo único de la ficha que cambia
+   cómo se registra la serie. El equipamiento es un dato. */
+.ficha-carga {
+  color: var(--color-accent);
+}
+.ficha-carga i { color: var(--color-accent); }
+
+/* El tipo es el dato, no el control: texto, igual que el equipo. La pastilla
+   redonda y rellena queda reservada para el toggle de verdad, en el modal de
+   edición, que es el único lugar donde hay algo que elegir.
+
+   Sin recuadro ni color propio a propósito. Un recuadro suelto en el medio de
+   una ficha de texto vuelve a parecer un botón, y teñirlo pedía dos tonos
+   distinguibles entre sí que no chocaran con el amarillo de Lean ni con el
+   violeta de Nat. La palabra ya dice cuál es. */
+.tipo-tag {
+  font-weight: var(--fw-semibold);
 }
 
 .ejercicio-muscle-section {

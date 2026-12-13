@@ -1388,7 +1388,11 @@ export const EJERCICIOS_CATALOGO = [
   },
   {
     nombre: 'Patada de tríceps con mancuerna',
-    grupo: 'Brazos', tipo: 'fuerza', usaPeso: true,
+    // 'fuerza' no es un tipo valido: los unicos son 'funcional' y 'maquina'.
+    // Era el unico del catalogo con ese valor, y rompia la UI —en la lista el
+    // badge decia "undefined" con color undefined, y en el detalle no se
+    // encendia ninguna de las dos opciones—.
+    grupo: 'Brazos', tipo: 'funcional', usaPeso: true,
     equipo: [['mancuernas']],
     musculos: 'Tríceps (cabeza lateral y medial), Deltoides posterior (estabilizador)',
     tags: 'Dumbbell tricep kickback, Tricep kickback',

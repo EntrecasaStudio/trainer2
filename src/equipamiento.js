@@ -200,8 +200,18 @@ export function chipsDeEquipo(grupos) {
   if (!Array.isArray(grupos) || grupos.length === 0) {
     return [{ label: 'Peso corporal', icono: 'ph-person' }];
   }
-  return grupos.map(grupo => ({
-    label: grupo.map(k => EQUIPO_INDEX[k]?.label || k).join(' o '),
-    icono: ICONO_CATEGORIA[EQUIPO_INDEX[grupo[0]]?.categoria] || 'ph-barbell',
-  }));
+  return grupos.map(grupo => {
+    const nombres = grupo.map(k => EQUIPO_INDEX[k]?.label || k);
+    // "A, B o C" y no "A o B o C": con cuatro alternativas la segunda forma da
+    // 71 caracteres, y el "o" repetido se lee como un trabalenguas. El mas
+    // largo del catalogo es "Mancuernas, Kettlebells, Discos sueltos o Balon
+    // medicinal / wall ball".
+    const label = nombres.length > 1
+      ? nombres.slice(0, -1).join(', ') + ' o ' + nombres[nombres.length - 1]
+      : nombres[0];
+    return {
+      label,
+      icono: ICONO_CATEGORIA[EQUIPO_INDEX[grupo[0]]?.categoria] || 'ph-barbell',
+    };
+  });
 }
