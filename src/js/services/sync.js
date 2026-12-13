@@ -508,16 +508,37 @@ async function flushPendingSyncs(excludeMergeable) {
 async function reconectarFirestore() {
   const ref = getDocRef();
   if (!ref) return false;
+  let mods;
   try {
-    const { disableNetwork, enableNetwork } = await fs();
-    await disableNetwork(ref.db);
-    await enableNetwork(ref.db);
-    console.log('[sync] red de Firestore reiniciada');
-    return true;
+    mods = await fs();
   } catch (e) {
-    console.warn('[sync] no se pudo reconectar Firestore:', e.message);
+    console.warn('[sync] no se pudo cargar Firestore:', e.message);
     return false;
   }
+  const { disableNetwork, enableNetwork } = mods;
+  try {
+    await disableNetwork(ref.db);
+  } catch (e) {
+    // Si ni siquiera se pudo apagar, no hay nada que volver a prender.
+    console.warn('[sync] no se pudo apagar la red de Firestore:', e.message);
+    return false;
+  }
+  // El enableNetwork va en su propio try y SIEMPRE se intenta: apagar y no
+  // poder prender deja al cliente offline para siempre, que es peor que el
+  // problema que esto viene a resolver. Si falla, se reintenta una vez.
+  for (let intento = 1; intento <= 2; intento++) {
+    try {
+      await enableNetwork(ref.db);
+      console.log('[sync] red de Firestore reiniciada');
+      return true;
+    } catch (e) {
+      console.warn(`[sync] fallo prender la red (intento ${intento}):`, e.message);
+      if (intento === 1) await new Promise(r => setTimeout(r, 500));
+    }
+  }
+  registrarErrorSync('La red de Firestore quedó apagada y no se pudo volver a prender. Cerrá y abrí la app.');
+  _setSyncStatus('error');
+  return false;
 }
 
 function pareceDesconectado(mensaje) {
@@ -606,7 +627,11 @@ export async function downloadAllData(yaReintento = false) {
       console.log('[sync] el SDK se declara offline con red disponible, reconectando');
       if (await reconectarFirestore()) return downloadAllData(true);
     }
-    registrarErrorSync('No se pudo bajar nada — ' + err.message);
+    // Con el codigo adelante: 'unavailable' es la red, 'permission-denied' es
+    // otra cosa completamente, y el mensaje solo no los distingue. La proxima
+    // vez que pase, el panel lo dice.
+    registrarErrorSync('No se pudo bajar nada — [' + (err.code || 'sin código') + '] ' + err.message +
+      (yaReintento ? ' (ya se habia reconectado y reintentado)' : ''));
     _setSyncStatus('error');
     return false;
   }
@@ -794,9 +819,15 @@ async function resyncOnResume() {
     // a manual sync.
     //
     // Resuscribirse no alcanza si el SDK ya se dio por offline: el listener
-    // nuevo nace sobre la misma conexion muerta. Primero se le reinicia la
-    // red, despues se resuscribe.
-    await reconectarFirestore();
+    // nuevo nace sobre la misma conexion muerta. En ese caso se le reinicia
+    // la red primero.
+    //
+    // Solo en ese caso. Apagar y prender la red en CADA vuelta a primer plano
+    // es tirar la conexion sana decenas de veces por dia, y cada ciclo es una
+    // ventana en la que algo puede fallar y dejar al cliente apagado. Si la
+    // conexion esta bien, la bajada de abajo funciona; y si no lo esta,
+    // downloadAllData() reconecta y reintenta por su cuenta.
+    if (_syncStatus === 'error') await reconectarFirestore();
     if (_syncCallback) startRealtimeSync(_syncCallback);
 
     const changed = await downloadAllData();
