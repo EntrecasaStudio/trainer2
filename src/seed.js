@@ -885,6 +885,84 @@ function rutinaRecovery(numero, nombre, usuario, semana_ciclo, circuitos) {
   };
 }
 
+function rutinaHiit(numero, nombre, usuario, circuitos) {
+  return {
+    id: stableId(nombre, usuario, 'HIIT'), numero, nombre, usuario,
+    lugar: 'HIIT', tipo: 'cross', foco: 'hiit', semana_ciclo: 1,
+    circuitos, updatedAt: new Date().toISOString(), pendingSync: false,
+  };
+}
+
+// Seis sesiones de HIIT suelto, para cambiar la rutina del dia por una de puro
+// acondicionamiento. Van en el lugar HIIT y no en Casa a proposito: ver el
+// comentario del lugar en lugares.js.
+//
+// El doble de lo que trae un C5 de Casa: 6 ejercicios en dos bloques de tres,
+// 4 series cada uno.
+//
+// Los ejercicios se eligieron contra el uso real de los C5 de Casa. Primero los
+// 13 que no aparecian nunca y los 5 que aparecian una vez; los 6 que ya estan
+// 11 a 13 veces en Casa entran UNA sola vez en todo el ciclo.
+//
+// Ninguna familia se repite a menos de 3 rutinas de distancia, que es la misma
+// regla del anillo de Casa aplicada a este anillo de 6. Ojo si se tocan: en un
+// anillo de 6 los unicos pares posibles a distancia 3 son (1,4), (2,5) y (3,6),
+// asi que cada repeticion ata dos rutinas opuestas y de mas repeticiones salen
+// sesiones casi iguales. Con 30 nombres sobran 6 repeticiones y las opuestas
+// comparten 1 a 3 de 6; con 24 sobraban 12 y compartian 4 a 5.
+function createHiitRoutines() {
+  return [
+    rutinaHiit('#H01', 'HIIT 1 — Lean', 'Lean', [
+      circuito(1, 'HIIT A', [ej('Boxeo de sombra', 4, '40s'), ej('Marcha en puente de glúteos con banda', 4, '20'), ej('Talones a la cola', 4, '30')]),
+      circuito(2, 'HIIT B', [ej('Lateral step overs', 4, '20'), ej('Mountain climbers', 4, '20'), ej('Saltos laterales', 4, '20')]),
+    ]),
+    rutinaHiit('#H02', 'HIIT 2 — Lean', 'Lean', [
+      circuito(1, 'HIIT A', [ej('Burpee sin salto', 4, '10'), ej('Patada de glúteo a perro orinando con banda', 4, '15'), ej('Estocada-estocada-sentadilla con salto', 4, '20')]),
+      circuito(2, 'HIIT B', [ej('Step-up rápidos alternados', 4, '20'), ej('Burpees', 4, '8'), ej('Tuck jumps', 4, '8')]),
+    ]),
+    rutinaHiit('#H03', 'HIIT 3 — Lean', 'Lean', [
+      circuito(1, 'HIIT A', [ej('Escaladores cruzados', 4, '20'), ej('Peso muerto a una pierna con rodilla arriba', 4, '10'), ej('Pasadas de velocidad', 4, '20m')]),
+      circuito(2, 'HIIT B', [ej('Jumping jacks', 4, '30'), ej('Leñador con banda', 4, '12'), ej('Sprint de escalera', 4, '30s')]),
+    ]),
+    rutinaHiit('#H04', 'HIIT 4 — Lean', 'Lean', [
+      circuito(1, 'HIIT A', [ej('Estocada reversa con rodilla arriba', 4, '12'), ej('Saltos al cajón', 4, '10'), ej('Patinadores', 4, '20')]),
+      circuito(2, 'HIIT B', [ej('Bear crawl', 4, '8m'), ej('Sentadilla con salto', 4, '10'), ej('Boxeo de sombra', 4, '40s')]),
+    ]),
+    rutinaHiit('#H05', 'HIIT 5 — Lean', 'Lean', [
+      circuito(1, 'HIIT A', [ej('High pull con kettlebell', 4, '12'), ej('Sit-through', 4, '12'), ej('Plancha con saltos', 4, '20')]),
+      circuito(2, 'HIIT B', [ej('Saltar la cuerda', 4, '40s'), ej('Burpee sin salto', 4, '10'), ej('Patada de glúteo a perro orinando con banda', 4, '15')]),
+    ]),
+    rutinaHiit('#H06', 'HIIT 6 — Lean', 'Lean', [
+      circuito(1, 'HIIT A', [ej('Leñador con banda', 4, '12'), ej('Sprint de escalera', 4, '30s'), ej('Rodillas altas', 4, '30')]),
+      circuito(2, 'HIIT B', [ej('Caminata a plancha', 4, '8m'), ej('Estocada con salto', 4, '8'), ej('Escaladores cruzados', 4, '20')]),
+    ]),
+    rutinaHiit('#H01', 'HIIT 1 — Nat', 'Nat', [
+      circuito(1, 'HIIT A', [ej('Boxeo de sombra', 4, '35s'), ej('Marcha en puente de glúteos con banda', 4, '16'), ej('Talones a la cola', 4, '25')]),
+      circuito(2, 'HIIT B', [ej('Lateral step overs', 4, '20'), ej('Mountain climbers', 4, '15'), ej('Saltos laterales', 4, '20')]),
+    ]),
+    rutinaHiit('#H02', 'HIIT 2 — Nat', 'Nat', [
+      circuito(1, 'HIIT A', [ej('Burpee sin salto', 4, '8'), ej('Patada de glúteo a perro orinando con banda', 4, '12'), ej('Estocada-estocada-sentadilla con salto', 4, '20')]),
+      circuito(2, 'HIIT B', [ej('Step-up rápidos alternados', 4, '20'), ej('Burpees', 4, '6'), ej('Tuck jumps', 4, '8')]),
+    ]),
+    rutinaHiit('#H03', 'HIIT 3 — Nat', 'Nat', [
+      circuito(1, 'HIIT A', [ej('Escaladores cruzados', 4, '15'), ej('Peso muerto a una pierna con rodilla arriba', 4, '8'), ej('Pasadas de velocidad', 4, '20m')]),
+      circuito(2, 'HIIT B', [ej('Jumping jacks', 4, '25'), ej('Leñador con banda', 4, '10'), ej('Sprint de escalera', 4, '25s')]),
+    ]),
+    rutinaHiit('#H04', 'HIIT 4 — Nat', 'Nat', [
+      circuito(1, 'HIIT A', [ej('Estocada reversa con rodilla arriba', 4, '10'), ej('Saltos al cajón', 4, '8'), ej('Patinadores', 4, '20')]),
+      circuito(2, 'HIIT B', [ej('Bear crawl', 4, '8m'), ej('Sentadilla con salto', 4, '8'), ej('Boxeo de sombra', 4, '35s')]),
+    ]),
+    rutinaHiit('#H05', 'HIIT 5 — Nat', 'Nat', [
+      circuito(1, 'HIIT A', [ej('High pull con kettlebell', 4, '10'), ej('Sit-through', 4, '10'), ej('Plancha con saltos', 4, '20')]),
+      circuito(2, 'HIIT B', [ej('Saltar la cuerda', 4, '35s'), ej('Burpee sin salto', 4, '8'), ej('Patada de glúteo a perro orinando con banda', 4, '12')]),
+    ]),
+    rutinaHiit('#H06', 'HIIT 6 — Nat', 'Nat', [
+      circuito(1, 'HIIT A', [ej('Leñador con banda', 4, '10'), ej('Sprint de escalera', 4, '25s'), ej('Rodillas altas', 4, '25')]),
+      circuito(2, 'HIIT B', [ej('Caminata a plancha', 4, '8m'), ej('Estocada con salto', 4, '8'), ej('Escaladores cruzados', 4, '15')]),
+    ]),
+  ];
+}
+
 function createRecoveryRoutines() {
   // Recovery post-cirugía ósea (injerto + membrana + tachuelas)
   // Reglas: sin Valsalva, sin inversiones, sin presión abdominal alta,
@@ -1712,6 +1790,18 @@ function ensureCasaRoutinesExist() {
   if (missing.length === 0) return;
   store.set(store.KEYS.rutinas, [...rutinas, ...missing]);
   console.log('[Seed] Added ' + missing.length + ' missing CASA routines');
+}
+
+// Mismo patron que ensureCasaRoutinesExist: el seed completo solo corre la
+// primera vez, asi que las rutinas nuevas necesitan entrar por aca para llegar
+// a una instalacion que ya existe. Compara por nombre, asi que no duplica.
+function ensureHiitRoutinesExist() {
+  const rutinas = store.getAll(store.KEYS.rutinas);
+  const existentes = new Set(rutinas.filter(r => r.lugar === 'HIIT').map(r => r.nombre));
+  const faltan = createHiitRoutines().filter(r => !existentes.has(r.nombre));
+  if (!faltan.length) return;
+  store.set(store.KEYS.rutinas, [...rutinas, ...faltan]);
+  console.log('[Seed] Added ' + faltan.length + ' missing HIIT routines');
 }
 
 function ensureCalendarOverrides() {
@@ -2881,6 +2971,7 @@ export async function seedV2() {
   replaceVerticalDominadasInRio();
   replaceBoxExercisesInRio();
   ensureCasaRoutinesExist();
+  ensureHiitRoutinesExist();
   migrateCompoundExercises();
   migrateCasaHiitTo4Series();
   migrateVueloLateralToInclinado();
@@ -2910,6 +3001,9 @@ export async function seedV2() {
   // Create RECOVERY routines (post-cirugía, Nat solo)
   const recoveryRoutines = createRecoveryRoutines();
 
+  // Create HIIT routines (dia suelto de acondicionamiento, los dos usuarios)
+  const hiitRoutines = createHiitRoutines();
+
   // Load and migrate backup
   const backup = await loadBackup();
   migrateBackup(backup);
@@ -2917,7 +3011,7 @@ export async function seedV2() {
   // Merge: keep URUGUAY intact, replace SPORT_FITNESS, RIO, CASA and RECOVERY
   const existing = store.getAll(store.KEYS.rutinas);
   const uruguayOnly = existing.filter(r => r.lugar === 'URUGUAY');
-  const allNew = [...sfRoutines, ...rioRoutines, ...casaRoutines, ...recoveryRoutines];
+  const allNew = [...sfRoutines, ...rioRoutines, ...casaRoutines, ...recoveryRoutines, ...hiitRoutines];
 
   // Build old-ID → new-stable-ID remap (by nombre+usuario)
   const newByKey = new Map(allNew.map(r => [`${r.nombre}|${r.usuario}`, r.id]));
