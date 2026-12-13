@@ -796,6 +796,7 @@
   flex-direction: column;
   gap: var(--space-md);
   padding-top: var(--space-sm);
+  padding-bottom: var(--space-xl);
 }
 
 /* El grupo arriba del título. Estaba en --text-xs, o sea 10.24px: demasiado
@@ -908,12 +909,14 @@
   line-height: 1.4;
 }
 
+/* Sin margen propio abajo: ahora va primera y el hueco lo pone el gap del
+   contenedor. El aire del final del scroll lo da el padding del body. */
 .ejercicio-descripcion {
   font-size: var(--text-base);
   color: var(--color-text-muted);
   line-height: 1.6;
   white-space: pre-wrap;
-  margin-bottom: var(--space-xl);
+  margin: 0;
 }
 
 /* ── selected rutina item ────────────────────────────────────────────────── */
