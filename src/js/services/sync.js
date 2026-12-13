@@ -557,11 +557,26 @@ export async function downloadAllData() {
       return true;
     }
     limpiarErrorSync();
+    // Y sacar el estado de 'error' si venia de un intento fallido: sin esto
+    // una bajada limpia borraba el motivo guardado pero dejaba el cartel rojo
+    // puesto para siempre.
+    if (_syncStatus === 'error') _setSyncStatus(_dirtyKeys.size > 0 ? 'pending' : 'synced');
     console.log('[sync] downloaded all data');
     return true;
   } catch (err) {
     _suppressSync = false;
+    // La bajada entera fallando —sin red, permisos, Firestore caido— tambien
+    // tiene que quedar registrada. Devolver false a secas dejaba al usuario
+    // con "Listo" y sin ninguna pista, que es por donde empezo todo esto.
     console.warn('[sync] download error:', err.message);
+    if (!navigator.onLine) {
+      // Estar sin red no es una falla que haya que investigar, y pisar
+      // 'offline' con 'error' manda a buscar un problema que no existe.
+      _setSyncStatus('offline');
+    } else {
+      registrarErrorSync('No se pudo bajar nada — ' + err.message);
+      _setSyncStatus('error');
+    }
     return false;
   }
 }
