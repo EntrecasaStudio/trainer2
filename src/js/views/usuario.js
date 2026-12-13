@@ -1,4 +1,4 @@
-import { getCurrentUser, loginWithGoogle, logout } from '../services/firebase.js';
+import { getCurrentUser, loginWithGoogle, logout, getTransporteFirestore } from '../services/firebase.js';
 import { getSyncStatus, downloadAllData, uploadAllData, getUltimoErrorSync } from '../services/sync.js';
 import { store } from '../../store.js';
 import { getLugares } from '../../lugares.js';
@@ -65,6 +65,7 @@ function panelDiagnostico() {
       </div>
       <div class="diag-nota">Sesiones por usuario: ${Object.entries(porUsuario).map(([u, n]) => u + ' ' + n).join(' · ') || 'ninguna'}</div>
       <div class="diag-nota">Calendario editado acá: ${sellosCalendario()}</div>
+      <div class="diag-nota">Conexión a Firestore: ${getTransporteFirestore()}</div>
     </details>`;
 }
 
