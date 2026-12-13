@@ -499,7 +499,32 @@ async function flushPendingSyncs(excludeMergeable) {
   await Promise.all(toFlush.map(key => uploadKey(key)));
 }
 
-export async function downloadAllData() {
+// El SDK de Firestore lleva su propia idea de "estoy conectado", separada de
+// navigator.onLine. En un PWA de iOS el sistema suspende la app en segundo
+// plano y le mata el socket; al volver, el SDK sigue convencido de que esta
+// offline y getDoc() tira "Failed to get document because the client is
+// offline" con el WiFi andando y el navegador diciendo que hay red. No se
+// arregla solo: hay que apagarle y prenderle la red para que reconecte.
+async function reconectarFirestore() {
+  const ref = getDocRef();
+  if (!ref) return false;
+  try {
+    const { disableNetwork, enableNetwork } = await fs();
+    await disableNetwork(ref.db);
+    await enableNetwork(ref.db);
+    console.log('[sync] red de Firestore reiniciada');
+    return true;
+  } catch (e) {
+    console.warn('[sync] no se pudo reconectar Firestore:', e.message);
+    return false;
+  }
+}
+
+function pareceDesconectado(mensaje) {
+  return /offline|unavailable|failed to get document/i.test(mensaje || '');
+}
+
+export async function downloadAllData(yaReintento = false) {
   await flushPendingSyncs(true);
 
   const ref = getDocRef();
@@ -573,10 +598,16 @@ export async function downloadAllData() {
       // Estar sin red no es una falla que haya que investigar, y pisar
       // 'offline' con 'error' manda a buscar un problema que no existe.
       _setSyncStatus('offline');
-    } else {
-      registrarErrorSync('No se pudo bajar nada — ' + err.message);
-      _setSyncStatus('error');
+      return false;
     }
+    // Hay red pero el SDK dice que no: reconectarlo y volver a intentar una
+    // sola vez. Es el caso del iPhone que vuelve de estar suspendido.
+    if (!yaReintento && pareceDesconectado(err.message)) {
+      console.log('[sync] el SDK se declara offline con red disponible, reconectando');
+      if (await reconectarFirestore()) return downloadAllData(true);
+    }
+    registrarErrorSync('No se pudo bajar nada — ' + err.message);
+    _setSyncStatus('error');
     return false;
   }
 }
@@ -761,6 +792,11 @@ async function resyncOnResume() {
     // so the onSnapshot listener can come back deaf. Re-subscribing on resume
     // is what keeps two devices actually live rather than only correct after
     // a manual sync.
+    //
+    // Resuscribirse no alcanza si el SDK ya se dio por offline: el listener
+    // nuevo nace sobre la misma conexion muerta. Primero se le reinicia la
+    // red, despues se resuscribe.
+    await reconectarFirestore();
     if (_syncCallback) startRealtimeSync(_syncCallback);
 
     const changed = await downloadAllData();
