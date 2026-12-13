@@ -72,18 +72,26 @@ function render(container) {
   const user = getCurrentUser();
   const status = getSyncStatus();
 
+  // 'error' faltaba acá, y el `||` de abajo lo hacía caer en "Sin conexión".
+  // O sea que un teléfono con WiFi al que le fallaba la bajada decía que no
+  // tenía internet, y mandaba a revisar la red en vez del error real. El mismo
+  // vicio que veníamos arreglando: la pantalla informando otra cosa que la que
+  // pasó.
   const statusLabels = {
     synced: 'Sincronizado',
     syncing: 'Sincronizando...',
     pending: 'Cambios pendientes',
     offline: 'Sin conexión',
+    error: 'Falló la sincronización',
   };
   const statusColors = {
     synced: '#4ade80',
     syncing: 'var(--color-accent)',
     pending: 'var(--color-accent)',
     offline: 'var(--color-danger)',
+    error: 'var(--color-danger)',
   };
+  const err = getUltimoErrorSync();
 
   const sesiones = store.getAll(store.KEYS.sesiones);
   const sesionesCount = Array.isArray(sesiones) ? sesiones.length : 0;
@@ -109,9 +117,16 @@ function render(container) {
       </div>
 
       <div class="usuario-status">
-        <span class="usuario-status-dot" style="background:${statusColors[status] || statusColors.offline};"></span>
-        <span>${statusLabels[status] || 'Sin conexión'}</span>
+        <span class="usuario-status-dot" style="background:${statusColors[status] || statusColors.error};"></span>
+        <span>${statusLabels[status] || 'Estado desconocido: ' + status}</span>
       </div>
+      ${/* El motivo a la vista cuando falla, no adentro del panel plegado: si
+           hay que abrir un <details> para enterarse de por qué no sincronizó,
+           el teléfono de al lado sigue mostrando el calendario en rojo sin que
+           nadie sepa la causa. */''}
+      ${err ? `<div class="diag-error" style="margin-top:var(--space-sm);">
+        ${err.detalle}<br><span style="opacity:0.7;">${new Date(err.cuando).toLocaleString('es-AR')}</span>
+      </div>` : ''}
 
       <div style="margin-top:var(--space-md);padding:var(--space-md);background:var(--color-surface-alt);border-radius:var(--radius-md);font-size:var(--text-sm);color:var(--color-text-muted);">
         Sesiones locales: <strong style="color:var(--color-text);">${sesionesCount}</strong>
