@@ -37,8 +37,8 @@ export function mountHome(container) {
 
 function render(container) {
   container.innerHTML = `
-    <div class="rutinas-header" style="margin-top:var(--space-sm);">
-      <h1 style="font-size:var(--text-xl);font-weight:var(--fw-bold);">Home</h1>
+    <div class="rutinas-header">
+      <h1 class="vista-titulo">Entreno</h1>
       <div class="rutinas-header-actions">
         <button class="btn-icon-header" data-action="toggle-search" title="Buscar">
           <i class="ph ph-magnifying-glass"></i>

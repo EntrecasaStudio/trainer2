@@ -1,9 +1,13 @@
 /* ── Workout top bar ─────────────────────────────────────────────────────── */
+/* Sin `padding-top`, y con el mismo alto mínimo que `.rutinas-header`: tenía
+   8px arriba que ninguna otra cabecera tiene, así que el título de Entreno
+   caía en una línea distinta a la de las demás pantallas. */
 .workout-top-bar {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: var(--space-sm) 0 var(--space-md);
+  min-height: var(--touch-comfortable, 44px);
+  padding: 0 0 var(--space-md);
   gap: var(--space-md);
 }
 

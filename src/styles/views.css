@@ -322,11 +322,29 @@
 }
 
 /* Rutinas list */
+/* `min-height` y no sólo `align-items`: la altura de esta barra salía de su
+   hijo más alto, que en casi todas las pantallas son los botones de 44px. En
+   Usuario, que sólo tiene el <h1>, colapsaba a 30px y el título quedaba 7px
+   más arriba que en las demás. Fijar el alto hace que el título caiga siempre
+   en la misma línea, tenga botones al lado o no. */
 .rutinas-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  min-height: var(--touch-comfortable, 44px);
   margin-bottom: var(--space-md);
+}
+
+/* El título de una vista. Estaba como `style=` repetido seis veces, palabra
+   por palabra, en home / historial / progreso / usuario (x2) / ejercicios: por
+   eso Rutinas pudo divergir sin romper nada, no había de qué divergir.
+   `margin: 0` porque el <h1> traía el margen del navegador y empujaba la
+   cabecera hacia abajo de forma distinta en cada pantalla. */
+.vista-titulo {
+  margin: 0;
+  font-size: var(--text-xl);
+  font-weight: var(--fw-bold);
+  line-height: 1.2;
 }
 
 .rutinas-header-actions {
@@ -438,7 +456,10 @@
   align-items: center;
   justify-content: center;
   border-radius: var(--radius-full, 50%);
-  color: #fff;
+  /* Mismo valor que `.lugares-punto`: es el mismo punto de color, y con #fff
+     el ícono de Casa (#30D158) daba 2,02:1 y el de Sport (#FFCD00) 1,50:1.
+     Con esta tinta dan 9,02:1 y 11,59:1. El mínimo para un gráfico es 3:1. */
+  color: #10161a;
   font-size: 15px;
 }
 

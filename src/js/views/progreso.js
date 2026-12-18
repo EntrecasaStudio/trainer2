@@ -15,7 +15,7 @@ export function mountProgreso(container) {
 
   container.innerHTML = `
     <div class="rutinas-header">
-      <h1 style="font-size:var(--text-xl);font-weight:var(--fw-bold);">Progreso</h1>
+      <h1 class="vista-titulo">Progreso</h1>
       <div class="rutinas-header-actions">
         <button class="btn-icon-header" data-action="toggle-search" title="Buscar">
           <i class="ph ph-magnifying-glass"></i>

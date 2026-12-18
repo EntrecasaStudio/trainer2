@@ -217,8 +217,8 @@ function render(container) {
 
   if (user) {
     container.innerHTML = `
-      <div class="rutinas-header" style="margin-bottom:var(--space-lg);">
-        <h1 style="font-size:var(--text-xl);font-weight:var(--fw-bold);">Usuario</h1>
+      <div class="rutinas-header">
+        <h1 class="vista-titulo">Usuario</h1>
       </div>
 
       ${/* Estado, cuenta, numeros y remedio en UNA tarjeta: las cuatro cosas
@@ -320,8 +320,8 @@ function render(container) {
     bindEstado(container);
   } else {
     container.innerHTML = `
-      <div class="rutinas-header" style="margin-bottom:var(--space-lg);">
-        <h1 style="font-size:var(--text-xl);font-weight:var(--fw-bold);">Usuario</h1>
+      <div class="rutinas-header">
+        <h1 class="vista-titulo">Usuario</h1>
       </div>
 
       <div class="estado-card">
