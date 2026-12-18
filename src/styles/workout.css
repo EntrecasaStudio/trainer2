@@ -8,7 +8,7 @@
   align-items: center;
   min-height: var(--touch-comfortable, 44px);
   padding: 0 0 var(--space-md);
-  gap: var(--space-md);
+  gap: var(--space-sm);
 }
 
 .workout-top-left {
@@ -16,6 +16,9 @@
   flex-direction: column;
   gap: 2px;
   min-width: 0;
+  /* Pegado al avatar de persona, no centrado entre el avatar y "Salir": con
+     `space-between` y tres hijos quedaba flotando en el medio. */
+  flex: 1;
 }
 
 .workout-routine-name {
@@ -25,7 +28,10 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  max-width: 220px;
+  /* Era `max-width: 220px` fijo: con el avatar al lado se recortaba antes de
+     tiempo en pantallas angostas, y ya no hace falta porque `min-width: 0`
+     mas `flex: 1` en el contenedor dejan que el ellipsis trabaje solo. */
+  max-width: 100%;
 }
 
 .workout-timer-sm {

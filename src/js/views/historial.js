@@ -4,6 +4,7 @@ import { formatDateLong, formatDuration, getLugarBadge, formatSetsReps, getCircu
 import { formatDateISO } from '../../utils/calendar.js';
 import { openModal, closeModal } from '../components/modal.js';
 import { showToast, showToastAction } from '../components/toast.js';
+import { botonPersona, bindPersona } from '../components/persona.js';
 
 let _container = null;
 let _currentUser = '';
@@ -28,10 +29,7 @@ export function mountHistorial(container) {
         <button class="btn-icon-header" data-action="toggle-search" title="Buscar">
           <i class="ph ph-magnifying-glass"></i>
         </button>
-        <div class="user-toggle" style="margin:0;">
-          <button class="user-toggle-btn ${_currentUser === 'Lean' ? 'active' : ''}" data-usuario="Lean">Lean</button>
-          <button class="user-toggle-btn ${_currentUser === 'Nat' ? 'active' : ''}" data-usuario="Nat">Nat</button>
-        </div>
+        ${botonPersona()}
       </div>
     </div>
     <div class="rutinas-search" id="historial-search-wrap">
@@ -41,16 +39,10 @@ export function mountHistorial(container) {
     <div id="historial-list"></div>
   `;
 
-  container.querySelectorAll('.user-toggle-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      _currentUser = btn.dataset.usuario;
-      store.setActiveUser(_currentUser);
-      document.body.setAttribute('data-usuario', _currentUser);
-      container.querySelectorAll('.user-toggle-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      renderFilters();
-      renderList();
-    });
+  bindPersona(container, (u) => {
+    _currentUser = u;
+    renderFilters();
+    renderList();
   });
 
   container.querySelector('[data-action="toggle-search"]').addEventListener('click', () => {

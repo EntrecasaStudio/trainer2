@@ -7,6 +7,7 @@ import { openModal, closeModal } from '../components/modal.js';
 import { showToast } from '../components/toast.js';
 import { showToastAction } from '../components/toast.js';
 import { openEjercicioInfo } from './ejercicios.js';
+import { botonPersona, bindPersona } from '../components/persona.js';
 
 let selectedDate = new Date();
 let activeUsuario = null;
@@ -43,10 +44,7 @@ function render(container) {
         <button class="btn-icon-header" data-action="toggle-search" title="Buscar">
           <i class="ph ph-magnifying-glass"></i>
         </button>
-        <div class="user-toggle" style="margin:0;">
-          <button class="user-toggle-btn ${activeUsuario === 'Lean' ? 'active' : ''}" data-usuario="Lean">Lean</button>
-          <button class="user-toggle-btn ${activeUsuario === 'Nat' ? 'active' : ''}" data-usuario="Nat">Nat</button>
-        </div>
+        ${botonPersona()}
       </div>
     </div>
     <div class="rutinas-search" id="home-search-wrap">
@@ -58,29 +56,11 @@ function render(container) {
     <div id="next-workout-container"></div>
   `;
 
-  // Toggle handlers — switch user & pull latest data from Firestore
-  container.querySelectorAll('.user-toggle-btn').forEach(btn => {
-    btn.addEventListener('click', async () => {
-      activeUsuario = btn.dataset.usuario;
-      store.setActiveUser(activeUsuario);
-      document.body.setAttribute('data-usuario', activeUsuario);
-      container.querySelectorAll('.user-toggle-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      renderRoutineCard();
-      renderCalendar();
-      renderNextWorkout();
-
-      // Pull latest from Firestore to get other device's sessions
-      try {
-        const { downloadAllData } = await import('../../js/services/sync.js');
-        const updated = await downloadAllData();
-        if (updated) {
-          renderRoutineCard();
-          renderCalendar();
-          renderNextWorkout();
-        }
-      } catch {}
-    });
+  bindPersona(container, (u) => {
+    activeUsuario = u;
+    renderRoutineCard();
+    renderCalendar();
+    renderNextWorkout();
   });
 
   // Search handlers

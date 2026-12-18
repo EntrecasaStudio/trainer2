@@ -7,6 +7,7 @@ import { getLugarBadge, getCircuitColor, formatSetsReps } from '../../utils/form
 import { router } from '../../router.js';
 import { showToast, showToastAction } from '../components/toast.js';
 import { openModal, closeModal } from '../components/modal.js';
+import { botonPersona, bindPersona } from '../components/persona.js';
 import { WEEKDAY_FULL, formatDateISO } from '../../utils/calendar.js';
 
 const DAYS = [
@@ -233,14 +234,7 @@ export function mountRutinas(container) {
         <button class="btn-icon-header" data-action="open-mas" aria-label="Más acciones" aria-haspopup="dialog">
           <i class="ph ph-dots-three" aria-hidden="true"></i>
         </button>
-        ${/* El toggle de dos botones ocupaba 155px, el 43% del header, para un
-             estado que el color ya comunica: tokens.css redefine --color-accent
-             entero según body[data-usuario]. Pero el color solo no alcanza para
-             decir CUÁL de los dos sos, y equivocarse acá escribe el
-             entrenamiento en el historial del otro. Por eso el botón conserva
-             la inicial: el color acompaña, la letra identifica. */''}
-        <button class="btn-usuario" data-action="cambiar-usuario"
-                aria-label="Usuario: ${_currentUser}. Tocá para cambiar.">${_currentUser[0]}</button>
+        ${botonPersona()}
       </div>
     </div>
     <div class="rutinas-search" id="rutinas-search-wrap">
@@ -297,18 +291,11 @@ export function mountRutinas(container) {
     router.navigate(`rutina-edit/${nueva.id}`);
   });
 
-  // El toggle pasa de dos botones a uno que alterna. Son dos usuarios fijos y
-  // no una lista, así que no hay nada que elegir: hay un estado y su opuesto.
-  container.querySelector('[data-action="cambiar-usuario"]').addEventListener('click', (e) => {
-    _currentUser = _currentUser === 'Lean' ? 'Nat' : 'Lean';
-    store.setActiveUser(_currentUser);
-    document.body.setAttribute('data-usuario', _currentUser);
-    const btn = e.currentTarget;
-    btn.textContent = _currentUser[0];
-    btn.setAttribute('aria-label', `Usuario: ${_currentUser}. Tocá para cambiar.`);
-    // Las etiquetas son de las rutinas del usuario, así que al cambiar de
-    // usuario hay que recalcularlas: antes quedaban las del otro en
-    // pantalla, y una etiqueta que el nuevo no usa seguía filtrando.
+  // Las etiquetas son de las rutinas de la persona, así que al cambiar hay que
+  // recalcularlas: antes quedaban las del otro en pantalla, y una etiqueta que
+  // el nuevo no usa seguía filtrando.
+  bindPersona(container, (u) => {
+    _currentUser = u;
     renderTagFilters();
     renderList();
   });
