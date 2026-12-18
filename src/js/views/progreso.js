@@ -2,6 +2,7 @@ import { store } from '../../store.js';
 import { formatDateISO } from '../../utils/calendar.js';
 import { getLugarBadge } from '../../utils/format.js';
 import { EJERCICIOS_CATALOGO } from '../../ejercicios-catalogo.js';
+import { botonPersona, bindPersona } from '../components/persona.js';
 
 let _searchQuery = '';
 let _searchVisible = false;
@@ -20,10 +21,7 @@ export function mountProgreso(container) {
         <button class="btn-icon-header" data-action="toggle-search" title="Buscar">
           <i class="ph ph-magnifying-glass"></i>
         </button>
-        <div class="user-toggle" style="margin:0;">
-          <button class="user-toggle-btn ${currentUser === 'Lean' ? 'active' : ''}" data-usuario="Lean">Lean</button>
-          <button class="user-toggle-btn ${currentUser === 'Nat' ? 'active' : ''}" data-usuario="Nat">Nat</button>
-        </div>
+        ${botonPersona()}
       </div>
     </div>
     <div class="rutinas-search" id="progreso-search-wrap">
@@ -33,15 +31,9 @@ export function mountProgreso(container) {
     <div id="progreso-list"></div>
   `;
 
-  container.querySelectorAll('.user-toggle-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      currentUser = btn.dataset.usuario;
-      store.setActiveUser(currentUser);
-      document.body.setAttribute('data-usuario', currentUser);
-      container.querySelectorAll('.user-toggle-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      renderAll();
-    });
+  bindPersona(container, (u) => {
+    currentUser = u;
+    renderAll();
   });
 
   container.querySelector('[data-action="toggle-search"]').addEventListener('click', () => {

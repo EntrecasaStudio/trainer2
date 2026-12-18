@@ -469,36 +469,6 @@
   white-space: nowrap;
 }
 
-/* Un boton y no dos: son dos usuarios fijos, hay un estado y su opuesto. El
-   toggle de dos botones se llevaba 155px, el 43% del header. El color ya dice
-   quien sos —tokens.css redefine --color-accent entero segun
-   body[data-usuario]— pero el color solo no dice CUAL de los dos, y
-   equivocarse escribe el entrenamiento en el historial del otro: por eso queda
-   la inicial. */
-.btn-usuario {
-  width: var(--touch-comfortable, 44px);
-  height: var(--touch-comfortable, 44px);
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--radius-full, 50%);
-  border: none;
-  background: var(--color-accent);
-  /* Blanco sobre el amarillo de Lean da 1,50:1: ilegible. El token viaja con
-     el acento (tokens.css) — negro sobre amarillo, 11,59:1; blanco sobre el
-     violeta de Nat, 2,72:1, que es el que el toggle de pildoras ya usaba. */
-  color: var(--color-on-accent);
-  font-family: var(--font-main);
-  font-size: var(--text-base);
-  font-weight: var(--fw-bold);
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  transition: transform 0.15s;
-}
-
-.btn-usuario:active { transform: scale(0.92); }
-
 .rutinas-conteo {
   margin-bottom: var(--space-md);
   color: var(--color-text-muted);

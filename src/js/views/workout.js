@@ -6,6 +6,7 @@ import { parseDecimal } from '../../utils/format.js';
 import { formatTimer } from '../../utils/format.js';
 import { formatDateISO } from '../../utils/calendar.js';
 import { showToast, showToastAction } from '../components/toast.js';
+import { botonPersona } from '../components/persona.js';
 import { openEjercicioInfo } from './ejercicios.js';
 import { EJERCICIOS_CATALOGO, GRUPOS_MUSCULARES, searchEjercicios, coincideBusqueda } from '../../ejercicios-catalogo.js';
 
@@ -431,7 +432,14 @@ function renderWorkout(container) {
   const c = workoutState.circuitos[activeCircuitIdx];
 
   container.innerHTML = `
+    ${/* La persona, acá. Es la unica pantalla que escribe en el historial y
+         era la unica sin ninguna señal de quien esta entrenando: la barra de
+         navegacion esta oculta y el unico rastro era el sufijo del nombre de
+         la rutina ("Casa Press A — Lean"), a 12,8px, al final de un texto con
+         ellipsis a 220px. Va como indicador y no como boton: `usuario` quedo
+         congelado al arrancar y cambiarlo ahora no reatribuiria la sesion. */''}
     <div class="workout-top-bar">
+      ${botonPersona({ readonly: true, usuario: workoutState.usuario })}
       <div class="workout-top-left">
         <div class="workout-routine-name">${workoutState.rutinaNombre}</div>
         <div id="workout-timer" class="workout-timer-sm">${formatTimer(elapsedSeconds)}</div>
