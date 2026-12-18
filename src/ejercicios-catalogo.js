@@ -49,7 +49,7 @@ export const EJERCICIOS_CATALOGO = [
   {
     nombre: 'Prensa de piernas',
     grupo: 'Piernas', tipo: 'maquina', usaPeso: true,
-    equipo: [['maquina_fuerza']],
+    equipo: [['maquina_piernas']],
     musculos: 'Cuádriceps, Glúteos, Isquiotibiales',
     tags: 'Leg press',
     descripcion: 'Sentado en la máquina de prensa con los pies al ancho de hombros en la plataforma. Bajá la plataforma flexionando las rodillas hasta 90° y empujá hacia arriba sin bloquear los codos de las piernas. Trabaja cuádriceps, glúteos y femorales con menor carga en la espalda baja. (Leg Press)'
@@ -57,7 +57,7 @@ export const EJERCICIOS_CATALOGO = [
   {
     nombre: 'Extensión de cuádriceps',
     grupo: 'Piernas', tipo: 'maquina', usaPeso: true,
-    equipo: [['maquina_fuerza']],
+    equipo: [['maquina_piernas']],
     musculos: 'Cuádriceps',
     tags: 'Leg extension',
     descripcion: 'Sentado en la máquina con el rodillo apoyado en los tobillos y las rodillas alineadas con el eje de rotación. Extendé las piernas hasta arriba y bajá controlado. Aislamiento puro de cuádriceps. Evitá hiperextender la rodilla al final del movimiento. (Leg Extension)'
@@ -65,7 +65,7 @@ export const EJERCICIOS_CATALOGO = [
   {
     nombre: 'Curl femoral',
     grupo: 'Piernas', tipo: 'maquina', usaPeso: true,
-    equipo: [['maquina_fuerza']],
+    equipo: [['maquina_piernas']],
     musculos: 'Isquiotibiales, Glúteos',
     tags: 'Leg curl, Hamstring curl',
     descripcion: 'Acostado boca abajo en la máquina con el rodillo detrás de los tobillos. Flexioná las rodillas llevando los talones hacia los glúteos y bajá controlado. Aislamiento de isquiotibiales. Mantené las caderas pegadas al banco durante todo el recorrido. (Leg Curl)'
@@ -81,7 +81,7 @@ export const EJERCICIOS_CATALOGO = [
   {
     nombre: 'Gemelos en máquina',
     grupo: 'Piernas', tipo: 'maquina', usaPeso: true,
-    equipo: [['maquina_fuerza']],
+    equipo: [['maquina_piernas']],
     musculos: 'Gemelos, Pantorrillas',
     tags: 'Calf raise machine, Seated calf raise',
     descripcion: 'De pie en la máquina de gemelos con los hombros bajo las almohadillas y las puntas de los pies en el borde. Subí elevando los talones lo más alto posible y bajá lentamente estirando bien. Trabaja gastrocnemio y sóleo. Mantené las rodillas levemente flexionadas. (Calf Raise Machine)'
@@ -195,7 +195,7 @@ export const EJERCICIOS_CATALOGO = [
   {
     nombre: 'Press de pecho',
     grupo: 'Pecho', tipo: 'maquina', usaPeso: true,
-    equipo: [['maquina_fuerza']],
+    equipo: [['maquina_empuje']],
     musculos: 'Pectoral mayor, Deltoides anterior, Tríceps',
     tags: 'Chest press machine, Seated chest press',
     descripcion: 'Sentado en la máquina de press de pecho, agarra las manijas al ancho de hombros o más. Empujá hacia adelante extendiendo los codos completamente y volvé lento. Pies apoyados, espalda pegada al respaldo. Trabaja pectoral mayor y anterior del deltoides. (Chest Press Machine)'
@@ -203,7 +203,7 @@ export const EJERCICIOS_CATALOGO = [
   {
     nombre: 'Press Hammer',
     grupo: 'Pecho', tipo: 'maquina', usaPeso: true,
-    equipo: [['maquina_fuerza']],
+    equipo: [['maquina_empuje']],
     musculos: 'Pectoral mayor, Deltoides anterior, Tríceps',
     tags: 'Hammer strength chest press',
     descripcion: 'Sentado en la máquina Hammer Strength con agarre neutro o prono, empujá las palancas hacia adelante extendiendo los codos. Cada brazo trabaja de forma independiente, lo que permite corregir asimetrías. Movimiento guiado que permite cargar más peso con seguridad. Trabaja pectoral mayor, deltoides anterior y tríceps. (Hammer Strength Chest Press)'
@@ -219,7 +219,7 @@ export const EJERCICIOS_CATALOGO = [
   {
     nombre: 'Press inclinado en máquina',
     grupo: 'Pecho', tipo: 'maquina', usaPeso: true,
-    equipo: [['maquina_fuerza']],
+    equipo: [['maquina_empuje']],
     musculos: 'Pectoral mayor, Pectoral menor, Deltoides anterior',
     tags: 'Incline chest press machine',
     descripcion: 'Sentado en la máquina de press inclinado, empujá las palancas hacia arriba y adelante siguiendo la trayectoria guiada. El ángulo inclinado focaliza la porción clavicular del pectoral. Movimiento guiado que permite concentrarse en la contracción sin preocuparse por la estabilización. (Incline Chest Press Machine)'
@@ -227,7 +227,7 @@ export const EJERCICIOS_CATALOGO = [
   {
     nombre: 'Fondos de pecho suspendido en maquina',
     grupo: 'Pecho', tipo: 'maquina', usaPeso: true,
-    equipo: [['maquina_fuerza']],
+    equipo: [['maquina_empuje']],
     musculos: 'Pectoral mayor, Tríceps, Deltoides anterior',
     tags: 'Assisted chest dips machine',
     descripcion: 'En la máquina de fondos asistida, sujetá las asas y bajá el cuerpo flexionando los codos hacia atrás y afuera (ligera inclinación del torso hacia adelante). Subí extendiendo. Cuanto más te inclinás, más trabajás el pecho versus los tríceps. (Assisted Chest Dips Machine)'
@@ -366,7 +366,7 @@ export const EJERCICIOS_CATALOGO = [
   {
     nombre: 'Dominada en maquina ascensor',
     grupo: 'Espalda', tipo: 'maquina', usaPeso: true,
-    equipo: [['maquina_fuerza']],
+    equipo: [['maquina_traccion']],
     musculos: 'Dorsal ancho, Romboides, Bíceps',
     tags: 'Assisted pull-up machine',
     descripcion: 'En la máquina asistida de dominadas, arrodillate sobre la plataforma y agarrá la barra. El contrapeso te ayuda a subir según el peso seleccionado. Misma técnica que la dominada libre: empuja codos abajo, pecho al frente. Ideal para progresar hacia dominadas sin asistencia. (Assisted Pull-Up Machine)'
@@ -374,7 +374,7 @@ export const EJERCICIOS_CATALOGO = [
   {
     nombre: 'Remo en maquina',
     grupo: 'Espalda', tipo: 'maquina', usaPeso: true,
-    equipo: [['maquina_fuerza']],
+    equipo: [['maquina_traccion']],
     musculos: 'Romboides, Trapecio, Bíceps',
     tags: 'Seated row machine, Machine row',
     descripcion: 'Sentado frente a la máquina de remo, pecho apoyado en el pad (si lo tiene). Tirá las manijas hacia el abdomen bajo llevando los codos hacia atrás. Al final de la contracción, apretá los omóplatos. Trabaja romboides, trapecio medio e inferior, y bíceps. (Seated Row Machine)'
@@ -382,7 +382,7 @@ export const EJERCICIOS_CATALOGO = [
   {
     nombre: 'Remo en maquina separado',
     grupo: 'Espalda', tipo: 'maquina', usaPeso: true,
-    equipo: [['maquina_fuerza']],
+    equipo: [['maquina_traccion']],
     musculos: 'Trapecio, Deltoides posterior, Romboides',
     tags: 'Wide grip machine row',
     descripcion: 'Similar al remo en máquina pero con agarre más amplio y codos hacia afuera en lugar de pegados al cuerpo. Focaliza más el trapecio medio y deltoides posterior. Las palmas pueden mirar hacia abajo (prono) para mayor activación de la parte media de la espalda. (Wide Grip Machine Row)'
@@ -612,7 +612,7 @@ export const EJERCICIOS_CATALOGO = [
   {
     nombre: 'Aductores en maquina',
     grupo: 'Glúteos', tipo: 'maquina', usaPeso: true,
-    equipo: [['maquina_fuerza']],
+    equipo: [['maquina_piernas']],
     musculos: 'Aductores',
     tags: 'Adductor machine, Hip adduction',
     descripcion: 'Sentada en la máquina de aductores con los pads en la cara interna de los muslos, cerrá las piernas contra la resistencia. Bajá lento resistiendo la apertura. Trabaja aductores (grácil, pectíneo, aductor largo/corto). Complementa el trabajo de glúteos y caderas. (Adductor Machine)'
@@ -620,7 +620,7 @@ export const EJERCICIOS_CATALOGO = [
   {
     nombre: 'Abductores en maquina',
     grupo: 'Glúteos', tipo: 'maquina', usaPeso: true,
-    equipo: [['maquina_fuerza']],
+    equipo: [['maquina_piernas']],
     musculos: 'Abductores, Glúteos',
     tags: 'Abductor machine, Hip abduction',
     descripcion: 'Sentada en la máquina con los pads en la cara externa de los muslos, abrí las piernas contra la resistencia. Volvé controlado. Trabaja glúteo medio y menor, claves para la estabilidad de cadera y la forma del glúteo lateral. (Abductor Machine)'

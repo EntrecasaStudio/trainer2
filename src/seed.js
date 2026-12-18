@@ -2381,6 +2381,37 @@ function fixCurlBayesianoReps() {
   }
 }
 
+// `maquina_fuerza` se partio en maquina_empuje / maquina_traccion /
+// maquina_piernas. Los lugares que el usuario creo desde la app viven en
+// `gym_lugares`, en su dispositivo, y nadie mas los puede tocar.
+//
+// Se expande a las TRES y no se adivina: el que tildo "maquinas de fuerza"
+// dijo que las habia, y quitarle ejercicios sin que lo pida seria peor que
+// dejarle de mas. El que tenga un lugar con solo algunas ahora puede entrar al
+// wizard y destildar las que no, que es justamente lo que antes no se podia.
+function migrateMaquinaFuerzaSplit() {
+  try {
+    const lugares = store.getAll(store.KEYS.lugares);
+    if (!lugares?.length) return;
+    let changed = false;
+    for (const l of lugares) {
+      if (!Array.isArray(l.equipo) || !l.equipo.includes('maquina_fuerza')) continue;
+      const set = new Set(l.equipo.filter(k => k !== 'maquina_fuerza'));
+      set.add('maquina_empuje');
+      set.add('maquina_traccion');
+      set.add('maquina_piernas');
+      l.equipo = [...set];
+      changed = true;
+    }
+    if (changed) {
+      store.set(store.KEYS.lugares, lugares);
+      console.log('[Migración] maquina_fuerza → empuje / tracción / piernas');
+    }
+  } catch (e) {
+    console.warn('[Migración] migrateMaquinaFuerzaSplit falló:', e.message);
+  }
+}
+
 function clearPhantomUsaPesoOverrides() {
   try {
     const custom = store.getObj('gym_ejercicios_custom');
@@ -3027,6 +3058,7 @@ async function seedV2Interno() {
   migrateCompoundExercises();
   migrateCasaHiitTo4Series();
   migrateVueloLateralToInclinado();
+  migrateMaquinaFuerzaSplit();
   clearPhantomUsaPesoOverrides();
   fixCurlBayesianoReps();
 

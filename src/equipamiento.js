@@ -44,12 +44,22 @@ export const CATEGORIAS_EQUIPO = [
     key: 'maquinas',
     label: 'Máquinas',
     icono: 'ph-gear-six',
-    descripcion: '¿Hay máquinas o es todo peso libre?',
+    descripcion: '¿Qué máquinas hay? Muchos gimnasios tienen unas sí y otras no',
+    // `maquina_fuerza` era UN tilde que abría trece ejercicios de tres
+    // familias sin relación: seis de piernas selectorizadas, cuatro de empuje
+    // de pecho y tres de tracción. Un box de boxeo o de CrossFit suele tener
+    // bancos, barra y rack y ninguna de las tres; un gimnasio de barrio puede
+    // tener prensa y nada de pecho. Con un solo tilde, pedir prensa traía
+    // press Hammer. Se parten en las tres familias, que es el corte que
+    // distingue un lugar de otro — no en trece ítems, que sería pedir un
+    // inventario.
     items: [
-      { key: 'polea',          label: 'Poleas' },
-      { key: 'maquina_fuerza', label: 'Máquinas de fuerza', ayuda: 'Prensa, remo, pecho, aductores, gemelos' },
-      { key: 'smith',          label: 'Multipower / Smith' },
-      { key: 'cardio',         label: 'Cardio', ayuda: 'Cinta, bici, remo, elíptica' },
+      { key: 'polea',            label: 'Poleas' },
+      { key: 'maquina_empuje',   label: 'Máquinas de empuje', ayuda: 'Press de pecho, Hammer, press inclinado, fondos asistidos' },
+      { key: 'maquina_traccion', label: 'Máquinas de tracción', ayuda: 'Remo sentado, dominada asistida' },
+      { key: 'maquina_piernas',  label: 'Máquinas de piernas', ayuda: 'Prensa, extensión, femoral, abductores, gemelos' },
+      { key: 'smith',            label: 'Multipower / Smith' },
+      { key: 'cardio',           label: 'Cardio', ayuda: 'Cinta, bici, remo, elíptica' },
     ],
   },
   {
@@ -134,7 +144,8 @@ export const PRESETS_EQUIPO = [
     key: 'gimnasio', label: 'Gimnasio completo', icono: 'ph-barbell',
     detalle: 'Máquinas, peso libre y bancos',
     equipo: ['mancuernas', 'barra', 'barra_z', 'kettlebell', 'discos', 'balon_medicinal',
-             'polea', 'maquina_fuerza', 'smith', 'cardio', 'banco_plano', 'banco_regulable',
+             'polea', 'maquina_empuje', 'maquina_traccion', 'maquina_piernas',
+             'smith', 'cardio', 'banco_plano', 'banco_regulable',
              'rack', 'barra_dominadas', 'cajon', 'trx', 'bandas', 'loop_band', 'cuerda',
              'colchoneta', 'espacio_desplazamiento', 'espacio_salto'],
   },
