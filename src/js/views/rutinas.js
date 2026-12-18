@@ -6,11 +6,8 @@ import { openGenerador } from './generador-ui.js';
 import { getLugarBadge, getCircuitColor, formatSetsReps } from '../../utils/format.js';
 import { router } from '../../router.js';
 import { showToast, showToastAction } from '../components/toast.js';
-import { closeModal } from '../components/modal.js';
+import { openModal, closeModal } from '../components/modal.js';
 import { WEEKDAY_FULL, formatDateISO } from '../../utils/calendar.js';
-
-// Los lugares salen del registro (lugares.js), no de una lista fija acá.
-const lugarLabels = () => Object.fromEntries(getLugares().map(l => [l.id, l.corto]));
 
 const DAYS = [
   { iso: 1, short: 'Lun', full: 'Lunes' },
@@ -30,7 +27,6 @@ const ETIQUETA_PRESETS = [
   { key: 'favorita', label: 'Favorita', icon: 'ph-star',      color: '#f59e0b' },
 ];
 
-let lastTapTime = {};
 let expandedRutinas = new Set();
 let _container = null;
 let _currentUser = '';
@@ -59,15 +55,140 @@ function lugaresVigentes(ids) {
 // Deja `_activeLugares` con lugares que se pueden ver, y lo guarda si cambió.
 // Nunca lo deja vacío, que es lo que la lista asume.
 function revalidarFiltro() {
+  const antes = _activeLugares.join('|');
   const vigentes = lugaresVigentes(_activeLugares);
-  if (vigentes.length === _activeLugares.length) return;
   if (vigentes.length === 0) {
     const primero = getLugares()[0];
     _activeLugares = primero ? [primero.id] : [];
   } else {
     _activeLugares = vigentes;
   }
-  store.setFilterLugar(_activeLugares);
+
+  // El modelo ahora es "un lugar, o todos", así que más de uno significa
+  // "todos" y se completa con los que falten. Resuelve dos casos de una:
+  //
+  // - Un filtro de la época de los chips con una selección parcial guardada
+  //   (Río + Casa, dos de siete). El título decía "Todos" mostrando dos.
+  // - Un lugar creado en el otro dispositivo. Al bajar por sync, el guardado
+  //   deja de tenerlos a todos; sin esto "Todos" dejaría de serlo y las
+  //   rutinas del lugar nuevo no aparecerían en ningún lado.
+  if (_activeLugares.length > 1) _activeLugares = getLugares().map(l => l.id);
+
+  if (_activeLugares.join('|') !== antes) store.setFilterLugar(_activeLugares);
+}
+
+// `_activeLugares` con TODOS los ids = "Todos". Se guarda como lista y no como
+// un `null` para no tocar el formato de `gym_filter_lugar`, que ya está en los
+// teléfonos.
+//
+// Tiene que ser "están todos" y no "hay más de uno": con los chips se podía
+// dejar guardado Río + Casa, y ahí el título decía "Todos" mostrando dos
+// lugares de siete. Mentía.
+function esTodos() {
+  const ids = getLugares().map(l => l.id);
+  return ids.length > 0 && ids.every(id => _activeLugares.includes(id));
+}
+
+function tituloLugar() {
+  if (esTodos()) return '<span class="titulo-texto">Todos</span>';
+  const l = getLugares().find(x => x.id === _activeLugares[0]);
+  if (!l) return '<span class="titulo-texto">Rutinas</span>';
+  return `<span class="titulo-punto" style="background:${l.color}"><i class="ph ${l.icono}" aria-hidden="true"></i></span>
+          <span class="titulo-texto">${l.corto}</span>`;
+}
+
+function cuentaPorLugar() {
+  const rutinas = store.getAll(store.KEYS.rutinas).filter(r => r.usuario === _currentUser);
+  const por = {};
+  for (const r of rutinas) por[r.lugar] = (por[r.lugar] || 0) + 1;
+  return { por, total: rutinas.length };
+}
+
+// La hoja reusa `.lugares-fila`, que ya existe para el wizard: punto de color
+// con el ícono, nombre, línea de detalle y chevron. No hay componente nuevo,
+// hay un componente conocido con un disparador nuevo.
+function abrirSelectorLugar() {
+  const { por, total } = cuentaPorLugar();
+  const lugares = getLugares();
+  // Los que tienen rutinas primero, en orden del registro; los vacíos al
+  // final. Es la única reordenación que me permito porque cambia cuando creás
+  // o borrás rutinas, no entre visitas: si la fila se moviera cada vez, el
+  // pulgar —que aprende posiciones, no etiquetas— erraría siempre.
+  const ordenados = [...lugares.filter(l => por[l.id]), ...lugares.filter(l => !por[l.id])];
+
+  const fila = (id, punto, nombre, detalle, elegida) => `
+    <button class="lugares-fila ${elegida ? 'elegida' : ''}" data-elegir="${id}" role="option" aria-selected="${elegida}">
+      ${punto}
+      <span class="lugares-texto">
+        <span class="lugares-nombre">${nombre}</span>
+        <span class="lugares-detalle">${detalle}</span>
+      </span>
+      ${elegida ? '<i class="ph ph-check lugares-flecha" aria-hidden="true"></i>' : ''}
+    </button>`;
+
+  const html = `
+    <div role="listbox" aria-label="Lugar">
+      ${fila('__TODOS__',
+        '<span class="lugares-punto" style="background:var(--color-surface-alt);color:var(--color-text)"><i class="ph ph-squares-four" aria-hidden="true"></i></span>',
+        'Todos los lugares', `${total} ${total === 1 ? 'rutina' : 'rutinas'}`, esTodos())}
+      ${ordenados.map(l => {
+        const n = por[l.id] || 0;
+        return fila(l.id,
+          `<span class="lugares-punto" style="background:${l.color}"><i class="ph ${l.icono}" aria-hidden="true"></i></span>`,
+          l.nombre, n ? `${n} ${n === 1 ? 'rutina' : 'rutinas'}` : 'sin rutinas',
+          !esTodos() && _activeLugares[0] === l.id);
+      }).join('')}
+    </div>`;
+
+  openModal('Lugar', html, { onMount: (body) => {
+    body.querySelectorAll('[data-elegir]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.elegir;
+        _activeLugares = id === '__TODOS__' ? getLugares().map(l => l.id) : [id];
+        store.setFilterLugar(_activeLugares);
+        closeModal();
+        actualizarTitulo();
+        renderTagFilters();
+        renderList();
+      });
+    });
+  } });
+}
+
+function abrirMasAcciones() {
+  const item = (accion, icono, texto, detalle) => `
+    <button class="lugares-fila" data-mas="${accion}">
+      <span class="lugares-punto" style="background:var(--color-surface-alt);color:var(--color-text)"><i class="ph ${icono}" aria-hidden="true"></i></span>
+      <span class="lugares-texto">
+        <span class="lugares-nombre">${texto}</span>
+        <span class="lugares-detalle">${detalle}</span>
+      </span>
+      <i class="ph ph-caret-right lugares-flecha" aria-hidden="true"></i>
+    </button>`;
+
+  openModal('Más', `
+    ${item('generar', 'ph-sparkle', 'Generar rutinas', 'Armar un ciclo nuevo')}
+    ${item('plan', 'ph-calendar-plus', 'Planificar meses', 'Asignar rutinas al calendario')}
+    ${item('lugares', 'ph-map-pin', 'Lugares', 'Editar equipamiento y lugares')}
+    ${item('ejercicios', 'ph-barbell', 'Ejercicios', 'Ver el catálogo')}
+  `, { onMount: (body) => {
+    body.querySelectorAll('[data-mas]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const q = btn.dataset.mas;
+        closeModal();
+        if (q === 'generar') openGenerador({ usuario: _currentUser, alTerminar: () => { actualizarTitulo(); renderTagFilters(); renderList(); } });
+        if (q === 'plan') openPlanificador({ usuario: _currentUser, alTerminar: () => renderList() });
+        if (q === 'lugares') openLugaresSheet({ alTerminar: () => { revalidarFiltro(); actualizarTitulo(); renderTagFilters(); renderList(); } });
+        if (q === 'ejercicios') router.navigate('ejercicios');
+      });
+    });
+  } });
+}
+
+function actualizarTitulo() {
+  const btn = _container?.querySelector('.titulo-lugar');
+  if (!btn) return;
+  btn.innerHTML = `${tituloLugar()}<i class="ph ph-caret-down" aria-hidden="true"></i>`;
 }
 
 export function mountRutinas(container) {
@@ -79,41 +200,50 @@ export function mountRutinas(container) {
   _searchQuery = '';
   _activeTag = '';
 
+  // El lugar deja de ser una fila de chips y pasa a ser el TÍTULO.
+  //
+  // Los chips eran una fila de selección múltiple que envolvía a dos líneas y
+  // costaba 81px en cada apertura, para un dato que se lee siempre y se cambia
+  // dos veces por semana. Y el modelo estaba mal: no entrenás en Casa y Río el
+  // mismo día. El lugar no es un filtro que se combina, es el scope de la
+  // pantalla — una precondición física, porque una rutina de Río necesita
+  // paralelas que en casa no hay.
+  //
+  // Como título no cuesta nada: entra en los 44px que el header ya gastaba en
+  // la palabra "Rutinas", que además repetía lo que la barra de abajo ya dice.
   container.innerHTML = `
     <div class="rutinas-header">
-      <h1 style="font-size: var(--text-xl); font-weight: var(--fw-bold);">Rutinas</h1>
+      <h1 class="titulo-lugar-wrap">
+        <button class="titulo-lugar" data-action="elegir-lugar" aria-haspopup="dialog">
+          ${tituloLugar()}
+          <i class="ph ph-caret-down" aria-hidden="true"></i>
+        </button>
+      </h1>
       <div class="rutinas-header-actions">
-        <button class="btn-icon-header" data-action="toggle-search" title="Buscar">
-          <i class="ph ph-magnifying-glass"></i>
+        <button class="btn-icon-header" data-action="toggle-search" aria-label="Buscar">
+          <i class="ph ph-magnifying-glass" aria-hidden="true"></i>
         </button>
-        <button class="btn-icon-header" data-action="new-rutina" title="Nueva rutina">
-          <i class="ph ph-plus"></i>
+        <button class="btn-icon-header" data-action="new-rutina" aria-label="Nueva rutina">
+          <i class="ph ph-plus" aria-hidden="true"></i>
         </button>
-        <div class="user-toggle" style="margin:0;">
-          <button class="user-toggle-btn ${_currentUser === 'Lean' ? 'active' : ''}" data-usuario="Lean">Lean</button>
-          <button class="user-toggle-btn ${_currentUser === 'Nat' ? 'active' : ''}" data-usuario="Nat">Nat</button>
-        </div>
+        <button class="btn-icon-header" data-action="open-mas" aria-label="Más acciones" aria-haspopup="dialog">
+          <i class="ph ph-dots-three" aria-hidden="true"></i>
+        </button>
+        ${/* El toggle de dos botones ocupaba 155px, el 43% del header, para un
+             estado que el color ya comunica: tokens.css redefine --color-accent
+             entero según body[data-usuario]. Pero el color solo no alcanza para
+             decir CUÁL de los dos sos, y equivocarse acá escribe el
+             entrenamiento en el historial del otro. Por eso el botón conserva
+             la inicial: el color acompaña, la letra identifica. */''}
+        <button class="btn-usuario" data-action="cambiar-usuario"
+                aria-label="Usuario: ${_currentUser}. Tocá para cambiar.">${_currentUser[0]}</button>
       </div>
     </div>
     <div class="rutinas-search" id="rutinas-search-wrap">
       <input type="text" class="rutinas-search-input" id="rutinas-search-input"
              placeholder="Buscar rutina..." value="" autocomplete="off">
     </div>
-    <div class="rutinas-filters" id="lugar-filters"></div>
-    <div class="rutinas-acciones">
-      <button class="accion-chip" data-action="open-generar" title="Generar rutinas">
-        <i class="ph ph-sparkle"></i><span>Generar</span>
-      </button>
-      <button class="accion-chip" data-action="open-plan" title="Planificar meses">
-        <i class="ph ph-calendar-plus"></i><span>Planificar</span>
-      </button>
-      <button class="accion-chip" data-action="open-lugares" title="Lugares">
-        <i class="ph ph-map-pin"></i><span>Lugares</span>
-      </button>
-      <button class="accion-chip" data-action="open-ejercicios" title="Ejercicios">
-        <i class="ph ph-barbell"></i><span>Ejercicios</span>
-      </button>
-    </div>
+    <div class="rutinas-conteo" id="rutinas-conteo" role="status" aria-live="polite"></div>
     <div class="etiqueta-filters" id="etiqueta-filters"></div>
     <div id="rutinas-list"></div>
   `;
@@ -138,27 +268,8 @@ export function mountRutinas(container) {
     renderList();
   });
 
-  // Open ejercicios
-  container.querySelector('[data-action="open-plan"]').addEventListener('click', () => {
-    openPlanificador({ usuario: _currentUser, alTerminar: () => renderList() });
-  });
-
-  container.querySelector('[data-action="open-lugares"]').addEventListener('click', () => {
-    // Al cerrarse vuelve a pintar los filtros y la lista, para que el lugar
-    // recién creado aparezca sin recargar.
-    // La hoja puede BORRAR un lugar, así que al volver hay que revalidar el
-    // filtro: si no, el lugar borrado se queda filtrando sin chip que lo
-    // muestre, que es el mismo filtro invisible que se arregla al montar.
-    openLugaresSheet({ alTerminar: () => { revalidarFiltro(); renderFilters(); renderTagFilters(); renderList(); } });
-  });
-
-  container.querySelector('[data-action="open-generar"]').addEventListener('click', () => {
-    openGenerador({ usuario: _currentUser, alTerminar: () => { renderFilters(); renderTagFilters(); renderList(); } });
-  });
-
-  container.querySelector('[data-action="open-ejercicios"]').addEventListener('click', () => {
-    router.navigate('ejercicios');
-  });
+  container.querySelector('[data-action="elegir-lugar"]').addEventListener('click', abrirSelectorLugar);
+  container.querySelector('[data-action="open-mas"]').addEventListener('click', abrirMasAcciones);
 
   // New rutina
   container.querySelector('[data-action="new-rutina"]').addEventListener('click', () => {
@@ -182,23 +293,22 @@ export function mountRutinas(container) {
     router.navigate(`rutina-edit/${nueva.id}`);
   });
 
-  // User toggle
-  container.querySelectorAll('.user-toggle-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      _currentUser = btn.dataset.usuario;
-      store.setActiveUser(_currentUser);
-      document.body.setAttribute('data-usuario', _currentUser);
-      container.querySelectorAll('.user-toggle-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      // Las etiquetas son de las rutinas del usuario, así que al cambiar de
-      // usuario hay que recalcularlas: antes quedaban las del otro en
-      // pantalla, y una etiqueta que el nuevo no usa seguía filtrando.
-      renderTagFilters();
-      renderList();
-    });
+  // El toggle pasa de dos botones a uno que alterna. Son dos usuarios fijos y
+  // no una lista, así que no hay nada que elegir: hay un estado y su opuesto.
+  container.querySelector('[data-action="cambiar-usuario"]').addEventListener('click', (e) => {
+    _currentUser = _currentUser === 'Lean' ? 'Nat' : 'Lean';
+    store.setActiveUser(_currentUser);
+    document.body.setAttribute('data-usuario', _currentUser);
+    const btn = e.currentTarget;
+    btn.textContent = _currentUser[0];
+    btn.setAttribute('aria-label', `Usuario: ${_currentUser}. Tocá para cambiar.`);
+    // Las etiquetas son de las rutinas del usuario, así que al cambiar de
+    // usuario hay que recalcularlas: antes quedaban las del otro en
+    // pantalla, y una etiqueta que el nuevo no usa seguía filtrando.
+    renderTagFilters();
+    renderList();
   });
 
-  renderFilters();
   renderTagFilters();
   renderList();
 }
@@ -212,44 +322,6 @@ function getNextNumero() {
     .filter(n => !isNaN(n));
   const max = nums.length > 0 ? Math.max(...nums) : 0;
   return `${prefix}${String(max + 1).padStart(3, '0')}`;
-}
-
-function renderFilters() {
-  const filtersEl = document.getElementById('lugar-filters');
-  filtersEl.innerHTML = Object.entries(lugarLabels()).map(([key, label]) => `
-    <button class="lugar-chip ${_activeLugares.includes(key) ? 'active' : ''}" data-lugar="${key}">${label}</button>
-  `).join('');
-
-  filtersEl.querySelectorAll('.lugar-chip').forEach(chip => {
-    chip.addEventListener('click', () => {
-      const lugar = chip.dataset.lugar;
-      const now = Date.now();
-      const lastTap = lastTapTime[lugar] || 0;
-
-      if (now - lastTap < 300) {
-        _activeLugares = [lugar];
-      } else {
-        if (_activeLugares.includes(lugar)) {
-          _activeLugares = _activeLugares.filter(l => l !== lugar);
-          if (_activeLugares.length === 0) _activeLugares = [lugar];
-        } else {
-          _activeLugares.push(lugar);
-        }
-      }
-
-      lastTapTime[lugar] = now;
-      store.setFilterLugar(_activeLugares);
-      renderFilters();
-      // Faltaba esto. Las etiquetas se calculan a partir de `_activeLugares`
-      // (ver renderTagFilters), así que al cambiar de lugar la fila quedaba
-      // mostrando el set anterior y `_activeTag` seguía aplicándose por
-      // debajo. Si el lugar nuevo no tenía esa etiqueta, la lista quedaba
-      // vacía diciendo "No hay rutinas para este filtro" — y se leía como que
-      // el lugar no tiene rutinas, cuando lo que no tiene es esa etiqueta.
-      renderTagFilters();
-      renderList();
-    });
-  });
 }
 
 function renderTagFilters() {
@@ -280,14 +352,46 @@ function renderTagFilters() {
   });
 }
 
+// La lista no tenía ningún `.sort()`: el orden era el de inserción en
+// localStorage, que no significa nada para quien mira. Con el seed quedaba
+// parecido a la rotación por casualidad, pero una rutina creada a mano caía
+// siempre al final, lejos de sus hermanas.
+//
+// Se ordena por lugar (el orden del registro, el mismo del selector), después
+// por foco —press antes que pull, que es como se nombran los días— y por
+// último por nombre con colación natural, para que la letra mande y "J" no
+// quede entre "A" y "B".
+const ORDEN_FOCO = { press: 0, pull: 1, hiit: 2, recovery: 3 };
+const colador = new Intl.Collator('es', { numeric: true, sensitivity: 'base' });
+
+function ordenar(rutinas) {
+  const ordenLugar = new Map(getLugares().map((l, i) => [l.id, i]));
+  const pesoLugar = id => (ordenLugar.has(id) ? ordenLugar.get(id) : 999);
+  const pesoFoco = f => (f in ORDEN_FOCO ? ORDEN_FOCO[f] : 9);
+  return [...rutinas].sort((a, b) =>
+    pesoLugar(a.lugar) - pesoLugar(b.lugar) ||
+    pesoFoco(a.foco) - pesoFoco(b.foco) ||
+    colador.compare(a.nombre || '', b.nombre || '')
+  );
+}
+
+function renderConteo() {
+  const el = document.getElementById('rutinas-conteo');
+  if (!el) return;
+  const n = store.getAll(store.KEYS.rutinas)
+    .filter(r => r.usuario === _currentUser && _activeLugares.includes(r.lugar)).length;
+  el.textContent = `${n} ${n === 1 ? 'rutina' : 'rutinas'} · ${_currentUser}`;
+}
+
 function renderList() {
   const listEl = document.getElementById('rutinas-list');
   if (!listEl) return;
+  renderConteo();
   const q = _searchQuery.toLowerCase();
-  const rutinas = store.getAll(store.KEYS.rutinas)
+  const rutinas = ordenar(store.getAll(store.KEYS.rutinas)
     .filter(r => r.usuario === _currentUser && _activeLugares.includes(r.lugar))
     .filter(r => !q || r.nombre.toLowerCase().includes(q) || (r.numero || '').toLowerCase().includes(q))
-    .filter(r => !_activeTag || (r.etiquetas || []).includes(_activeTag));
+    .filter(r => !_activeTag || (r.etiquetas || []).includes(_activeTag)));
 
   if (rutinas.length === 0) {
     listEl.innerHTML = `
@@ -299,15 +403,32 @@ function renderList() {
     return;
   }
 
+  // Con un solo lugar elegido, el chapón de lugar en cada fila repetía el
+  // título treinta y cinco veces: queda sólo el número. Con "Todos" sí hace
+  // falta, y además entra un encabezado por lugar —lo mismo que ya hace Home
+  // (home.js:418)— porque si no la primera rutina de Casa queda a dos pantallas
+  // y media de scroll, detrás de las quince de Río.
+  const todos = esTodos();
+  let lugarPrevio = null;
   listEl.innerHTML = rutinas.map(r => {
     const badge = getLugarBadge(r.lugar);
     const isExpanded = expandedRutinas.has(r.id);
+    let encabezado = '';
+    if (todos && r.lugar !== lugarPrevio) {
+      const l = getLugares().find(x => x.id === r.lugar);
+      encabezado = `<div class="rutinas-grupo">
+        <span class="rutinas-grupo-punto" style="background:${l?.color || 'var(--color-surface-alt)'}"></span>
+        ${l?.nombre || r.lugar}
+      </div>`;
+      lugarPrevio = r.lugar;
+    }
     return `
+      ${encabezado}
       <div class="rutina-list-item ${isExpanded ? 'expanded' : ''}" data-id="${r.id}">
         <div class="rutina-list-top">
           <div style="flex:1;min-width:0;">
             <div class="rutina-list-header">
-              <span class="badge ${badge.cls}" style="${badge.style}">${badge.text} ${r.numero}</span>
+              <span class="badge ${badge.cls}" style="${badge.style}">${todos ? `${badge.text} ` : ''}${r.numero}</span>
             </div>
             <div class="rutina-list-name">${r.nombre}</div>
             <div class="rutina-list-meta">

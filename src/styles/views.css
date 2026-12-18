@@ -388,59 +388,121 @@
   color: var(--color-text-muted);
 }
 
-/* Los lugares son filtros con estado: van todos visibles, a lo ancho, y
-   envuelven solos.
+/* El lugar ES el titulo de la pantalla.
 
-   Antes compartian una fila flex con los cuatro botones de accion, que tenian
-   flex-shrink: 0. Los botones se quedaban con el ancho entero, los chips —que
-   eran el flex: 1— terminaban en una columna de 87px, y "Ejercicios" quedaba
-   fuera de la pantalla. Se veia como dos cosas sueltas al lado de la otra. */
-.rutinas-filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-sm);
-  margin-bottom: var(--space-md);
+   Antes habia una fila de chips de seleccion multiple (envolvia a dos lineas:
+   81px) mas una grilla de cuatro acciones (70px) debajo de un <h1> que decia
+   "Rutinas" —lo mismo que la barra de abajo ya dice—. Eran 237px de cromo
+   antes de la primera rutina, el 28% del viewport de un iPhone, para un dato
+   que se lee siempre y se cambia dos veces por semana.
+
+   Como titulo el lugar no cuesta nada: ocupa los 44px que ya gastaba el <h1>.
+   Leerlo pasa a costar 0px y cambiarlo, dos toques. */
+.titulo-lugar-wrap {
+  margin: 0;
+  min-width: 0;
+  flex: 1;
 }
 
-/* Las acciones, en una grilla de cuatro columnas iguales con el icono arriba
-   y la etiqueta abajo: entra en cualquier ancho de telefono sin scroll
-   horizontal, sin recortes y sin depender del largo de cada palabra. */
-.rutinas-acciones {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: var(--space-sm);
-  margin-bottom: var(--space-lg);
-}
-
-.accion-chip {
+.titulo-lugar {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 3px;
-  min-height: 58px;
-  padding: 8px 2px;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  gap: var(--space-sm);
+  min-height: var(--touch-comfortable, 44px);
+  max-width: 100%;
+  padding: 0;
+  background: none;
+  border: none;
+  cursor: pointer;
   color: var(--color-text);
   font-family: var(--font-main);
-  font-size: var(--text-xs);
+  font-size: var(--text-xl);
+  font-weight: var(--fw-bold);
   line-height: 1.1;
-  text-align: center;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.titulo-lugar > i {
+  font-size: 16px;
+  color: var(--color-text-muted);
+  flex-shrink: 0;
+}
+
+.titulo-lugar:active { opacity: 0.6; }
+
+.titulo-punto {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-full, 50%);
+  color: #fff;
+  font-size: 15px;
+}
+
+.titulo-texto {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Un boton y no dos: son dos usuarios fijos, hay un estado y su opuesto. El
+   toggle de dos botones se llevaba 155px, el 43% del header. El color ya dice
+   quien sos —tokens.css redefine --color-accent entero segun
+   body[data-usuario]— pero el color solo no dice CUAL de los dos, y
+   equivocarse escribe el entrenamiento en el historial del otro: por eso queda
+   la inicial. */
+.btn-usuario {
+  width: var(--touch-comfortable, 44px);
+  height: var(--touch-comfortable, 44px);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-full, 50%);
+  border: none;
+  background: var(--color-accent);
+  color: #fff;
+  font-family: var(--font-main);
+  font-size: var(--text-base);
+  font-weight: var(--fw-bold);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: transform 0.12s, border-color 0.12s;
+  transition: transform 0.15s;
 }
 
-.accion-chip i {
-  font-size: 19px;
-  color: var(--color-accent);
+.btn-usuario:active { transform: scale(0.92); }
+
+.rutinas-conteo {
+  margin-bottom: var(--space-md);
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
 }
 
-.accion-chip:active {
-  transform: scale(0.96);
-  border-color: var(--color-accent);
+/* Encabezado de grupo, solo con "Todos" puesto. Mismo recurso que Home
+   (home.js:418): sin el, la primera rutina de Casa queda detras de las quince
+   de Rio. */
+.rutinas-grupo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  margin: var(--space-lg) 0 var(--space-sm);
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  font-weight: var(--fw-medium);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.rutinas-grupo:first-child { margin-top: 0; }
+
+.rutinas-grupo-punto {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full, 50%);
+  flex-shrink: 0;
 }
 
 .rutina-list-item {
