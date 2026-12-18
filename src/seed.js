@@ -2389,13 +2389,56 @@ function fixCurlBayesianoReps() {
 // dijo que las habia, y quitarle ejercicios sin que lo pida seria peor que
 // dejarle de mas. El que tenga un lugar con solo algunas ahora puede entrar al
 // wizard y destildar las que no, que es justamente lo que antes no se podia.
-// ROCKO es un gimnasio de boxeo y CrossFit: hay mancuernas, barras, discos,
-// kettlebells, bancos, cajones, TRX, bandas y rig de dominadas, pero NO hay
-// máquinas de carga guiada ni poleas. Las 12 rutinas que se armaron ahí traían
-// 19 ejercicios que no se pueden hacer. Estos reemplazos respetan el patrón de
-// movimiento de cada uno y la regla de adyacencia del anillo de ROCKO
-// (Press A → Pull A → Press B → Pull B → Press C → Pull C): ninguno queda
-// pegado a un ejercicio de la misma familia en las rutinas vecinas.
+// ROCKO es un gimnasio de boxeo y CrossFit. SÍ tiene poleas, prensa de
+// piernas, máquina de remo con apoyo de pecho y banca regulable para press
+// inclinado. Lo que NO tiene son máquinas de empuje de carga guiada: press de
+// pecho, Hammer, press inclinado en máquina, fondos asistidos.
+//
+// El lugar lo creó el usuario desde la app, así que su `equipo` vive sólo en
+// el dispositivo y no hay forma de corregirlo desde el seed sin esto. Corre
+// una sola vez, con bandera: si después destilda alguna de estas llaves en el
+// wizard, la decisión es suya y no se vuelve a pisar. Se suma balón medicinal
+// porque un box de CrossFit siempre tiene wall balls y ahora hay ejercicios
+// en el catálogo que los usan.
+function migrateRockoEquipo() {
+  const FLAG = 'gym_mig_rocko_equipo';
+  const AGREGAR = ['polea', 'maquina_piernas', 'maquina_traccion', 'banco_regulable',
+                   'balon_medicinal'];
+  try {
+    if (localStorage.getItem(FLAG)) return;
+    const lugares = store.getAll(store.KEYS.lugares);
+    if (!lugares?.length) return;
+    let changed = false;
+    for (const l of lugares) {
+      if (!/rocko|rocco/i.test(l.nombre || l.id || '')) continue;
+      const set = new Set(Array.isArray(l.equipo) ? l.equipo : []);
+      const antes = set.size;
+      for (const k of AGREGAR) set.add(k);
+      if (set.size === antes) continue;
+      l.equipo = [...set];
+      changed = true;
+      console.log(`[Migración ROCKO] ${l.nombre}: equipo → ${l.equipo.join(', ')}`);
+    }
+    if (changed) store.set(store.KEYS.lugares, lugares);
+    localStorage.setItem(FLAG, '1');
+  } catch (e) {
+    console.warn('[Migración] migrateRockoEquipo falló:', e.message);
+  }
+}
+
+// Las 12 rutinas de ROCKO traían 9 ejercicios que piden máquina de empuje, más
+// una zancada con sliders. Estos reemplazos respetan el patrón de movimiento de
+// cada uno y la regla de adyacencia del anillo de ROCKO (Press A → Pull A →
+// Press B → Pull B → Press C → Pull C): ninguno queda pegado a un ejercicio de
+// la misma familia en las rutinas vecinas.
+//
+// Las últimas diez entradas van AL REVÉS a propósito. Son reemplazos que se
+// hicieron cuando se creía que en ROCKO no había ninguna máquina ni polea, y
+// que ahora hay que deshacer. La forma de deshacerlos NO es agregar un parche
+// nuevo dejando el viejo: el slot tendría a la vez A→B y B→A y la app los
+// recorrería en loop en cada arranque. Se invierte la entrada original, y así
+// el que ya abrió la app recupera el ejercicio y el que no la abrió nunca lo
+// perdió, porque la guarda por nombre viejo no coincide.
 //
 // Se localiza por `usuario` + letra de la rutina, no por el nombre completo,
 // porque ROCKO lo creó el usuario desde la app y el prefijo exacto del nombre
@@ -2403,25 +2446,27 @@ function fixCurlBayesianoReps() {
 // equipamiento, no de volumen.
 function migrateRockoSinMaquinas() {
   const SWAPS = [
+    // Sin máquina de empuje: estos nueve se quedan reemplazados.
     ['Lean', 'Press A', 1, 0, 'Press de pecho', 'Floor press'],
     ['Lean', 'Press A', 1, 1, 'Press Hammer', 'Aperturas con mancuernas'],
     ['Lean', 'Press C', 1, 1, 'Fondos de pecho suspendido en maquina', 'TRX pec press'],
-    ['Lean', 'Press C', 1, 2, 'Pecho con polea doble', 'Banda cruce bajo a alto'],
-    ['Lean', 'Press C', 3, 0, 'Biceps alto en polea', 'Bíceps curl martillo'],
-    ['Lean', 'Pull A', 1, 1, 'Dominada en maquina ascensor', 'Dominadas grip neutro'],
-    ['Lean', 'Pull B', 1, 2, 'Pulldown agarre cerrado', 'Dominadas cerradas'],
     ['Lean', 'Pull B', 3, 0, 'Press de pecho', 'Floor press'],
     ['Lean', 'Pull B', 3, 1, 'Press Hammer', 'Dips en paralelas'],
-    ['Lean', 'Pull C', 1, 2, 'Jalón al pecho', 'Pullover con mancuerna'],
     ['Lean', 'Pull C', 3, 0, 'Press inclinado en máquina', 'Press inclinado con mancuernas'],
     ['Nat', 'Press A', 1, 0, 'Press de pecho', 'Aperturas con mancuernas'],
-    ['Nat', 'Press A', 3, 1, 'Aductores en maquina', 'Copenhague'],
     ['Nat', 'Press C', 1, 2, 'Fondos de pecho suspendido en maquina', 'Floor press'],
-    ['Nat', 'Press C', 2, 0, 'Face pulls', 'Pájaros con mancuerna'],
     ['Nat', 'Press C', 3, 0, 'Zancada reversa deslizante', 'Déficit reverse lunge'],
-    ['Nat', 'Press C', 3, 1, 'Abductores en maquina', 'Abducción sentada con banda'],
-    ['Nat', 'Pull A', 2, 1, 'Pulldown agarre cerrado', 'Pullover con mancuerna'],
-    ['Nat', 'Pull C', 0, 0, 'Prensa de piernas', 'Sentadilla con barra'],
+    // Invertidos: hay polea, prensa y máquina de remo, así que vuelven.
+    ['Lean', 'Press C', 1, 2, 'Banda cruce bajo a alto', 'Pecho con polea doble'],
+    ['Lean', 'Press C', 3, 0, 'Bíceps curl martillo', 'Biceps alto en polea'],
+    ['Lean', 'Pull A', 1, 1, 'Dominadas grip neutro', 'Dominada en maquina ascensor'],
+    ['Lean', 'Pull B', 1, 2, 'Dominadas cerradas', 'Pulldown agarre cerrado'],
+    ['Lean', 'Pull C', 1, 2, 'Pullover con mancuerna', 'Jalón al pecho'],
+    ['Nat', 'Press A', 3, 1, 'Copenhague', 'Aductores en maquina'],
+    ['Nat', 'Press C', 2, 0, 'Pájaros con mancuerna', 'Face pulls'],
+    ['Nat', 'Press C', 3, 1, 'Abducción sentada con banda', 'Abductores en maquina'],
+    ['Nat', 'Pull A', 2, 1, 'Pullover con mancuerna', 'Pulldown agarre cerrado'],
+    ['Nat', 'Pull C', 0, 0, 'Sentadilla con barra', 'Prensa de piernas'],
   ];
   try {
     const rutinas = store.getAll(store.KEYS.rutinas);
@@ -2441,7 +2486,7 @@ function migrateRockoSinMaquinas() {
     }
     if (changed) {
       store.set(store.KEYS.rutinas, rutinas);
-      console.log(`[Migración ROCKO] ${changed}/${SWAPS.length} ejercicios de máquina reemplazados`);
+      console.log(`[Migración ROCKO] ${changed} ejercicio(s) ajustado(s)`);
     }
   } catch (e) {
     console.warn('[Migración] migrateRockoSinMaquinas falló:', e.message);
@@ -3118,6 +3163,7 @@ async function seedV2Interno() {
   migrateCasaHiitTo4Series();
   migrateVueloLateralToInclinado();
   migrateMaquinaFuerzaSplit();
+  migrateRockoEquipo();
   migrateRockoSinMaquinas();
   clearPhantomUsaPesoOverrides();
   fixCurlBayesianoReps();

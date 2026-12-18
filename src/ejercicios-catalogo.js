@@ -2086,6 +2086,63 @@ export const EJERCICIOS_CATALOGO = [
     tags: 'Barbell bent over row, Pendlay row',
     descripcion: 'De pie con la barra en el piso, pies al ancho de caderas. Llevá la cadera atrás e incliná el torso hasta quedar casi paralelo al piso, con la espalda recta. Tirá la barra hacia el ombligo llevando los codos atrás y apretando los omóplatos. Bajá controlado. Es de los pocos ejercicios de barra viables sin rack: sale del piso y, si no completás una repetición, la salida es soltarla. Los errores: levantar el torso para ayudarse con el impulso, redondear la espalda baja, y tirar con los brazos en vez de con la espalda. La variante Pendlay apoya la barra en el piso entre repeticiones y arranca cada una desde parado. Cortá en 1 o 2 repeticiones de reserva: acá el fallo es técnico (la espalda se redondea) y llega antes que el muscular. (Barbell Bent Over Row)'
   },
+
+  // ── Wall ball y lanzamientos de balón ──
+  // Todos piden sólo 'balon_medicinal': una pared lisa la hay en cualquier
+  // lado y no existe llave de equipamiento para eso. Lo que los distingue del
+  // resto del catálogo es que el peso SALE de las manos: no hay fase
+  // excéntrica que frenar, así que se puede ser explosivo al 100% sin el
+  // freno que uno mete inconscientemente cuando tiene que desacelerar la
+  // carga. Por eso entrenan potencia de un modo que ningún otro ejercicio de
+  // esta lista cubre.
+  {
+    nombre: 'Wall ball',
+    grupo: 'Piernas', tipo: 'funcional', usaPeso: true,
+    equipo: [['balon_medicinal']],
+    musculos: 'Cuádriceps, Glúteos, Hombros, Core, Cardiovascular',
+    tags: 'Wall ball, Wall ball shot',
+    descripcion: 'Parada a un paso de la pared con el balón a la altura del pecho, codos abajo. Bajá a sentadilla profunda —cadera por debajo de la rodilla— con el balón pegado al cuerpo. Al subir, extendé cadera, rodillas y tobillos de golpe y usá ese impulso para lanzar el balón a un punto alto de la pared (alrededor de 3 m). Recibilo con los brazos flexionados, absorbiendo, y encadená directo la sentadilla siguiente. El lanzamiento no sale de los brazos: salen de las piernas, los brazos sólo guían. Los dos errores clásicos son hacer media sentadilla para poder ir más rápido, y separar el lanzamiento de la subida en dos tiempos. Si el balón vuelve y te desarma la postura, alejate un poco más de la pared. Es de lo más demandante que hay a nivel cardiovascular. (Wall Ball)'
+  },
+  {
+    nombre: 'Wall ball sobre el hombro',
+    grupo: 'Piernas', tipo: 'funcional', usaPeso: true,
+    equipo: [['balon_medicinal']],
+    musculos: 'Glúteos, Isquiotibiales, Erector espinal, Core, Hombros',
+    tags: 'Ball over shoulder, Medicine ball over shoulder',
+    descripcion: 'El balón en el piso entre los pies, pies algo más abiertos que los hombros. Bajá con bisagra de cadera y espalda neutra, agarralo por los costados y levantalo extendiendo la cadera de forma explosiva hasta pasarlo por encima de un hombro, soltándolo atrás. Dá media vuelta, repetí hacia el otro hombro y alterná. Es la versión de bisagra del wall ball: en vez de sentadilla y lanzamiento vertical, es peso muerto y proyección. Alterná el hombro en cada repetición para no cargar siempre la misma rotación. El error es levantarlo con la espalda baja redondeada en vez de con cadera y piernas. (Ball Over Shoulder)'
+  },
+  {
+    nombre: 'Lanzamiento de pecho contra la pared',
+    grupo: 'Pecho', tipo: 'funcional', usaPeso: true,
+    equipo: [['balon_medicinal']],
+    musculos: 'Pectoral, Tríceps, Hombro anterior, Core',
+    tags: 'Medicine ball chest pass, Med ball chest throw',
+    descripcion: 'De frente a la pared, a uno o dos metros, con el balón en el pecho y los codos a los costados. Empujá con las dos manos explotando hacia adelante, como un pase de básquet, y soltalo contra la pared. Recibilo amortiguando y encadená. Es el ejercicio de pecho más explosivo del catálogo justamente porque el balón se va de las manos: en un press siempre frenás la barra al final, acá no hay nada que frenar. Series cortas, 5 a 8 repeticiones, descansando bien: se entrena potencia, no resistencia, y en cuanto el lanzamiento pierde velocidad la serie dejó de servir. Cuanto más cerca de la pared, más rápido vuelve y más exigente. (Medicine Ball Chest Pass)'
+  },
+  {
+    nombre: 'Lanzamiento rotacional contra la pared',
+    grupo: 'Core', tipo: 'funcional', usaPeso: true,
+    equipo: [['balon_medicinal']],
+    musculos: 'Oblicuos, Core, Glúteos, Hombros',
+    tags: 'Rotational medicine ball throw, Med ball side throw',
+    descripcion: 'De costado a la pared, a un paso y medio, con el balón sostenido a la altura del ombligo del lado contrario a la pared. Rotá desde la cadera —pivoteando el pie de atrás, no sólo girando los hombros— y lanzá el balón contra la pared. Agarralo del rebote y repetí todas las repeticiones de ese lado antes de cambiar. Es el complemento del Pallof press: ahí se resiste la rotación, acá se produce, y un core entrenado necesita las dos cosas. El error es rotar sólo con los brazos y la zona lumbar, con los pies clavados: la potencia tiene que salir de la cadera. (Rotational Medicine Ball Throw)'
+  },
+  {
+    nombre: 'Lanzamiento sobre la cabeza contra la pared',
+    grupo: 'Hombros', tipo: 'funcional', usaPeso: true,
+    equipo: [['balon_medicinal']],
+    musculos: 'Hombros, Dorsal ancho, Core, Tríceps',
+    tags: 'Overhead medicine ball throw, Med ball overhead slam throw',
+    descripcion: 'De frente a la pared, a dos o tres pasos, con el balón sostenido arriba y atrás de la cabeza con los dos brazos. Llevá el tronco hacia adelante desde el core, como un saque de lateral de fútbol, y lanzalo contra la pared lo más fuerte que puedas. Recogé el rebote y repetí. Trabaja la cadena anterior y el hombro en el rango por encima de la cabeza, que es donde más cuesta generar velocidad. Antes de cargar mucho peso asegurate de tener movilidad para llevar los brazos arriba sin arquear la espalda baja: si la lumbar se arquea, bajá la amplitud. (Overhead Medicine Ball Throw)'
+  },
+  {
+    nombre: 'Slam de balón medicinal',
+    grupo: 'Core', tipo: 'funcional', usaPeso: true,
+    equipo: [['balon_medicinal']],
+    musculos: 'Core, Dorsal ancho, Hombros, Glúteos, Cardiovascular',
+    tags: 'Medicine ball slam, Ball slam',
+    descripcion: 'Parada con el balón sostenido arriba, brazos extendidos y cuerpo estirado. Estrellalo contra el piso delante tuyo con todo, acompañando con una flexión del tronco y llevando la cadera atrás, hasta terminar casi en cuclillas. Recogelo y volvé a empezar. No necesita pared, sólo piso firme. Importante: usá un balón de slam, de los que no rebotan; un wall ball blando vuelve a la cara y uno duro rebota alto. Es el ejercicio de core más intenso del catálogo en términos de frecuencia cardíaca, porque mueve todo el cuerpo en cada repetición. (Medicine Ball Slam)'
+  },
 ];
 
 // Helper: get all exercises for a given group
