@@ -1027,6 +1027,22 @@ export const EJERCICIOS_CATALOGO = [
     descripcion: 'Arrodillado con la rueda abdominal, rodá hacia adelante extendiendo el cuerpo lo más posible manteniendo el core firme y la espalda sin arquear. Volvé contrayendo abdominales. Trabaja recto abdominal, oblicuos y serrato con intensidad alta. (Ab Wheel Rollout)'
   },
   {
+    nombre: 'Ab wheel en diagonal',
+    grupo: 'Core', tipo: 'funcional', usaPeso: false,
+    equipo: [['ab_wheel']],
+    musculos: 'Oblicuos, Recto abdominal, Transverso abdominal, Serrato',
+    tags: 'Oblique ab wheel rollout, V rollout',
+    descripcion: 'Igual que el rollout de rodillas, pero en vez de ir derecho al frente rodás en diagonal, hacia afuera de una rodilla, y volvés. Alternás el lado en cada repetición o hacés todas las de un lado y después el otro. Al salirte del eje, el oblicuo del lado contrario tiene que frenar la rotación además de la extensión, que es trabajo que el rollout recto casi no da. Empezá con una diagonal chica: el rango se gana de a poco, y acá la tentación de abrirse de más es grande porque se siente fácil al principio del recorrido. Misma regla que el recto: si la espalda baja se arquea, ya te pasaste. (Oblique Ab Wheel Rollout)'
+  },
+  {
+    nombre: 'Ab wheel de pie',
+    grupo: 'Core', tipo: 'funcional', usaPeso: false,
+    equipo: [['ab_wheel']],
+    musculos: 'Recto abdominal, Oblicuos, Transverso abdominal, Dorsal ancho, Serrato',
+    tags: 'Standing ab wheel rollout, Standing rollout',
+    descripcion: 'La progresión final del rollout: arrancás de pie, con la rueda en el piso delante de los pies, y rodás hasta quedar casi estirado para después volver sin apoyar las rodillas. Es bastante más difícil que la versión arrodillado, no un poco: el brazo de palanca es el cuerpo entero y la vuelta no tiene ayuda. No la intentes hasta hacer de rodillas 3x12 con el cuerpo totalmente extendido y sin que la lumbar ceda. La progresión intermedia es hacerlo de pie pero rodando contra una pared, que te corta el recorrido donde vos elijas: empezás con la rueda a medio metro de la pared y la vas alejando. Si en algún momento sentís que la espalda baja toma el control, frená la serie ahí. (Standing Ab Wheel Rollout)'
+  },
+  {
     nombre: 'Hollow body',
     grupo: 'Core', tipo: 'funcional', usaPeso: false,
     equipo: [],

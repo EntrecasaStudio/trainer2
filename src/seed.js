@@ -2401,9 +2401,11 @@ function fixCurlBayesianoReps() {
 // porque un box de CrossFit siempre tiene wall balls y ahora hay ejercicios
 // en el catálogo que los usan.
 function migrateRockoEquipo() {
-  const FLAG = 'gym_mig_rocko_equipo';
+  // La bandera va versionada: la v1 salió sin 'ab_wheel' y en los aparatos que
+  // ya habían abierto la app habría quedado sin tildar para siempre.
+  const FLAG = 'gym_mig_rocko_equipo_v2';
   const AGREGAR = ['polea', 'maquina_piernas', 'maquina_traccion', 'banco_regulable',
-                   'balon_medicinal'];
+                   'balon_medicinal', 'ab_wheel'];
   try {
     if (localStorage.getItem(FLAG)) return;
     const lugares = store.getAll(store.KEYS.lugares);
