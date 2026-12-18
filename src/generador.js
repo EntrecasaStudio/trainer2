@@ -389,7 +389,8 @@ const GRUPOS_ANCLA = ['Piernas', 'Glúteos', 'Espalda', 'Pecho', 'Hombros'];
 // Un ancla tiene que poder cargarse más con el tiempo, si no no hay qué
 // progresar. Peso corporal y banda no sirven de ancla.
 const CARGABLE = ['mancuernas', 'kettlebell', 'discos', 'barra', 'barra_z',
-                  'maquina_fuerza', 'polea', 'chaleco', 'smith'];
+                  'maquina_empuje', 'maquina_traccion', 'maquina_piernas',
+                  'polea', 'chaleco', 'smith'];
 
 function esCargable(e) {
   return (e.equipo || []).some(g => g.some(k => CARGABLE.includes(k)));
