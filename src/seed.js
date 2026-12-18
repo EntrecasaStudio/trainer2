@@ -2389,6 +2389,65 @@ function fixCurlBayesianoReps() {
 // dijo que las habia, y quitarle ejercicios sin que lo pida seria peor que
 // dejarle de mas. El que tenga un lugar con solo algunas ahora puede entrar al
 // wizard y destildar las que no, que es justamente lo que antes no se podia.
+// ROCKO es un gimnasio de boxeo y CrossFit: hay mancuernas, barras, discos,
+// kettlebells, bancos, cajones, TRX, bandas y rig de dominadas, pero NO hay
+// máquinas de carga guiada ni poleas. Las 12 rutinas que se armaron ahí traían
+// 19 ejercicios que no se pueden hacer. Estos reemplazos respetan el patrón de
+// movimiento de cada uno y la regla de adyacencia del anillo de ROCKO
+// (Press A → Pull A → Press B → Pull B → Press C → Pull C): ninguno queda
+// pegado a un ejercicio de la misma familia en las rutinas vecinas.
+//
+// Se localiza por `usuario` + letra de la rutina, no por el nombre completo,
+// porque ROCKO lo creó el usuario desde la app y el prefijo exacto del nombre
+// no está en el repositorio. Se conservan series y reps: es un cambio de
+// equipamiento, no de volumen.
+function migrateRockoSinMaquinas() {
+  const SWAPS = [
+    ['Lean', 'Press A', 1, 0, 'Press de pecho', 'Floor press'],
+    ['Lean', 'Press A', 1, 1, 'Press Hammer', 'Aperturas con mancuernas'],
+    ['Lean', 'Press C', 1, 1, 'Fondos de pecho suspendido en maquina', 'TRX pec press'],
+    ['Lean', 'Press C', 1, 2, 'Pecho con polea doble', 'Banda cruce bajo a alto'],
+    ['Lean', 'Press C', 3, 0, 'Biceps alto en polea', 'Bíceps curl martillo'],
+    ['Lean', 'Pull A', 1, 1, 'Dominada en maquina ascensor', 'Dominadas grip neutro'],
+    ['Lean', 'Pull B', 1, 2, 'Pulldown agarre cerrado', 'Dominadas cerradas'],
+    ['Lean', 'Pull B', 3, 0, 'Press de pecho', 'Floor press'],
+    ['Lean', 'Pull B', 3, 1, 'Press Hammer', 'Dips en paralelas'],
+    ['Lean', 'Pull C', 1, 2, 'Jalón al pecho', 'Pullover con mancuerna'],
+    ['Lean', 'Pull C', 3, 0, 'Press inclinado en máquina', 'Press inclinado con mancuernas'],
+    ['Nat', 'Press A', 1, 0, 'Press de pecho', 'Aperturas con mancuernas'],
+    ['Nat', 'Press A', 3, 1, 'Aductores en maquina', 'Copenhague'],
+    ['Nat', 'Press C', 1, 2, 'Fondos de pecho suspendido en maquina', 'Floor press'],
+    ['Nat', 'Press C', 2, 0, 'Face pulls', 'Pájaros con mancuerna'],
+    ['Nat', 'Press C', 3, 0, 'Zancada reversa deslizante', 'Déficit reverse lunge'],
+    ['Nat', 'Press C', 3, 1, 'Abductores en maquina', 'Abducción sentada con banda'],
+    ['Nat', 'Pull A', 2, 1, 'Pulldown agarre cerrado', 'Pullover con mancuerna'],
+    ['Nat', 'Pull C', 0, 0, 'Prensa de piernas', 'Sentadilla con barra'],
+  ];
+  try {
+    const rutinas = store.getAll(store.KEYS.rutinas);
+    if (!rutinas?.length) return;
+    let changed = 0;
+    for (const [usuario, letra, ci, ei, viejo, nuevo] of SWAPS) {
+      const r = rutinas.find(rt =>
+        /rocko/i.test(rt.nombre || '') &&
+        rt.usuario === usuario &&
+        new RegExp(`\\b${letra.replace(' ', '\\s+')}\\b`, 'i').test(rt.nombre || '')
+      );
+      const ej = r?.circuitos?.[ci]?.ejercicios?.[ei];
+      if (!ej || ej.nombre !== viejo) continue;
+      ej.nombre = nuevo;
+      changed++;
+      console.log(`[Migración ROCKO] ${r.nombre} C${ci + 1}.${ei + 1}: ${viejo} → ${nuevo}`);
+    }
+    if (changed) {
+      store.set(store.KEYS.rutinas, rutinas);
+      console.log(`[Migración ROCKO] ${changed}/${SWAPS.length} ejercicios de máquina reemplazados`);
+    }
+  } catch (e) {
+    console.warn('[Migración] migrateRockoSinMaquinas falló:', e.message);
+  }
+}
+
 function migrateMaquinaFuerzaSplit() {
   try {
     const lugares = store.getAll(store.KEYS.lugares);
@@ -3059,6 +3118,7 @@ async function seedV2Interno() {
   migrateCasaHiitTo4Series();
   migrateVueloLateralToInclinado();
   migrateMaquinaFuerzaSplit();
+  migrateRockoSinMaquinas();
   clearPhantomUsaPesoOverrides();
   fixCurlBayesianoReps();
 
