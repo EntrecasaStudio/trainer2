@@ -23,7 +23,7 @@ export function mountHistorial(container) {
 
   container.innerHTML = `
     <div class="rutinas-header">
-      <h1 style="font-size:var(--text-xl);font-weight:var(--fw-bold);">Historial</h1>
+      <h1 class="vista-titulo">Historial</h1>
       <div class="rutinas-header-actions">
         <button class="btn-icon-header" data-action="toggle-search" title="Buscar">
           <i class="ph ph-magnifying-glass"></i>

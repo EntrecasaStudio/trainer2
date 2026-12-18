@@ -53,6 +53,9 @@
   --radius-lg: 12px;
   --radius-xl: 16px;
   --radius-full: 9999px;
+  /* Se usaba en cinco reglas con `, 44px` de respaldo y nunca estuvo definida:
+     funcionaba de casualidad. Es el mínimo táctil de Apple (44pt). */
+  --touch-comfortable: 44px;
 }
 
 *, *::before, *::after {

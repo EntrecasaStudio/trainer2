@@ -92,7 +92,11 @@ function esTodos() {
 function tituloLugar() {
   if (esTodos()) return '<span class="titulo-texto">Todos</span>';
   const l = getLugares().find(x => x.id === _activeLugares[0]);
-  if (!l) return '<span class="titulo-texto">Rutinas</span>';
+  // "Lugar" y no "Rutinas": si el lugar guardado todavía no bajó por sync,
+  // `revalidarFiltro()` lo deja pasar a propósito, y el título volvía a decir
+  // justo la etiqueta que este rediseño vino a sacar, con un caret al lado que
+  // abre una hoja sin nada elegido.
+  if (!l) return '<span class="titulo-texto">Lugar</span>';
   return `<span class="titulo-punto" style="background:${l.color}"><i class="ph ${l.icono}" aria-hidden="true"></i></span>
           <span class="titulo-texto">${l.corto}</span>`;
 }
@@ -375,23 +379,30 @@ function ordenar(rutinas) {
   );
 }
 
-function renderConteo() {
+// Cuenta lo que se está VIENDO, no lo que hay. Contaba sólo por usuario y
+// lugar: buscabas "pull", quedaban cuatro filas y el cartel seguía diciendo
+// "35 rutinas". Y como vive en un `role="status" aria-live="polite"`, era una
+// región en vivo anunciando un número falso.
+function renderConteo(visibles, total) {
   const el = document.getElementById('rutinas-conteo');
   if (!el) return;
-  const n = store.getAll(store.KEYS.rutinas)
-    .filter(r => r.usuario === _currentUser && _activeLugares.includes(r.lugar)).length;
-  el.textContent = `${n} ${n === 1 ? 'rutina' : 'rutinas'} · ${_currentUser}`;
+  const plural = n => `${n} ${n === 1 ? 'rutina' : 'rutinas'}`;
+  const filtrando = visibles !== total;
+  el.textContent = filtrando
+    ? `${plural(visibles)} de ${total} · ${_currentUser}`
+    : `${plural(total)} · ${_currentUser}`;
 }
 
 function renderList() {
   const listEl = document.getElementById('rutinas-list');
   if (!listEl) return;
-  renderConteo();
   const q = _searchQuery.toLowerCase();
-  const rutinas = ordenar(store.getAll(store.KEYS.rutinas)
-    .filter(r => r.usuario === _currentUser && _activeLugares.includes(r.lugar))
+  const delLugar = store.getAll(store.KEYS.rutinas)
+    .filter(r => r.usuario === _currentUser && _activeLugares.includes(r.lugar));
+  const rutinas = ordenar(delLugar
     .filter(r => !q || r.nombre.toLowerCase().includes(q) || (r.numero || '').toLowerCase().includes(q))
     .filter(r => !_activeTag || (r.etiquetas || []).includes(_activeTag)));
+  renderConteo(rutinas.length, delLugar.length);
 
   if (rutinas.length === 0) {
     listEl.innerHTML = `

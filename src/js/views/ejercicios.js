@@ -82,7 +82,7 @@ function render(container) {
         <button class="btn-icon-header" data-action="back-to-rutinas" title="Volver a Rutinas">
           <i class="ph ph-arrow-left"></i>
         </button>
-        <h1 style="font-size:var(--text-xl);font-weight:var(--fw-bold);margin:0;">Ejercicios</h1>
+        <h1 class="vista-titulo">Ejercicios</h1>
       </div>
       <div class="rutinas-header-actions">
         <button class="btn-icon-header" data-action="toggle-search" title="Buscar">
