@@ -2270,7 +2270,6 @@ function ensureCalendarOverrides() {
   ];
 
   const rutinaById = new Map(rutinas.map(r => [r.id, r]));
-  const todayISO = formatDateISO(new Date());
 
   // Remove SPORT_FITNESS overrides from May 11+ (all training is CASA/RIO now)
   for (const usuario of ['Lean', 'Nat']) {
@@ -2297,15 +2296,29 @@ function ensureCalendarOverrides() {
     const { usuario, lugar, date, foco, letraMin, letraMax } = entry;
     const cur = overrides[usuario][date];
     const curR = cur?.rutinaId ? rutinaById.get(cur.rutinaId) : null;
-    const curValid = curR && curR.usuario === usuario && curR.lugar === lugar && curR.foco === foco;
     if (cur?.rest) continue;
     const doneAlready = (sesionByKey.get(`${usuario}|${date}`) || []).some(s => {
       const r = rutinaById.get(s.rutinaId);
       return r && r.lugar === lugar && r.foco === foco;
     });
     if (doneAlready) continue;
-    if (cur?.manual && curValid) continue;
-    if (date < todayISO && curValid) continue;
+
+    // Un día que ya tiene una rutina asignada NO se toca. Esto antes decía
+    // `curValid`, que además del usuario exigía que el lugar y el foco
+    // coincidieran con este cronograma cableado; cualquier día que no
+    // coincidiera se recalculaba, y los días futuros se recalculaban siempre,
+    // coincidieran o no. Como `ensureCalendarOverrides()` corre en CADA
+    // arranque y `pickNextRutina()` depende del estado local (calendario y
+    // sesiones de ESE dispositivo), cada aparato rearmaba el futuro a su
+    // manera: se planificaba del 18 al 30 de diciembre en el teléfono y el
+    // iPad, al abrir, lo reescribía entero. Se leía como una falla de
+    // sincronización y no lo era — con la red apagada pasa igual.
+    //
+    // El cronograma de acá es para LLENAR días vacíos, no para corregir los
+    // que ya tienen algo. Se sigue rellenando el día cuya rutina ya no existe
+    // (se borró, o el id quedó colgado tras una bajada) o es de otro usuario,
+    // que es corrupción de datos y no una decisión de nadie.
+    if (curR && curR.usuario === usuario) continue;
 
     // CASA Pull pairs with the concurrent Press letter (Press A → Pull A →
     // Press B → Pull B). Falls back to independent rotation if no Press found.
@@ -2321,7 +2334,6 @@ function ensureCalendarOverrides() {
       });
     }
     if (!r) continue;
-    if (cur?.rutinaId === r.id && cur.lugar === lugar) continue;
     overrides[usuario][date] = { rutinaId: r.id, tipo: foco, lugar };
     changed = true;
   }
