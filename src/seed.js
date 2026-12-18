@@ -2401,11 +2401,13 @@ function fixCurlBayesianoReps() {
 // porque un box de CrossFit siempre tiene wall balls y ahora hay ejercicios
 // en el catálogo que los usan.
 function migrateRockoEquipo() {
-  // La bandera va versionada: la v1 salió sin 'ab_wheel' y en los aparatos que
-  // ya habían abierto la app habría quedado sin tildar para siempre.
-  const FLAG = 'gym_mig_rocko_equipo_v2';
-  const AGREGAR = ['polea', 'maquina_piernas', 'maquina_traccion', 'banco_regulable',
-                   'balon_medicinal', 'ab_wheel'];
+  // La bandera va versionada porque la lista fue creciendo a medida que el
+  // usuario iba diciendo qué hay: cada vez que se suma una llave hay que subir
+  // la versión, o en el aparato que ya abrió la app queda sin tildar para
+  // siempre. v1 sin ab_wheel, v2 sin maquina_empuje.
+  const FLAG = 'gym_mig_rocko_equipo_v3';
+  const AGREGAR = ['polea', 'maquina_piernas', 'maquina_traccion', 'maquina_empuje',
+                   'banco_regulable', 'balon_medicinal', 'ab_wheel'];
   try {
     if (localStorage.getItem(FLAG)) return;
     const lugares = store.getAll(store.KEYS.lugares);
@@ -2428,43 +2430,47 @@ function migrateRockoEquipo() {
   }
 }
 
-// Las 12 rutinas de ROCKO traían 9 ejercicios que piden máquina de empuje, más
-// una zancada con sliders. Estos reemplazos respetan el patrón de movimiento de
-// cada uno y la regla de adyacencia del anillo de ROCKO (Press A → Pull A →
-// Press B → Pull B → Press C → Pull C): ninguno queda pegado a un ejercicio de
-// la misma familia en las rutinas vecinas.
+// De las 12 rutinas de ROCKO, lo único que no se puede hacer ahí es una zancada
+// con sliders: ese es el único reemplazo que queda en pie, y respeta el patrón
+// de movimiento y la regla de adyacencia del anillo (Press A → Pull A → Press B
+// → Pull B → Press C → Pull C).
 //
-// Las últimas diez entradas van AL REVÉS a propósito. Son reemplazos que se
-// hicieron cuando se creía que en ROCKO no había ninguna máquina ni polea, y
-// que ahora hay que deshacer. La forma de deshacerlos NO es agregar un parche
-// nuevo dejando el viejo: el slot tendría a la vez A→B y B→A y la app los
-// recorrería en loop en cada arranque. Se invierte la entrada original, y así
-// el que ya abrió la app recupera el ejercicio y el que no la abrió nunca lo
-// perdió, porque la guarda por nombre viejo no coincide.
+// Las otras dieciocho entradas van AL REVÉS a propósito. Son reemplazos que se
+// hicieron creyendo que ROCKO no tenía ninguna máquina ni polea, y que hay que
+// deshacer. La forma de deshacer uno NO es agregar un parche nuevo dejando el
+// viejo: el slot tendría a la vez A→B y B→A y la app los recorrería en loop en
+// cada arranque. Se invierte la entrada original, y así el aparato que ya abrió
+// la app recupera el ejercicio y el que no la abrió nunca lo perdió, porque la
+// guarda por nombre viejo no coincide.
+//
+// Si alguna vez queda vacía salvo por la zancada, se puede borrar la función
+// entera: a esa altura ya habría corrido en los dos aparatos. No antes, porque
+// el que no abrió la app desde diciembre de 2026 la necesita para volver atrás.
 //
 // Se localiza por `usuario` + letra de la rutina, no por el nombre completo,
 // porque ROCKO lo creó el usuario desde la app y el prefijo exacto del nombre
 // no está en el repositorio. Se conservan series y reps: es un cambio de
 // equipamiento, no de volumen.
-function migrateRockoSinMaquinas() {
+function migrateRockoAjustes() {
   const SWAPS = [
-    // Sin máquina de empuje: estos nueve se quedan reemplazados.
-    ['Lean', 'Press A', 1, 0, 'Press de pecho', 'Floor press'],
-    ['Lean', 'Press A', 1, 1, 'Press Hammer', 'Aperturas con mancuernas'],
-    ['Lean', 'Press C', 1, 1, 'Fondos de pecho suspendido en maquina', 'TRX pec press'],
-    ['Lean', 'Pull B', 3, 0, 'Press de pecho', 'Floor press'],
-    ['Lean', 'Pull B', 3, 1, 'Press Hammer', 'Dips en paralelas'],
-    ['Lean', 'Pull C', 3, 0, 'Press inclinado en máquina', 'Press inclinado con mancuernas'],
-    ['Nat', 'Press A', 1, 0, 'Press de pecho', 'Aperturas con mancuernas'],
-    ['Nat', 'Press C', 1, 2, 'Fondos de pecho suspendido en maquina', 'Floor press'],
+    // Lo único que ROCKO no tiene: sliders.
     ['Nat', 'Press C', 3, 0, 'Zancada reversa deslizante', 'Déficit reverse lunge'],
-    // Invertidos: hay polea, prensa y máquina de remo, así que vuelven.
+    // Todo lo demás vuelve. Sí hay máquina de empuje (Hammer), polea, prensa,
+    // máquina de remo con apoyo de pecho y banca regulable.
+    ['Lean', 'Press A', 1, 0, 'Floor press', 'Press de pecho'],
+    ['Lean', 'Press A', 1, 1, 'Aperturas con mancuernas', 'Press Hammer'],
+    ['Lean', 'Press C', 1, 1, 'TRX pec press', 'Fondos de pecho suspendido en maquina'],
     ['Lean', 'Press C', 1, 2, 'Banda cruce bajo a alto', 'Pecho con polea doble'],
     ['Lean', 'Press C', 3, 0, 'Bíceps curl martillo', 'Biceps alto en polea'],
     ['Lean', 'Pull A', 1, 1, 'Dominadas grip neutro', 'Dominada en maquina ascensor'],
     ['Lean', 'Pull B', 1, 2, 'Dominadas cerradas', 'Pulldown agarre cerrado'],
+    ['Lean', 'Pull B', 3, 0, 'Floor press', 'Press de pecho'],
+    ['Lean', 'Pull B', 3, 1, 'Dips en paralelas', 'Press Hammer'],
     ['Lean', 'Pull C', 1, 2, 'Pullover con mancuerna', 'Jalón al pecho'],
+    ['Lean', 'Pull C', 3, 0, 'Press inclinado con mancuernas', 'Press inclinado en máquina'],
+    ['Nat', 'Press A', 1, 0, 'Aperturas con mancuernas', 'Press de pecho'],
     ['Nat', 'Press A', 3, 1, 'Copenhague', 'Aductores en maquina'],
+    ['Nat', 'Press C', 1, 2, 'Floor press', 'Fondos de pecho suspendido en maquina'],
     ['Nat', 'Press C', 2, 0, 'Pájaros con mancuerna', 'Face pulls'],
     ['Nat', 'Press C', 3, 1, 'Abducción sentada con banda', 'Abductores en maquina'],
     ['Nat', 'Pull A', 2, 1, 'Pullover con mancuerna', 'Pulldown agarre cerrado'],
@@ -2491,7 +2497,7 @@ function migrateRockoSinMaquinas() {
       console.log(`[Migración ROCKO] ${changed} ejercicio(s) ajustado(s)`);
     }
   } catch (e) {
-    console.warn('[Migración] migrateRockoSinMaquinas falló:', e.message);
+    console.warn('[Migración] migrateRockoAjustes falló:', e.message);
   }
 }
 
@@ -3166,7 +3172,7 @@ async function seedV2Interno() {
   migrateVueloLateralToInclinado();
   migrateMaquinaFuerzaSplit();
   migrateRockoEquipo();
-  migrateRockoSinMaquinas();
+  migrateRockoAjustes();
   clearPhantomUsaPesoOverrides();
   fixCurlBayesianoReps();
 
