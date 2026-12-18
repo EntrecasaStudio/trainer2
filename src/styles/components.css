@@ -149,8 +149,14 @@
   z-index: 50;
 }
 
+/* `flex: 1` y no `min-width`: cinco columnas iguales, siempre. Con el ancho
+   saliendo del contenido, cualquier cosa que cambie de tamano al activarse
+   corria TODA la barra, porque `.nav` reparte el sobrante con
+   `space-around`. Medido: hasta 6px de corrimiento. */
 .nav-item {
   display: flex;
+  flex: 1;
+  min-width: 0;
   flex-direction: column;
   align-items: center;
   gap: 2px;
@@ -163,26 +169,29 @@
   padding: var(--space-xs) var(--space-sm);
   transition: color 0.15s;
   -webkit-tap-highlight-color: transparent;
-  min-width: 56px;
 }
 
+/* Caja de ancho FIJO, igual activa que inactiva. La pildora se pinta adentro
+   en vez de agrandarla. Y asi tampoco importa que `ph-fill` y `ph-light` sean
+   dos fuentes distintas: cualquier diferencia de metrica queda absorbida. */
 .nav-item .nav-ph-icon {
   font-size: 22px;
   line-height: 1;
+  width: 48px;
   height: 28px;
   display: flex;
   align-items: center;
   justify-content: center;
+  border-radius: 14px;
 }
 
 .nav-item.active { color: var(--color-accent); }
 
 /* Active pill indicator behind icon (M3 style).
-   Excluye el botón central: ese es un círculo y sólo cambia de relleno. */
+   Excluye el botón central: ese es un círculo y sólo cambia de relleno.
+   Sólo el fondo: el tamaño ya está fijado arriba y no cambia con el estado. */
 .nav-item.active:not(.nav-primary) .nav-ph-icon {
   background: color-mix(in srgb, var(--color-accent) 12%, transparent);
-  border-radius: 14px;
-  padding: 0 12px;
 }
 
 /* Primary center button (Entreno) */
