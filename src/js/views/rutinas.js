@@ -38,11 +38,44 @@ let _activeLugares = [];
 let _searchQuery = '';
 let _activeTag = '';
 
+// El filtro guardado puede nombrar lugares que ya no se muestran.
+//
+// `getLugares()` esconde los borrados (lugares.js:104), pero el filtro vive en
+// `gym_filter_lugar` sin que nadie lo valide contra el registro. Si escondías
+// un lugar desde el wizard, sus rutinas SEGUÍAN apareciendo en la lista y no
+// había ningún chip encendido que lo explicara: un filtro invisible.
+//
+// Se descartan sólo los BORRADOS, no los desconocidos. Un id que no está en el
+// registro puede ser un lugar creado en otro dispositivo que todavía no bajó
+// por sync, y tirarlo acá borraría el filtro del usuario por una carrera de
+// red. Un `deletedAt` en cambio es una decisión explícita.
+function lugaresVigentes(ids) {
+  const borrados = new Set(
+    getLugares({ incluirBorrados: true }).filter(l => l.deletedAt).map(l => l.id)
+  );
+  return (ids || []).filter(id => !borrados.has(id));
+}
+
+// Deja `_activeLugares` con lugares que se pueden ver, y lo guarda si cambió.
+// Nunca lo deja vacío, que es lo que la lista asume.
+function revalidarFiltro() {
+  const vigentes = lugaresVigentes(_activeLugares);
+  if (vigentes.length === _activeLugares.length) return;
+  if (vigentes.length === 0) {
+    const primero = getLugares()[0];
+    _activeLugares = primero ? [primero.id] : [];
+  } else {
+    _activeLugares = vigentes;
+  }
+  store.setFilterLugar(_activeLugares);
+}
+
 export function mountRutinas(container) {
   _container = container;
   _currentUser = store.getActiveUser();
   document.body.setAttribute('data-usuario', _currentUser);
   _activeLugares = store.getFilterLugar();
+  revalidarFiltro();
   _searchQuery = '';
   _activeTag = '';
 
@@ -113,11 +146,14 @@ export function mountRutinas(container) {
   container.querySelector('[data-action="open-lugares"]').addEventListener('click', () => {
     // Al cerrarse vuelve a pintar los filtros y la lista, para que el lugar
     // recién creado aparezca sin recargar.
-    openLugaresSheet({ alTerminar: () => { renderFilters(); renderList(); } });
+    // La hoja puede BORRAR un lugar, así que al volver hay que revalidar el
+    // filtro: si no, el lugar borrado se queda filtrando sin chip que lo
+    // muestre, que es el mismo filtro invisible que se arregla al montar.
+    openLugaresSheet({ alTerminar: () => { revalidarFiltro(); renderFilters(); renderTagFilters(); renderList(); } });
   });
 
   container.querySelector('[data-action="open-generar"]').addEventListener('click', () => {
-    openGenerador({ usuario: _currentUser, alTerminar: () => { renderFilters(); renderList(); } });
+    openGenerador({ usuario: _currentUser, alTerminar: () => { renderFilters(); renderTagFilters(); renderList(); } });
   });
 
   container.querySelector('[data-action="open-ejercicios"]').addEventListener('click', () => {
@@ -154,6 +190,10 @@ export function mountRutinas(container) {
       document.body.setAttribute('data-usuario', _currentUser);
       container.querySelectorAll('.user-toggle-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
+      // Las etiquetas son de las rutinas del usuario, así que al cambiar de
+      // usuario hay que recalcularlas: antes quedaban las del otro en
+      // pantalla, y una etiqueta que el nuevo no usa seguía filtrando.
+      renderTagFilters();
       renderList();
     });
   });
@@ -200,6 +240,13 @@ function renderFilters() {
       lastTapTime[lugar] = now;
       store.setFilterLugar(_activeLugares);
       renderFilters();
+      // Faltaba esto. Las etiquetas se calculan a partir de `_activeLugares`
+      // (ver renderTagFilters), así que al cambiar de lugar la fila quedaba
+      // mostrando el set anterior y `_activeTag` seguía aplicándose por
+      // debajo. Si el lugar nuevo no tenía esa etiqueta, la lista quedaba
+      // vacía diciendo "No hay rutinas para este filtro" — y se leía como que
+      // el lugar no tiene rutinas, cuando lo que no tiene es esa etiqueta.
+      renderTagFilters();
       renderList();
     });
   });
@@ -212,6 +259,12 @@ function renderTagFilters() {
     .filter(r => r.usuario === _currentUser && _activeLugares.includes(r.lugar));
   const usedTags = new Set();
   rutinas.forEach(r => (r.etiquetas || []).forEach(t => usedTags.add(t)));
+
+  // Si la etiqueta activa ya no existe en lo que se está mirando, se apaga.
+  // Sin esto sigue filtrando sin que se vea su chip: la lista queda vacía y
+  // el único cartel dice "No hay rutinas para este filtro", sin mostrar cuál.
+  if (_activeTag && !usedTags.has(_activeTag)) _activeTag = '';
+
   if (usedTags.size === 0) { el.innerHTML = ''; return; }
   el.innerHTML = ETIQUETA_PRESETS
     .filter(t => usedTags.has(t.key))
