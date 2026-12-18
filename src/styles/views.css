@@ -464,7 +464,10 @@
   border-radius: var(--radius-full, 50%);
   border: none;
   background: var(--color-accent);
-  color: #fff;
+  /* Blanco sobre el amarillo de Lean da 1,50:1: ilegible. El token viaja con
+     el acento (tokens.css) — negro sobre amarillo, 11,59:1; blanco sobre el
+     violeta de Nat, 2,72:1, que es el que el toggle de pildoras ya usaba. */
+  color: var(--color-on-accent);
   font-family: var(--font-main);
   font-size: var(--text-base);
   font-weight: var(--fw-bold);

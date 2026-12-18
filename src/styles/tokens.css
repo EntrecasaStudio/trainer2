@@ -7,6 +7,10 @@
   --color-text-muted: #ABABAB;
   --color-accent: #FFCD00;
   --color-accent-hover: #E5B800;
+  /* Tinta para el texto que va ENCIMA del acento. Los dos acentos son claros:
+     blanco sobre el amarillo de Lean da 1,50:1 y sobre el violeta de Nat,
+     2,72:1; los dos ilegibles. Este negro da 11,59:1 y 6,40:1. */
+  --color-on-accent: #1A1A1A;
   --color-danger: #f87171;
   --color-warning: #D4A028;
 
@@ -73,6 +77,9 @@ body {
 }
 
 /* ── Per-user theming ─────────────────────────────────────────────────── */
+/* Los dos acentos son claros, así que `--color-on-accent` es el mismo para los
+   dos y vive en :root. Si algún día entra un acento oscuro, hay que
+   redefinirlo acá adentro. */
 body[data-usuario="Nat"] {
   --color-accent: #A78BFA;
   --color-accent-hover: #9171E8;
