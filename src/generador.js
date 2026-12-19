@@ -63,6 +63,15 @@ export const CONFIG_POR_DEFECTO = {
   reps: '12',
   hiit: { activo: true, series: 4, reps: '20', ejercicios: 3 },
   sesgo: {},                     // { 'Glúteos': 2 } multiplica la chance del grupo
+  // Reparto objetivo por grupo muscular, en fracciones que suman 1:
+  // { Piernas: 0.3, Pecho: 0.12, ... }. null = el que salga de las plantillas.
+  // No es un filtro duro: es un peso que empuja la elección hacia el grupo que
+  // va más atrasado respecto de su objetivo. Lo que las plantillas no permiten
+  // no lo puede arreglar (ver el aviso 'reparto_inalcanzable').
+  distribucion: null,
+  // Nombres que el usuario marcó a mano en el paso de ejercicios.
+  excluidos: [],                 // no entran nunca
+  obligatorios: [],              // entran sí o sí, antes que nada
   // Cuántos ejercicios ANCLA reservar. Un ancla se coloca varias veces en el
   // anillo, lo más espaciada posible, en vez de repartirlo todo fino.
   //
@@ -224,6 +233,63 @@ export function perfilDeUsuario(rutinas, usuario, { lugar = null } = {}) {
   };
 }
 
+// ── Reparto por grupo muscular: el que la persona YA viene haciendo ────────
+//
+// Cuenta los slots de las rutinas que la persona tiene y los agrupa por grupo
+// muscular del catálogo. Es la base del paso de reparto del wizard: en vez de
+// preguntarle a ciegas cuánto pecho quiere, se le muestra cuánto viene
+// haciendo y se le deja corregirlo.
+//
+// Se mide sobre las RUTINAS, no sobre las sesiones hechas. Es lo que hay que
+// comparar: el generador produce rutinas, así que un reparto medido sobre
+// rutinas se puede reproducir. Medido sobre sesiones mezclaría el programa con
+// cuántas veces fue efectivamente al gimnasio, que es otra pregunta.
+//
+// El HIIT queda afuera a propósito: no compite por los mismos slots —tiene su
+// propio circuito con su propio cupo— y meterlo diluiría todo lo demás.
+export function distribucionDeUsuario(rutinas, usuario, { lugar = null } = {}) {
+  const propias = (rutinas || []).filter(r =>
+    r.usuario === usuario && !r.deletedAt && (!lugar || r.lugar === lugar) &&
+    Array.isArray(r.circuitos) && r.circuitos.length);
+  if (!propias.length) return null;
+
+  const cuenta = {};
+  let total = 0, sinCatalogo = 0;
+  for (const r of propias) {
+    for (const c of r.circuitos) {
+      for (const e of (c.ejercicios || [])) {
+        const g = findEjercicio(e.nombre)?.grupo;
+        if (!g) { sinCatalogo++; continue; }
+        if (g === 'HIIT') continue;
+        cuenta[g] = (cuenta[g] || 0) + 1;
+        total++;
+      }
+    }
+  }
+  if (!total) return null;
+
+  const porGrupo = {};
+  for (const [g, n] of Object.entries(cuenta)) porGrupo[g] = n / total;
+  return { porGrupo, cuenta, slots: total, rutinas: propias.length, lugar, sinCatalogo };
+}
+
+// Normaliza un reparto a fracciones que suman 1, descartando lo que no sea un
+// número positivo. Devuelve null si no queda nada, para que quien llama se
+// quede con el comportamiento de siempre en vez de con un objetivo de ceros.
+export function normalizarDistribucion(d) {
+  if (!d) return null;
+  const limpio = {};
+  let suma = 0;
+  for (const [g, v] of Object.entries(d)) {
+    const n = Number(v);
+    if (!Number.isFinite(n) || n <= 0) continue;
+    limpio[g] = n; suma += n;
+  }
+  if (!suma) return null;
+  for (const g of Object.keys(limpio)) limpio[g] /= suma;
+  return limpio;
+}
+
 // ── Armado del esqueleto ───────────────────────────────────────────────────
 
 // El anillo de rutinas, en el orden en que rotan: Press A, Pull A, Press B, …
@@ -282,11 +348,12 @@ function cumpleSubgrupo(e, subgrupo) {
 }
 
 // Candidatos para un circuito: del grupo que toca y hacibles en ese lugar.
-function candidatos(grupos, equipo, repertorio = null, subgrupo = null) {
+function candidatos(grupos, equipo, repertorio = null, subgrupo = null, excluidos = null) {
   return EJERCICIOS_CATALOGO.filter(e =>
     grupos.includes(e.grupo) &&
     cumpleSubgrupo(e, subgrupo) &&
     (equipo === null || estaDisponible(e, equipo)) &&
+    !excluidos?.has(e.nombre) &&
     (!repertorio || repertorio.has(e.nombre)));
 }
 
@@ -350,7 +417,7 @@ function vueltasEsperadas(n) {
   return Math.min(3, Math.max(1, vueltasPosibles(n) / 2));
 }
 
-function elegirRepertorio(cfg, equipo, slotsPorGrupo, azar, n = 20) {
+function elegirRepertorio(cfg, equipo, slotsPorGrupo, azar, n = 20, excluidos = null) {
   const vueltas = vueltasEsperadas(n);
   const total = cfg.repertorio === 'auto'
     ? Math.max(20, Math.round(Object.values(slotsPorGrupo).reduce((a, b) => a + b, 0) / vueltas))
@@ -368,7 +435,8 @@ function elegirRepertorio(cfg, equipo, slotsPorGrupo, azar, n = 20) {
   const set = new Set();
   for (const [grupo, n] of Object.entries(slotsPorGrupo)) {
     const pool = EJERCICIOS_CATALOGO
-      .filter(e => e.grupo === grupo && (equipo === null || estaDisponible(e, equipo)));
+      .filter(e => e.grupo === grupo && (equipo === null || estaDisponible(e, equipo)))
+      .filter(e => !excluidos?.has(e.nombre));
     // mezcla reproducible
     const mezcla = pool.map(e => ({ e, k: azar() })).sort((a, b) => a.k - b.k).map(x => x.e);
     // cuota proporcional, pero nunca menos de lo que hace falta para llenar
@@ -398,11 +466,12 @@ function esCargable(e) {
 
 // Elige los ejercicios que van a repetirse espaciados. Uno por grupo primero,
 // para que el anclaje no se concentre en piernas, y después los que sobren.
-export function elegirAnclas(equipo, cuantos, sesgo = {}) {
+export function elegirAnclas(equipo, cuantos, sesgo = {}, excluidos = null) {
   const pool = EJERCICIOS_CATALOGO
     .filter(e => GRUPOS_ANCLA.includes(e.grupo))
     .filter(e => esCargable(e))
-    .filter(e => equipo === null || estaDisponible(e, equipo));
+    .filter(e => equipo === null || estaDisponible(e, equipo))
+    .filter(e => !excluidos?.has(e.nombre));
 
   const porGrupo = {};
   for (const e of pool) (porGrupo[e.grupo] ||= []).push(e);
@@ -445,6 +514,12 @@ export function generarPrograma(configParcial = {}) {
   const azar = rng(cfg.semilla);
   const avisos = [];
 
+  // Si algo está marcado a la vez como obligatorio y como excluido, manda el
+  // excluido: es la marca que saca cosas, y entre las dos es la que no se puede
+  // desoír sin que el usuario vea en la rutina algo que dijo que no quería.
+  const excluidos = new Set(cfg.excluidos || []);
+  const pedidos = (cfg.obligatorios || []).filter(nm => !excluidos.has(nm));
+
   const plan = esqueleto(cfg);
   const n = plan.length;
 
@@ -454,6 +529,7 @@ export function generarPrograma(configParcial = {}) {
 
   const familiasPorRutina = Array.from({ length: n }, () => new Set());
   const usos = new Map();
+  const colocadosPorGrupo = {};
 
   // Cuántos slots va a pedir cada grupo en todo el programa, para repartir el
   // repertorio en proporción y no quedarse corto en los grupos chicos.
@@ -466,8 +542,36 @@ export function generarPrograma(configParcial = {}) {
   }
   // En un anillo chico el tope se apaga: ver ANILLO_SIN_TOPE.
   const repertorio = (cfg.repertorio && n > ANILLO_SIN_TOPE)
-    ? elegirRepertorio(cfg, equipoDe(0), slotsPorGrupo, rng(cfg.semilla + 1), n)
+    ? elegirRepertorio(cfg, equipoDe(0), slotsPorGrupo, rng(cfg.semilla + 1), n, excluidos)
     : null;
+
+  // ── Reparto objetivo ──
+  //
+  // El objetivo llega en fracciones y acá se pasa a slots, que es la unidad en
+  // la que se puede comparar con lo que se va colocando. Sólo cuentan los slots
+  // que NO son de HIIT: el HIIT tiene circuito y cupo propios y no compite.
+  const objetivo = normalizarDistribucion(cfg.distribucion);
+  const slotsNoHiit = Object.entries(slotsPorGrupo)
+    .filter(([g]) => g !== 'HIIT')
+    .reduce((a, [, v]) => a + v, 0);
+  const objetivoSlots = objetivo
+    ? Object.fromEntries(Object.entries(objetivo).map(([g, f]) => [g, f * slotsNoHiit]))
+    : null;
+
+  // Cuánto pesa un grupo AHORA MISMO, según lo atrasado que vaya respecto de su
+  // objetivo. Va de 2 (no se tocó nada todavía) a casi 0 (ya se pasó), pasando
+  // por 1 justo a mitad de camino. Multiplica al sesgo manual en vez de
+  // reemplazarlo, así las dos cosas se pueden usar juntas.
+  //
+  // Un grupo con objetivo 0 no se prohíbe, se vuelve carísimo: si un circuito
+  // sólo admite ese grupo, es preferible llenarlo que dejar el día incompleto.
+  // Para sacarlo de verdad están los excluidos.
+  const pesoReparto = (g) => {
+    if (!objetivoSlots) return 1;
+    const obj = objetivoSlots[g];
+    if (!obj || obj <= 0) return 0.02;
+    return Math.max(0.05, 2 - (colocadosPorGrupo[g] || 0) / obj);
+  };
 
   // Grilla de circuitos vacíos. Hace falta armarla antes de llenar nada para
   // poder colocar los anclas espaciados: si se fuera rutina por rutina, cuando
@@ -483,6 +587,7 @@ export function generarPrograma(configParcial = {}) {
     circ.ejercicios.push(e);
     familiasPorRutina[i].add(familiaDe(e.nombre));
     usos.set(e.nombre, (usos.get(e.nombre) || 0) + 1);
+    if (!circ.esHiit) colocadosPorGrupo[e.grupo] = (colocadosPorGrupo[e.grupo] || 0) + 1;
   };
   const entra = (i, circ, e) =>
     circ.ejercicios.length < circ.cupo &&
@@ -491,20 +596,18 @@ export function generarPrograma(configParcial = {}) {
     cumpleSubgrupo(e, circ.plant.subgrupo) &&
     puedeColocar(e.nombre, i, familiasPorRutina);
 
-  // ── Fase 1: los anclas, lo más espaciados que la adyacencia permita ──
-  const anclas = cfg.anclas > 0
-    ? elegirAnclas(equipoDe(0), cfg.anclas, cfg.sesgo)
-    : [];
-
-  for (const ancla of anclas) {
-    repertorio?.add(ancla.nombre);   // un ancla siempre entra al repertorio
+  // Coloca un ejercicio `veces` veces, cada vez en la rutina más lejana de
+  // donde ya quedó. Devuelve los índices donde entró, que pueden ser menos que
+  // los pedidos si la adyacencia no deja. Lo usan los obligatorios y las anclas.
+  const repetirEspaciado = (e, veces) => {
+    repertorio?.add(e.nombre);
     const puestoEn = [];
-    for (let v = 0; v < cfg.aparicionesPorAncla; v++) {
+    for (let v = 0; v < veces; v++) {
       let mejor = null;
       for (let i = 0; i < n; i++) {
         const eq = equipoDe(i);
-        if (eq !== null && !estaDisponible(ancla, eq)) continue;
-        const circ = grilla[i].find(c => !c.esHiit && entra(i, c, ancla));
+        if (eq !== null && !estaDisponible(e, eq)) continue;
+        const circ = grilla[i].find(c => !c.esHiit && entra(i, c, e));
         if (!circ) continue;
         // la posición más lejos de donde ya está, medida en el anillo
         const d = puestoEn.length
@@ -513,9 +616,55 @@ export function generarPrograma(configParcial = {}) {
         if (!mejor || d > mejor.d) mejor = { i, circ, d };
       }
       if (!mejor) break;
-      colocar(mejor.i, mejor.circ, ancla);
+      colocar(mejor.i, mejor.circ, e);
       puestoEn.push(mejor.i);
     }
+    return puestoEn;
+  };
+
+  // ── Fase 0: los que el usuario pidió a mano ──
+  //
+  // Van ANTES que las anclas automáticas porque son los que no se negocian: una
+  // marca explícita vale más que la heurística. En la práctica son anclas
+  // elegidas por el usuario, así que se colocan igual de espaciadas, pero sin
+  // los filtros de las automáticas —no tienen que ser de un grupo compuesto ni
+  // cargables—: si alguien quiere plancha todas las semanas, es su programa.
+  const obligatoriosPuestos = {};
+  for (const nombre of pedidos) {
+    const e = findEjercicio(nombre);
+    if (!e) {
+      avisos.push({ tipo: 'obligatorio_desconocido', ejercicio: nombre,
+        detalle: `"${nombre}" no está en el catálogo y no se pudo agregar.` });
+      continue;
+    }
+    const eq = equipoDe(0);
+    if (eq !== null && !estaDisponible(e, eq)) {
+      avisos.push({ tipo: 'obligatorio_sin_equipo', ejercicio: nombre,
+        detalle: `"${nombre}" no se puede hacer con el equipamiento de este lugar.` });
+      obligatoriosPuestos[nombre] = 0;
+      continue;
+    }
+    const puestoEn = repetirEspaciado(e, cfg.aparicionesPorAncla);
+    obligatoriosPuestos[nombre] = puestoEn.length;
+    if (!puestoEn.length) {
+      avisos.push({ tipo: 'obligatorio_sin_lugar', ejercicio: nombre,
+        detalle: `"${nombre}" no entró en ninguna rutina: ningún circuito de este programa admite ${e.grupo}.` });
+    }
+  }
+
+  // ── Fase 1: los anclas, lo más espaciados que la adyacencia permita ──
+  //
+  // Se piden de más y se recorta: un obligatorio puede ser también la mejor
+  // ancla de su grupo, y sin descontarlo el presupuesto se gastaba dos veces en
+  // el mismo ejercicio.
+  const yaPuestos = new Set(Object.keys(obligatoriosPuestos));
+  const anclas = cfg.anclas > 0
+    ? elegirAnclas(equipoDe(0), cfg.anclas + yaPuestos.size, cfg.sesgo, excluidos)
+        .filter(a => !yaPuestos.has(a.nombre)).slice(0, cfg.anclas)
+    : [];
+
+  for (const ancla of anclas) {
+    const puestoEn = repetirEspaciado(ancla, cfg.aparicionesPorAncla);
     if (puestoEn.length < 2 && cfg.aparicionesPorAncla >= 2) {
       avisos.push({
         tipo: 'ancla_sin_lugar', ejercicio: ancla.nombre,
@@ -529,7 +678,7 @@ export function generarPrograma(configParcial = {}) {
     const equipo = equipoDe(i);
     const circuitos = grilla[i].map((circ, ci) => {
       const plant = circ.plant;
-      const pool = candidatos(plant.grupos, equipo, repertorio, plant.subgrupo);
+      const pool = candidatos(plant.grupos, equipo, repertorio, plant.subgrupo, excluidos);
 
       // Los mínimos van primero. Sin esto, en ESPALDA·BÍCEPS los ejercicios de
       // brazos —que son muchos más en el catálogo— se llevaban casi todo y
@@ -559,9 +708,13 @@ export function generarPrograma(configParcial = {}) {
           break;
         }
 
+        // Gana el score más bajo: pocos usos, y grupo atrasado respecto del
+        // reparto objetivo. `pesoReparto` se evalúa acá adentro y no una vez
+        // afuera porque cambia con cada colocación: es lo que hace que el
+        // reparto se corrija sobre la marcha en vez de fijarse al principio.
         const puntuado = viables.map(e => {
           const base = usos.get(e.nombre) || 0;
-          const peso = cfg.sesgo[e.grupo] || 1;
+          const peso = (cfg.sesgo[e.grupo] || 1) * (circ.esHiit ? 1 : pesoReparto(e.grupo));
           return { e, score: (base + azar() * 0.5) / peso };
         }).sort((a, b) => a.score - b.score);
 
@@ -589,7 +742,46 @@ export function generarPrograma(configParcial = {}) {
     };
   });
 
+  // Reparto conseguido, para poder compararlo con el pedido. Se cuenta sobre lo
+  // que quedó en las rutinas y no sobre `colocadosPorGrupo`, que es el contador
+  // de trabajo: así el número que ve el usuario sale del resultado final.
+  const logrado = {};
+  let totalNoHiit = 0;
+  for (const r of rutinas) {
+    for (const c of r.circuitos) {
+      if (c.nombre === 'HIIT') continue;
+      for (const e of c.ejercicios) {
+        const g = findEjercicio(e.nombre)?.grupo;
+        if (!g || g === 'HIIT') continue;
+        logrado[g] = (logrado[g] || 0) + 1;
+        totalNoHiit++;
+      }
+    }
+  }
+  const distribucionLograda = {};
+  for (const [g, v] of Object.entries(logrado)) distribucionLograda[g] = v / (totalNoHiit || 1);
+
+  // Un objetivo que las plantillas no pueden cumplir es la clase de cosa que
+  // hay que decir, no dejar que el usuario la descubra mirando las barras: si
+  // ningún circuito admite Pecho, pedir 30% de pecho no va a hacer nada.
+  if (objetivo) {
+    for (const [g, f] of Object.entries(objetivo)) {
+      const real = distribucionLograda[g] || 0;
+      if (f - real < 0.06) continue;
+      const admitido = Object.values(cfg.plantillas || PLANTILLAS).flat()
+        .some(pl => pl.grupos.includes(g));
+      avisos.push({
+        tipo: 'reparto_inalcanzable', grupo: g,
+        detalle: admitido
+          ? `${g} quedó en ${Math.round(real * 100)}% y pediste ${Math.round(f * 100)}%: los circuitos que lo admiten no tienen más lugar.`
+          : `${g} quedó en ${Math.round(real * 100)}% y pediste ${Math.round(f * 100)}%: ningún circuito de tus rutinas admite ${g}.`,
+      });
+    }
+  }
+
   return { rutinas, avisos, anclas: anclas.map(a => a.nombre),
+           obligatorios: obligatoriosPuestos,
+           distribucion: { pedida: objetivo, lograda: distribucionLograda, cuenta: logrado, slots: totalNoHiit },
            repertorio: repertorio ? repertorio.size : null, config: cfg };
 }
 
