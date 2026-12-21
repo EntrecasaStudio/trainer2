@@ -1183,9 +1183,9 @@ export const EJERCICIOS_CATALOGO = [
   {
     nombre: 'Step up',
     grupo: 'Piernas', tipo: 'funcional', usaPeso: true,
-    equipo: [['cajon']],
+    equipo: [['cajon', 'banco_plano']],
     musculos: 'Cuádriceps, Glúteos',
-    tags: 'Dumbbell step up, Weighted step up, Box step up',
+    tags: 'Dumbbell step up, Weighted step up, Box step up, Subida a banco, Subida al cajón, Subida a escalón',
     descripcion: 'Frente a un banco o cajón, subí con una pierna y extendé la cadera arriba. Bajá controlado con la misma pierna. Se puede agregar peso con kettlebell, mancuernas o chaleco. Trabaja cuádriceps, glúteos y equilibrio. (Dumbbell Step-Up)'
   },
   {
@@ -1645,9 +1645,9 @@ export const EJERCICIOS_CATALOGO = [
   {
     nombre: 'Step-up con rodilla al pecho',
     grupo: 'Piernas', tipo: 'funcional', usaPeso: true,
-    equipo: [['cajon']],
+    equipo: [['cajon', 'banco_plano']],
     musculos: 'Cuádriceps, Glúteos, Flexores de cadera, Core',
-    tags: 'Step-up to knee drive',
+    tags: 'Step-up to knee drive, Subida a banco con rodilla al pecho, Subida al cajón con rodilla',
     descripcion: 'Subí al step o banco con una pierna y al pararte llevá la rodilla contraria al pecho con explosividad. Bajá controlado y repetí. Se puede hacer con chaleco o mancuernas. Trabaja cuádriceps, glúteos, equilibrio y core. (Step-Up to Knee Drive)'
   },
   {
@@ -1945,9 +1945,9 @@ export const EJERCICIOS_CATALOGO = [
   {
     nombre: 'Step-up alto con inclinación',
     grupo: 'Glúteos', tipo: 'funcional', usaPeso: true,
-    equipo: [['cajon'], ['mancuernas', 'kettlebell', 'chaleco']],
+    equipo: [['cajon', 'banco_plano'], ['mancuernas', 'kettlebell', 'chaleco']],
     musculos: 'Glúteo mayor, Cuádriceps, Isquiotibiales',
-    tags: 'High step up, Deficit step up torso lean',
+    tags: 'High step up, Deficit step up torso lean, Subida a banco alto, Subida al cajón alto',
     descripcion: 'Cajón o silla firme a la altura de la rodilla o un poco más. Apoyá el pie entero arriba, inclináte hacia adelante desde la cadera y subí sin empujarte con la pierna de abajo. Mantené la inclinación durante toda la subida y bajá en 3 segundos. La altura hace que la cadera arranque en flexión profunda y el glúteo empuje desde estirado, cosa que el step up común no logra. Si la pelvis rota o la lumbar se redondea, bajá la altura. La superficie tiene que ser firme: una silla que se desliza es un riesgo real. Si usás dos pesos, cargá la SUMA de los dos: lo que limita es la pierna, y la pierna sostiene los dos. (High Step Up)'
   },
   {
