@@ -2498,6 +2498,13 @@ function migrateRockoAjustes() {
     // nada en ese slot, así que no puede volver atrás.
     ['Lean', 'Pull A', 1, 2, 'Rotación de hombros', 'Remo en máquina con apoyo de pecho', { reps: '10' }],
     ['Nat', 'Pull A', 2, 1, 'Pulldown agarre cerrado', 'Remo en máquina con apoyo de pecho', { reps: '10' }],
+    // Subida a banco con carga. Se sacan el relleno de Lean (Plancha en codos en
+    // un circuito de piernas) y la Zancada lateral de Nat, que duplicaba el
+    // patrón de zancada con el Déficit reverse lunge de su C4. Se eligieron
+    // rutinas a distancia 3 de los Lateral step overs de cada uno (Press B en
+    // Lean, Pull A en Nat) para no repetir el patrón de step en días vecinos.
+    ['Lean', 'Pull C', 0, 1, 'Plancha en codos', 'Step up', { reps: '10' }],
+    ['Nat', 'Press C', 0, 1, 'Zancada lateral con TRX', 'Step up', { reps: '10' }],
     // Hammer para Nat. El slot ya tiene arriba la entrada que devuelve el Press
     // de pecho (Aperturas → Press de pecho); esta va DETRÁS, encadenada, y como
     // 'Press Hammer' no es el nombre viejo de ninguna entrada de ESTE slot no
