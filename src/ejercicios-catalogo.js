@@ -529,6 +529,14 @@ export const EJERCICIOS_CATALOGO = [
     descripcion: 'De pie frente a la polea alta con barra recta o cuerda, codos pegados al cuerpo. Extendé los codos empujando hacia abajo hasta extensión completa y volvé lento. Codos fijos al cuerpo en todo momento. Trabaja los tres vientres del tríceps con especial énfasis en el lateral. (Tricep Pushdown)'
   },
   {
+    nombre: 'Triceps con polea a un brazo',
+    grupo: 'Brazos', tipo: 'maquina', usaPeso: true,
+    equipo: [['polea']],
+    musculos: 'Tríceps (cabeza lateral y medial), Antebrazo',
+    tags: 'Single arm tricep pushdown, One arm cable pushdown, Single arm cable tricep extension',
+    descripcion: 'Polea alta con agarre suelto (la manija o "bocha"), un brazo por vez. Parate de costado a la polea, con el codo pegado a la costilla y flexionado, el puño a la altura del pecho. Extendé el codo llevando la mano hacia abajo hasta estirar el brazo del todo, apretá el tríceps un segundo y volvé controlado hasta que el puño regrese a la altura del pecho. Sólo se mueve el antebrazo: el codo no se despega del cuerpo y el hombro no se encoge. Al ir de costado y de a un brazo el recorrido es más libre que con barra o cuerda, y se corrigen las diferencias entre lados. Hacé todas las reps de un lado antes de cambiar. (Single Arm Cable Tricep Pushdown)'
+  },
+  {
     nombre: 'Extensión de triceps sobre cabeza',
     grupo: 'Brazos', tipo: 'funcional', usaPeso: true,
     equipo: [['mancuernas', 'kettlebell', 'discos']],
