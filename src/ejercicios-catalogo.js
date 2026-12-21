@@ -2103,6 +2103,28 @@ export const EJERCICIOS_CATALOGO = [
     descripcion: 'De pie con la barra en el piso, pies al ancho de caderas. Llevá la cadera atrás e incliná el torso hasta quedar casi paralelo al piso, con la espalda recta. Tirá la barra hacia el ombligo llevando los codos atrás y apretando los omóplatos. Bajá controlado. Es de los pocos ejercicios de barra viables sin rack: sale del piso y, si no completás una repetición, la salida es soltarla. Los errores: levantar el torso para ayudarse con el impulso, redondear la espalda baja, y tirar con los brazos en vez de con la espalda. La variante Pendlay apoya la barra en el piso entre repeticiones y arranca cada una desde parado. Cortá en 1 o 2 repeticiones de reserva: acá el fallo es técnico (la espalda se redondea) y llega antes que el muscular. (Barbell Bent Over Row)'
   },
 
+  // ── Remo con el pecho apoyado en el banco inclinado ──
+  // El banco sostiene el torso, así que la espalda baja no trabaja de
+  // estabilizadora: toda la carga va a dorsal, romboides y trapecio medio, y
+  // no hay impulso posible. Por eso rinde más que el remo de pie para quien se
+  // cansa de la lumbar antes que de la espalda.
+  {
+    nombre: 'Remo en banco inclinado con mancuernas',
+    grupo: 'Espalda', tipo: 'funcional', usaPeso: true,
+    equipo: [['mancuernas'], ['banco_regulable']],
+    musculos: 'Dorsal ancho, Romboides, Trapecio medio, Deltoides posterior, Bíceps',
+    tags: 'Incline bench dumbbell row, Chest supported dumbbell row',
+    descripcion: 'Con el respaldo del banco a unos 30-45°, acostate boca abajo con el pecho apoyado y los pies firmes en el piso. Las mancuernas cuelgan con los brazos estirados. Tirá los codos hacia atrás y arriba, apretando los omóplatos, y bajá controlado hasta estirar del todo. Como el torso está apoyado no podés ayudarte con el cuerpo: si la carga es demasiada se nota enseguida. Con los codos pegados al torso trabaja más dorsal, y abiertos más espalda alta y deltoides posterior. No levantes la cabeza ni el pecho del banco. (Incline Bench Dumbbell Row)'
+  },
+  {
+    nombre: 'Remo en banco inclinado con barra',
+    grupo: 'Espalda', tipo: 'funcional', usaPeso: true,
+    equipo: [['barra'], ['banco_regulable']],
+    musculos: 'Dorsal ancho, Romboides, Trapecio medio, Deltoides posterior, Bíceps',
+    tags: 'Incline bench barbell row, Chest supported barbell row',
+    descripcion: 'Con el respaldo del banco a unos 30-45°, acostate boca abajo con el pecho apoyado y la barra en el piso o en soportes bajos. Agarrala con las manos al ancho de hombros o algo más, y tirá hacia el abdomen llevando los codos atrás, apretando los omóplatos. Bajá controlado. Permite cargar más que con mancuernas y, al estar apoyado, la lumbar queda fuera: es de los remos más seguros con carga alta. Si la barra pega contra el banco al bajar, usá discos más chicos o subí el respaldo. (Incline Bench Barbell Row)'
+  },
+
   // ── Wall ball y lanzamientos de balón ──
   // Todos piden sólo 'balon_medicinal': una pared lisa la hay en cualquier
   // lado y no existe llave de equipamiento para eso. Lo que los distingue del
