@@ -2492,6 +2492,12 @@ function migrateRockoAjustes() {
     ['Nat', 'Press A', 2, 2, 'French press', 'Triceps con polea', { reps: '12' }],
     // El mismo yoga estaba también en el C3 de Pull B de Lean.
     ['Lean', 'Pull B', 2, 0, 'Yoga suave', 'Face pulls', { reps: '15', tipo: 'fuerza' }],
+    // Remo en máquina con apoyo de pecho en Pull A. En Nat el slot ya tiene la
+    // entrada que devuelve el Pulldown (Pullover → Pulldown): ésta va detrás,
+    // encadenada, y 'Remo en máquina con apoyo de pecho' no es nombre viejo de
+    // nada en ese slot, así que no puede volver atrás.
+    ['Lean', 'Pull A', 1, 2, 'Rotación de hombros', 'Remo en máquina con apoyo de pecho', { reps: '10' }],
+    ['Nat', 'Pull A', 2, 1, 'Pulldown agarre cerrado', 'Remo en máquina con apoyo de pecho', { reps: '10' }],
     // Hammer para Nat. El slot ya tiene arriba la entrada que devuelve el Press
     // de pecho (Aperturas → Press de pecho); esta va DETRÁS, encadenada, y como
     // 'Press Hammer' no es el nombre viejo de ninguna entrada de ESTE slot no
