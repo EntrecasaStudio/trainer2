@@ -2475,12 +2475,34 @@ function migrateRockoAjustes() {
     ['Nat', 'Press C', 3, 1, 'Abducción sentada con banda', 'Abductores en maquina'],
     ['Nat', 'Pull A', 2, 1, 'Pullover con mancuerna', 'Pulldown agarre cerrado'],
     ['Nat', 'Pull C', 0, 0, 'Sentadilla con barra', 'Prensa de piernas'],
+
+    // ── Pedido del 21/12: más carga de piernas, polea en brazos, y Hammer ──
+    // El octavo elemento fija reps (y a veces tipo): pasar de peso corporal a
+    // barra o máquina no es el mismo volumen, y un 'Yoga suave' viene con
+    // '8 min' y tipo movilidad que no sirven para una patada en polea.
+    // Piernas con carga en el C1 de Pull A.
+    ['Lean', 'Pull A', 0, 1, 'Hip hinge corporal', 'Prensa de piernas', { reps: '10' }],
+    ['Nat', 'Pull A', 0, 2, 'Sentadilla corporal', 'Sentadilla con barra', { reps: '8' }],
+    // El yoga suave no suma para lo que se viene haciendo: es de los días de
+    // recuperación y acá ocupaba un circuito entero de fuerza.
+    ['Nat', 'Pull A', 1, 0, 'Yoga suave', 'Gluteos patada en polea', { reps: '12', tipo: 'fuerza' }],
+    // Polea para brazos. Los slots reemplazados son sin carga o de banco.
+    ['Lean', 'Pull A', 2, 0, 'Bíceps curl', 'Curl bayesiano', { reps: '12' }],
+    ['Lean', 'Pull A', 3, 1, 'Fondos en banco', 'Triceps con polea', { reps: '12' }],
+    ['Nat', 'Press A', 2, 2, 'French press', 'Triceps con polea', { reps: '12' }],
+    // El mismo yoga estaba también en el C3 de Pull B de Lean.
+    ['Lean', 'Pull B', 2, 0, 'Yoga suave', 'Face pulls', { reps: '15', tipo: 'fuerza' }],
+    // Hammer para Nat. El slot ya tiene arriba la entrada que devuelve el Press
+    // de pecho (Aperturas → Press de pecho); esta va DETRÁS, encadenada, y como
+    // 'Press Hammer' no es el nombre viejo de ninguna entrada de ESTE slot no
+    // hay forma de que vuelva atrás.
+    ['Nat', 'Press A', 1, 0, 'Press de pecho', 'Press Hammer'],
   ];
   try {
     const rutinas = store.getAll(store.KEYS.rutinas);
     if (!rutinas?.length) return;
     let changed = 0;
-    for (const [usuario, letra, ci, ei, viejo, nuevo] of SWAPS) {
+    for (const [usuario, letra, ci, ei, viejo, nuevo, extra] of SWAPS) {
       const r = rutinas.find(rt =>
         /rocko/i.test(rt.nombre || '') &&
         rt.usuario === usuario &&
@@ -2489,6 +2511,8 @@ function migrateRockoAjustes() {
       const ej = r?.circuitos?.[ci]?.ejercicios?.[ei];
       if (!ej || ej.nombre !== viejo) continue;
       ej.nombre = nuevo;
+      if (extra?.reps) ej.reps = extra.reps;
+      if (extra?.tipo) ej.tipo = extra.tipo;
       changed++;
       console.log(`[Migración ROCKO] ${r.nombre} C${ci + 1}.${ei + 1}: ${viejo} → ${nuevo}`);
     }
