@@ -1,4 +1,4 @@
-const CACHE = 'trainer2-v2-523';
+const CACHE = 'trainer2-v2-524';
 const PRECACHE = [
   './',
   './index.html',
@@ -16,6 +16,7 @@ const PRECACHE = [
   './src/utils/inferUsaPeso.js',
   './src/utils/calendar.js',
   './src/utils/format.js',
+  './src/utils/units.js',
   './src/utils/muscle-illustrations.js',
   './images/kettlebell-3d.png',
   // Íconos: antes venían de unpkg.com, que el worker no toca (sólo cachea el

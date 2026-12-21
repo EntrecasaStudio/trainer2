@@ -5,6 +5,7 @@ import { getLugares } from '../../lugares.js';
 import { openCambiosSheet } from './cambios-ui.js';
 import { EJERCICIOS_CATALOGO, GRUPOS_MUSCULARES } from '../../ejercicios-catalogo.js';
 import { showToast, showToastAction } from '../components/toast.js';
+import { getUnidad, setUnidad } from '../../utils/units.js';
 
 export function mountUsuario(container) {
   render(container);
@@ -230,6 +231,14 @@ function render(container) {
 
       <div class="ajustes-titulo">Herramientas</div>
       <div class="ajustes-lista">
+        <div class="ajustes-fila fila-compuesta">
+          <i class="ph ph-scales" aria-hidden="true"></i>
+          <span class="etiqueta">Unidad de peso</span>
+          <select id="sel-unidad-peso" class="ajustes-valor" aria-label="Unidad de peso">
+            <option value="kg"${getUnidad() === 'kg' ? ' selected' : ''}>kg</option>
+            <option value="lb"${getUnidad() === 'lb' ? ' selected' : ''}>lb</option>
+          </select>
+        </div>
         <button class="ajustes-fila" id="btn-catalogo">
           <i class="ph ph-barbell" aria-hidden="true"></i>
           <span class="etiqueta">Catálogo de ejercicios</span>
@@ -274,6 +283,11 @@ function render(container) {
         <div class="aclaracion" id="reset-aclaracion">Se vuelven a bajar de Google al entrar de nuevo, si la última sincronización salió bien</div>
       </div>
     `;
+
+    container.querySelector('#sel-unidad-peso')?.addEventListener('change', (e) => {
+      setUnidad(e.target.value);
+      showToast(e.target.value === 'lb' ? 'Pesos en lb (se guardan en kg)' : 'Pesos en kg');
+    });
 
     container.querySelector('#btn-copy-rutinas')?.addEventListener('click', async (e) => {
       const fila = e.currentTarget.closest('.ajustes-fila');
@@ -345,6 +359,14 @@ function render(container) {
 
       <div class="ajustes-titulo">Herramientas</div>
       <div class="ajustes-lista">
+        <div class="ajustes-fila fila-compuesta">
+          <i class="ph ph-scales" aria-hidden="true"></i>
+          <span class="etiqueta">Unidad de peso</span>
+          <select id="sel-unidad-peso" class="ajustes-valor" aria-label="Unidad de peso">
+            <option value="kg"${getUnidad() === 'kg' ? ' selected' : ''}>kg</option>
+            <option value="lb"${getUnidad() === 'lb' ? ' selected' : ''}>lb</option>
+          </select>
+        </div>
         <button class="ajustes-fila" id="btn-catalogo">
           <i class="ph ph-barbell" aria-hidden="true"></i>
           <span class="etiqueta">Catálogo de ejercicios</span>
@@ -365,6 +387,10 @@ function render(container) {
 
     showAppVersion(container);
 
+    container.querySelector('#sel-unidad-peso')?.addEventListener('change', (e) => {
+      setUnidad(e.target.value);
+      showToast(e.target.value === 'lb' ? 'Pesos en lb (se guardan en kg)' : 'Pesos en kg');
+    });
     container.querySelector('#btn-catalogo')?.addEventListener('click', () => openCatalogo());
     container.querySelector('#btn-cambios')?.addEventListener('click', () => openCambiosSheet());
     container.querySelector('#btn-reset-app').addEventListener('click', () => resetApp());

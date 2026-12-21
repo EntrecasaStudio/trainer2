@@ -3,6 +3,7 @@ import { formatDateISO } from '../../utils/calendar.js';
 import { getLugarBadge } from '../../utils/format.js';
 import { EJERCICIOS_CATALOGO } from '../../ejercicios-catalogo.js';
 import { botonPersona, bindPersona } from '../components/persona.js';
+import { getUnidad, setUnidad, toDisplay, fromDisplay, fmt, fmtNum, incrementoDisplay } from '../../utils/units.js';
 
 let _searchQuery = '';
 let _searchVisible = false;
@@ -338,10 +339,10 @@ export function mountProgreso(container) {
           <span class="badge ${badge.cls}" style="${badge.style}font-size:9px;padding:1px 6px;">${badge.text}</span>
         </div>
         <div style="display:flex;align-items:baseline;gap:var(--space-sm);">
-          <span class="progreso-weight">${e.lastWeight}</span>
-          <span class="progreso-weight-unit">kg</span>
+          <span class="progreso-weight">${fmtNum(e.lastWeight)}</span>
+          <span class="progreso-weight-unit">${getUnidad()}</span>
           ${e.consecutiveComplete >= 2
-            ? `<span class="progreso-suggestion">↑ +${e.smartInc}kg sugerido</span>`
+            ? `<span class="progreso-suggestion">↑ +${incrementoDisplay(e.smartInc)}${getUnidad()} sugerido</span>`
             : e.consecutiveComplete === 1
               ? `<span class="progreso-suggestion progreso-suggestion--progress">1/2 sesiones</span>`
               : ''}
@@ -353,11 +354,11 @@ export function mountProgreso(container) {
             ${cols.map(c => `
               <div class="progreso-col">
                 <div class="progreso-col-date">${c.dateShort}</div>
-                <div class="progreso-col-peso">${c.peso}</div>
+                <div class="progreso-col-peso">${fmtNum(c.peso)}</div>
               </div>
             `).join('')}
           </div>
-          <div class="progreso-trend ${trendCls}">${trendIcon} ${Math.abs(trend)}kg</div>
+          <div class="progreso-trend ${trendCls}">${trendIcon} ${fmt(Math.abs(trend)).replace(' ', '')}</div>
         </div>` : ''}
         <div style="font-size:var(--text-xs);color:var(--color-text-muted);margin-top:var(--space-xs);">
           Último: ${e.lastDate || '—'}
@@ -608,12 +609,12 @@ export function mountProgreso(container) {
     const prs = detectPRs(sesiones);
     if (prs.length > 0) {
       const pr = prs[0];
-      items.push(`<div class="progreso-highlight-item"><i class="ph ph-trophy progreso-highlight-icon"></i><div><strong>Nuevo PR</strong> · ${pr.ejercicio} · ${pr.peso}kg</div></div>`);
+      items.push(`<div class="progreso-highlight-item"><i class="ph ph-trophy progreso-highlight-icon"></i><div><strong>Nuevo PR</strong> · ${pr.ejercicio} · ${fmt(pr.peso)}</div></div>`);
     }
 
     const improved = findMostImproved(sesiones, 30);
     if (improved && !prs.find(p => p.ejercicio === improved.ejercicio)) {
-      items.push(`<div class="progreso-highlight-item"><i class="ph ph-trend-up progreso-highlight-icon"></i><div><strong>Más progreso 30d</strong> · ${improved.ejercicio} · +${improved.diff}kg</div></div>`);
+      items.push(`<div class="progreso-highlight-item"><i class="ph ph-trend-up progreso-highlight-icon"></i><div><strong>Más progreso 30d</strong> · ${improved.ejercicio} · +${fmt(improved.diff)}</div></div>`);
     }
 
     const totalVol = sesiones.reduce((s, sess) => s + calcSessionVolume(sess), 0);
@@ -713,8 +714,11 @@ export function mountProgreso(container) {
   }
 
   function formatVol(v) {
-    if (v >= 1000000) return `${(v / 1000000).toFixed(1)}M`;
-    if (v >= 1000) return `${(v / 1000).toFixed(1)}t`;
-    return `${Math.round(v)}kg`;
+    // El volumen se acumula en kg; se pasa a la unidad elegida y recién ahí
+    // se achica a miles/millones.
+    const n = getUnidad() === 'lb' ? v / 0.45359237 : v;
+    if (n >= 1000000) return `${(n / 1000000).toFixed(1)}M`;
+    if (n >= 1000) return `${(n / 1000).toFixed(1)}${getUnidad() === 'lb' ? 'k' : 't'}`;
+    return `${Math.round(n)}${getUnidad()}`;
   }
 }

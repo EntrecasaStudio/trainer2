@@ -507,7 +507,7 @@
 
 .vuelta-left {
   display: flex;
-  align-items: center;
+  align-items: flex-start; /* la equivalencia ≈ kg/lb baja la columna del peso; reps y check quedan arriba */
   gap: var(--space-xs);
   flex: 1;
   min-width: 0;
@@ -521,6 +521,7 @@
 .vuelta-right {
   display: flex;
   align-items: center;
+  align-self: flex-start;
   gap: 0;
   flex-shrink: 0;
   padding-left: var(--space-xs);
@@ -773,4 +774,15 @@
 @keyframes cardFadeIn {
   from { opacity: 0; transform: translateY(12px); }
   to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Equivalencia en la otra unidad (≈ 20.4 kg), chica y sin robar una fila. */
+.peso-eq {
+  min-height: 12px;
+  margin-top: 2px;
+  font-size: 10px;
+  line-height: 12px;
+  text-align: center;
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
 }

@@ -5,6 +5,7 @@ import { formatDateISO } from '../../utils/calendar.js';
 import { openModal, closeModal } from '../components/modal.js';
 import { showToast, showToastAction } from '../components/toast.js';
 import { botonPersona, bindPersona } from '../components/persona.js';
+import { getUnidad, setUnidad, toDisplay, fromDisplay, fmt, fmtNum, incrementoDisplay } from '../../utils/units.js';
 
 let _container = null;
 let _currentUser = '';
@@ -209,7 +210,7 @@ function openSesionDetail(sesion) {
           const chalecoExtra = e.chaleco ? (e.chalecoPeso || 0) : 0;
           const effectiveMax = maxPeso + chalecoExtra;
           const pesoLabel = effectiveMax > 0
-            ? ` · ${effectiveMax}kg${chalecoExtra ? ` (+${chalecoExtra} chaleco)` : ''}`
+            ? ` · ${fmt(effectiveMax).replace(' ', '')}${chalecoExtra ? ` (+${fmtNum(chalecoExtra)} chaleco)` : ''}`
             : '';
           return `
             <div class="hist-ej-row" data-ej-nombre="${e.nombre}" data-circuit-nombre="${c.nombre || ''}">
@@ -319,9 +320,9 @@ function openSeriesEditor(sesion, circuitNombre, ejNombre) {
   const seriesHTML = seriesData.map((s, i) => `
     <div class="hist-series-row" style="display:flex;align-items:center;gap:var(--space-sm);margin-bottom:var(--space-sm);">
       <span style="font-size:var(--text-sm);color:var(--color-text-muted);min-width:24px;">S${i + 1}</span>
-      <input type="text" class="edit-input hist-peso" data-idx="${i}" value="${s.peso || ''}" placeholder="kg" inputmode="decimal"
+      <input type="text" class="edit-input hist-peso" data-idx="${i}" value="${s.peso ? toDisplay(s.peso) : ''}" data-shown="${s.peso ? toDisplay(s.peso) : ''}" placeholder="${getUnidad()}" inputmode="decimal"
         style="width:70px;text-align:center;">
-      <span style="font-size:var(--text-xs);color:var(--color-text-muted);">kg</span>
+      <span style="font-size:var(--text-xs);color:var(--color-text-muted);">${getUnidad()}</span>
       <input type="number" class="edit-input hist-reps" data-idx="${i}" value="${s.reps || ''}" placeholder="reps" inputmode="numeric"
         style="width:60px;text-align:center;">
       <span style="font-size:var(--text-xs);color:var(--color-text-muted);">reps</span>
@@ -363,7 +364,12 @@ function openSeriesEditor(sesion, circuitNombre, ejNombre) {
         // Gather updated values
         body.querySelectorAll('.hist-series-row').forEach(row => {
           const idx = parseInt(row.querySelector('.hist-peso').dataset.idx, 10);
-          const peso = parseDecimal(row.querySelector('.hist-peso').value);
+          const pesoEl = row.querySelector('.hist-peso');
+          // Sin tocar el campo se conserva el kg exacto guardado: lo mostrado va
+          // redondeado (lb a 0.5) y reescribirlo lo deformaría.
+          const peso = pesoEl.value === pesoEl.dataset.shown
+            ? (seriesData[idx]?.peso || 0)
+            : fromDisplay(parseDecimal(pesoEl.value));
           const reps = parseInt(row.querySelector('.hist-reps').value, 10) || 0;
           const done = row.querySelector('.hist-done').checked;
           seriesData[idx] = { ...seriesData[idx], peso, reps, done };

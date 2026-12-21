@@ -4,6 +4,10 @@ import { router } from '../../router.js';
 import { inferUsaPeso } from '../../utils/inferUsaPeso.js';
 import { parseDecimal } from '../../utils/format.js';
 import { formatTimer } from '../../utils/format.js';
+import {
+  getUnidad, setUnidad, otraUnidad, incrementos, incrementoValido, INCREMENTO_DEFAULT,
+  toDisplay, fromDisplay, fmt, fmtNum, equivalente, fmtConEquiv, incrementoDisplay,
+} from '../../utils/units.js';
 import { formatDateISO } from '../../utils/calendar.js';
 import { showToast, showToastAction } from '../components/toast.js';
 import { botonPersona } from '../components/persona.js';
@@ -219,6 +223,8 @@ let timerInterval = null;
 let elapsedSeconds = 0;
 let activeCircuitIdx = 0;
 let incremento = 2.5;
+// Unidad en que se muestra el peso. Lo guardado siempre está en kg.
+const unidadActual = () => getUnidad(workoutState?.usuario);
 let expandedExercises = new Set();
 let editMode = false;
 
@@ -428,6 +434,7 @@ function parseRepsDefault(reps) {
 function renderWorkout(container) {
   if (!workoutState) return;
   startTimer(container);
+  incremento = incrementoValido(incremento, unidadActual());
 
   const c = workoutState.circuitos[activeCircuitIdx];
 
@@ -444,6 +451,7 @@ function renderWorkout(container) {
         <div class="workout-routine-name">${workoutState.rutinaNombre}</div>
         <div id="workout-timer" class="workout-timer-sm">${formatTimer(elapsedSeconds)}</div>
       </div>
+      <button class="btn btn-secondary btn-sm" id="btn-unidad" title="Cambiar unidad de peso" aria-label="Unidad de peso: ${unidadActual()}. Tocar para cambiar a ${otraUnidad(unidadActual())}">${unidadActual()} <i class="ph ph-arrows-left-right" style="font-size:12px;"></i></button>
       <button class="btn btn-secondary btn-sm" id="btn-salir">Salir</button>
     </div>
 
@@ -481,8 +489,8 @@ function renderWorkout(container) {
 
     <div class="incremento-bar">
       <span style="font-size:var(--text-xs);color:var(--color-text-muted);margin-right:var(--space-sm);">Incremento:</span>
-      ${[1, 2.5, 5].map(v => `
-        <button class="incremento-btn ${incremento === v ? 'active' : ''}" data-inc="${v}">${v}kg</button>
+      ${incrementos(unidadActual()).map(v => `
+        <button class="incremento-btn ${incremento === v ? 'active' : ''}" data-inc="${v}">${v}${unidadActual()}</button>
       `).join('')}
     </div>
 
@@ -567,9 +575,9 @@ function renderExerciseCard(e, ci, ei) {
   if (e.seriesData[0]) summaryParts.push(`${e.seriesData[0].reps} rep`);
   if (e.usaPeso && e.seriesData[0]) {
     const effective = (e.seriesData[0].peso || 0) + chalecoExtra;
-    summaryParts.push(`${effective} kg${chalecoExtra ? ` (+${chalecoExtra}${chalecoIcon})` : ''}`);
+    summaryParts.push(`${fmt(effective)}${chalecoExtra ? ` (+${fmtNum(chalecoExtra)}${chalecoIcon})` : ''}`);
   } else if (chalecoExtra) {
-    summaryParts.push(`${chalecoExtra} kg ${chalecoIcon}`);
+    summaryParts.push(`${fmt(chalecoExtra)} ${chalecoIcon}`);
   }
   // El progreso NO va acá: lo dice el contador del botón "hacer todo", donde se
   // lee de un vistazo. Repetirlo en esta línea le robaba lugar a series/reps/kg.
@@ -627,14 +635,14 @@ function renderExerciseCard(e, ci, ei) {
           </button>
           ${e.chaleco ? `
           <div class="chaleco-peso-input" style="display:flex;align-items:center;gap:4px;margin-left:var(--space-sm);">
-            <input type="text" class="stepper-input chaleco-peso-field" data-ci="${ci}" data-ei="${ei}" value="${e.chalecoPeso || 0}" inputmode="decimal" style="width:60px;text-align:center;">
-            <span style="font-size:var(--text-xs);color:var(--color-text-muted);">kg</span>
+            <input type="text" class="stepper-input chaleco-peso-field" data-ci="${ci}" data-ei="${ei}" value="${toDisplay(e.chalecoPeso || 0)}" data-shown="${toDisplay(e.chalecoPeso || 0)}" inputmode="decimal" style="width:60px;text-align:center;">
+            <span style="font-size:var(--text-xs);color:var(--color-text-muted);">${unidadActual()}</span>
           </div>` : ''}
         </div>` : '';
         })()}
         ${e._suggestion ? `
           <div class="suggestion-banner">
-            <i class="ph ph-trend-up"></i> +${e._sugInc}kg sugerido (→ ${e._suggestion}kg)
+            <i class="ph ph-trend-up"></i> +${incrementoDisplay(e._sugInc)} ${unidadActual()} sugerido (→ ${fmtConEquiv(e._suggestion)})
           </div>` : e._progressCount === 1 ? `
           <div class="suggestion-banner suggestion-banner--progress">
             <i class="ph ph-timer"></i> 1/2 sesiones — mantener peso
@@ -642,7 +650,7 @@ function renderExerciseCard(e, ci, ei) {
 
         <div class="vuelta-headers">
           <span>Reps</span>
-          ${e.usaPeso ? '<span>Peso (kg)</span>' : ''}
+          ${e.usaPeso ? `<span>Peso (${unidadActual()})</span>` : ''}
           <span class="vuelta-header-right"></span>
         </div>
 
@@ -662,9 +670,10 @@ function renderExerciseCard(e, ci, ei) {
               <div class="vuelta-group">
                 <div class="stepper stepper-sm">
                   <button class="stepper-btn" data-action="dec" data-field="peso" data-ci="${ci}" data-ei="${ei}" data-si="${si}">−</button>
-                  <input type="text" class="stepper-input" data-field="peso" data-ci="${ci}" data-ei="${ei}" data-si="${si}" value="${s.peso}" inputmode="decimal">
+                  <input type="text" class="stepper-input" data-field="peso" data-ci="${ci}" data-ei="${ei}" data-si="${si}" value="${toDisplay(s.peso)}" data-shown="${toDisplay(s.peso)}" inputmode="decimal">
                   <button class="stepper-btn" data-action="inc" data-field="peso" data-ci="${ci}" data-ei="${ei}" data-si="${si}">+</button>
                 </div>
+                <div class="peso-eq">${equivalente(s.peso)}</div>
               </div>` : ''}
               ${showBanda ? `
               <div class="banda-selector">
@@ -702,6 +711,16 @@ function renderExerciseCard(e, ci, ei) {
 // ── Event binding (delegated where possible) ────────────────────────────────
 function bindEvents(container) {
   container.querySelector('#btn-salir')?.addEventListener('click', () => showExitDialog(container));
+  container.querySelector('#btn-unidad')?.addEventListener('click', () => {
+    // Primero se confirma lo que se estaba tipeando, en la unidad vieja.
+    document.activeElement?.blur?.();
+    const nueva = otraUnidad(unidadActual());
+    setUnidad(nueva, workoutState.usuario);
+    incremento = INCREMENTO_DEFAULT[nueva];
+    persistWorkout();
+    renderWorkout(container);
+    showToast(nueva === 'lb' ? 'Pesos en lb (se guardan en kg)' : 'Pesos en kg');
+  });
 
   container.querySelectorAll('.circuit-tab[data-idx]').forEach(tab => {
     tab.addEventListener('click', (e) => {
@@ -1000,11 +1019,19 @@ function bindExerciseEvents(container, scope) {
       if (field === 'reps') {
         series.reps = Math.max(0, series.reps + (action === 'inc' ? 1 : -1));
       } else {
-        series.peso = Math.max(0, parseFloat((series.peso + (action === 'inc' ? incremento : -incremento)).toFixed(2)));
+        // Se suma en la unidad que se ve y se reconvierte una sola vez a kg.
+        const u = unidadActual();
+        const prox = Math.max(0, parseFloat((toDisplay(series.peso, u) + (action === 'inc' ? incremento : -incremento)).toFixed(2)));
+        series.peso = fromDisplay(prox, u);
       }
       const valEl = btn.closest('.stepper')?.querySelector('.stepper-input');
       if (valEl) {
-        valEl.value = field === 'peso' ? series.peso : series.reps;
+        valEl.value = field === 'peso' ? toDisplay(series.peso) : series.reps;
+        if (field === 'peso') {
+          valEl.dataset.shown = valEl.value;
+          const eq = btn.closest('.vuelta-group')?.querySelector('.peso-eq');
+          if (eq) eq.textContent = equivalente(series.peso);
+        }
         valEl.classList.remove('value-bump');
         void valEl.offsetWidth;
         valEl.classList.add('value-bump');
@@ -1024,7 +1051,13 @@ function bindExerciseEvents(container, scope) {
       if (field === 'reps') {
         series.reps = Math.max(0, Math.round(val));
       } else {
-        series.peso = Math.max(0, parseFloat(val.toFixed(2)));
+        // Si no tocó nada, no se reescribe: lo mostrado va redondeado (lb a 0.5)
+        // y guardarlo de vuelta deformaría el kg exacto.
+        if (input.value === input.dataset.shown) return;
+        series.peso = Math.max(0, fromDisplay(val));
+        input.dataset.shown = input.value;
+        const eq = input.closest('.vuelta-group')?.querySelector('.peso-eq');
+        if (eq) eq.textContent = equivalente(series.peso);
       }
       persistWorkout();
     };
@@ -1056,7 +1089,9 @@ function bindExerciseEvents(container, scope) {
       clearTimeout(debounceTimer);
       const { ci, ei } = input.dataset;
       const ejercicio = workoutState.circuitos[ci].ejercicios[ei];
-      ejercicio.chalecoPeso = Math.max(0, parseDecimal(input.value));
+      if (input.value === input.dataset.shown) return;
+      ejercicio.chalecoPeso = Math.max(0, fromDisplay(parseDecimal(input.value)));
+      input.dataset.shown = input.value;
       persistWorkout();
     };
     input.addEventListener('input', () => { clearTimeout(debounceTimer); debounceTimer = setTimeout(save, 600); });
