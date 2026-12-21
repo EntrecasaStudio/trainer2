@@ -1735,17 +1735,17 @@ export const EJERCICIOS_CATALOGO = [
   {
     nombre: 'Step-up rápidos alternados',
     grupo: 'HIIT', tipo: 'funcional', usaPeso: false,
-    equipo: [['cajon']],
+    equipo: [['cajon', 'banco_plano']],
     musculos: 'Cuádriceps, Glúteos, Gemelos',
-    tags: 'Fast step ups, Alternating step ups, Box step up cardio',
+    tags: 'Fast step ups, Alternating step ups, Box step up cardio, Subida a banco rápida, Subida frontal a banco, Subida al cajón rápida',
     descripcion: 'Frente a un step o banco bajo, subí y bajá alternando piernas a máxima velocidad manteniendo el torso erguido. Movimiento rápido y explosivo, a ritmo de cardio y no de fuerza. Trabaja cuádriceps, glúteos y sistema cardiovascular. (Fast Step-Ups)'
   },
   {
     nombre: 'Lateral step overs',
     grupo: 'HIIT', tipo: 'funcional', usaPeso: false,
-    equipo: [['cajon']],
+    equipo: [['cajon', 'banco_plano']],
     musculos: 'Abductores, Cuádriceps, Glúteos',
-    tags: 'Lateral box step over, Lateral step up and over',
+    tags: 'Lateral box step over, Lateral step up and over, Subida lateral a banco, Subida lateral al cajón',
     descripcion: 'De costado a un step o banco bajo, subí lateralmente pasando al otro lado y repetí en dirección contraria. Pasás los dos pies al otro lado, no subís y bajás del mismo lado. Movimiento continuo y rápido. Trabaja abductores, agilidad lateral y coordinación. (Lateral Box Step Over)'
   },
   {
