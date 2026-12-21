@@ -2125,6 +2125,18 @@ export const EJERCICIOS_CATALOGO = [
     descripcion: 'Con el respaldo del banco a unos 30-45°, acostate boca abajo con el pecho apoyado y la barra en el piso o en soportes bajos. Agarrala con las manos al ancho de hombros o algo más, y tirá hacia el abdomen llevando los codos atrás, apretando los omóplatos. Bajá controlado. Permite cargar más que con mancuernas y, al estar apoyado, la lumbar queda fuera: es de los remos más seguros con carga alta. Si la barra pega contra el banco al bajar, usá discos más chicos o subí el respaldo. (Incline Bench Barbell Row)'
   },
 
+  // La máquina de remo con el pecho apoyado en el pad es la de ROCKO. Los dos
+  // remos en máquina de más arriba dicen "pecho apoyado (si lo tiene)": éste
+  // es el que lo exige, con las dos alturas de agarre.
+  {
+    nombre: 'Remo en máquina con apoyo de pecho',
+    grupo: 'Espalda', tipo: 'maquina', usaPeso: true,
+    equipo: [['maquina_traccion']],
+    musculos: 'Dorsal ancho, Romboides, Trapecio medio, Deltoides posterior, Bíceps',
+    tags: 'Chest supported machine row, Plate loaded row machine',
+    descripcion: 'Sentado con el pecho firme contra el pad y los pies apoyados. Regulá la altura del asiento para que las manijas queden a la altura del pecho con los brazos estirados. Tirá llevando los codos atrás y apretando los omóplatos, sin despegar el pecho del pad. Bajá controlado hasta estirar del todo. Con las manijas neutras (palmas enfrentadas) y codos cerca del cuerpo trabaja más dorsal; con agarre alto y codos abiertos, más espalda alta y deltoides posterior. Al estar apoyado no hay impulso ni trabajo de lumbar: es el remo donde más fácil es llegar a la fatiga muscular real. (Chest Supported Machine Row)'
+  },
+
   // ── Wall ball y lanzamientos de balón ──
   // Todos piden sólo 'balon_medicinal': una pared lisa la hay en cualquier
   // lado y no existe llave de equipamiento para eso. Lo que los distingue del
