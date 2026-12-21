@@ -34,8 +34,8 @@ describe('inferUsaPeso', () => {
     expect(inferUsaPeso('Dominadas abiertas')).toBe(true);
   });
 
-  it('Complex === false', () => {
-    expect(inferUsaPeso('Complex')).toBe(false);
+  it('Complex admite carga (se usa como complex con barra o mancuernas)', () => {
+    expect(inferUsaPeso('Complex')).toBe(true);
   });
 
   it('Curl de bíceps con barra === true', () => {

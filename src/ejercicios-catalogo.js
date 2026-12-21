@@ -169,11 +169,11 @@ export const EJERCICIOS_CATALOGO = [
   },
   {
     nombre: 'Complex',
-    grupo: 'Core', tipo: 'funcional', usaPeso: false,
+    grupo: 'Core', tipo: 'funcional', usaPeso: true,
     equipo: [],
     musculos: 'Recto abdominal, Oblicuos, Transverso abdominal',
     tags: 'Ab complex',
-    descripcion: 'Secuencia encadenada de movimientos sin pausa: generalmente incluye plancha, mountain climbers y burpee. La combinación varía según la programación. Trabaja coordinación, resistencia y estabilidad de todo el tronco. (Ab Complex)'
+    descripcion: 'Secuencia encadenada de movimientos sin pausa: generalmente incluye plancha, mountain climbers y burpee. La combinación varía según la programación y se puede hacer con carga (barra, mancuernas o balón): el campo de peso es para eso. Trabaja coordinación, resistencia y estabilidad de todo el tronco. (Ab Complex)'
   },
   {
     nombre: 'Plancha lateral',
