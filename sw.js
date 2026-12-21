@@ -1,4 +1,4 @@
-const CACHE = 'trainer2-v2-520';
+const CACHE = 'trainer2-v2-521';
 const PRECACHE = [
   './',
   './index.html',
@@ -18,6 +18,14 @@ const PRECACHE = [
   './src/utils/format.js',
   './src/utils/muscle-illustrations.js',
   './images/kettlebell-3d.png',
+  // Íconos: antes venían de unpkg.com, que el worker no toca (sólo cachea el
+  // propio origen). Sin conexión, o con el CDN lento, quedaban cuadrados vacíos.
+  './vendor/phosphor/regular.css',
+  './vendor/phosphor/light.css',
+  './vendor/phosphor/fill.css',
+  './vendor/phosphor/Phosphor.woff2',
+  './vendor/phosphor/Phosphor-Light.woff2',
+  './vendor/phosphor/Phosphor-Fill.woff2',
   './src/js/views/home.js',
   './src/js/views/rutinas.js',
   './src/js/views/workout.js',
