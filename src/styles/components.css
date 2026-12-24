@@ -1055,3 +1055,35 @@
 @media (prefers-reduced-motion: reduce) {
   .modal-sheet { animation: none; }
 }
+
+/* ── Filtro de lugar + buscador (hojas de asignar / cambiar rutina) ────────── */
+.lf-fila { display: flex; gap: var(--space-sm); align-items: stretch; margin-bottom: var(--space-sm); }
+.lf-btn {
+  display: inline-flex; align-items: center; gap: var(--space-xs); flex-shrink: 0;
+  min-height: 44px; padding: 0 var(--space-sm) 0 var(--space-xs);
+  border: 1.5px solid var(--color-border); border-radius: var(--radius-full);
+  background: transparent; color: var(--color-text); font-family: var(--font-main);
+  font-size: var(--text-sm); font-weight: var(--fw-semibold); cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.lf-btn.abierto { border-color: var(--color-accent); }
+.lf-btn-contenido { display: inline-flex; align-items: center; gap: var(--space-xs); }
+.lf-btn .lf-punto { width: 28px; height: 28px; font-size: 15px; }
+.lf-caret { font-size: 14px; color: var(--color-text-muted); transition: transform 0.15s; }
+.lf-btn.abierto .lf-caret { transform: rotate(180deg); }
+.lf-punto-todos { background: var(--color-surface-alt); color: var(--color-text); }
+.lf-search { flex: 1; min-width: 0; width: auto; margin: 0; box-sizing: border-box; }
+.lf-panel {
+  max-height: 40vh; overflow-y: auto; margin-bottom: var(--space-sm);
+  border: 1px solid var(--color-border); border-radius: var(--radius-md);
+  background: var(--color-surface); padding: 2px;
+}
+.lf-panel[hidden] { display: none; }
+.lf-otros {
+  display: flex; align-items: center; justify-content: center; gap: var(--space-xs);
+  width: 100%; min-height: 44px; margin-top: var(--space-xs);
+  border: 1px dashed var(--color-border); border-radius: var(--radius-md);
+  background: transparent; color: var(--color-accent); font-family: var(--font-main);
+  font-size: var(--text-sm); font-weight: var(--fw-semibold); cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}

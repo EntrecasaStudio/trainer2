@@ -8,6 +8,7 @@ import { showToast } from '../components/toast.js';
 import { showToastAction } from '../components/toast.js';
 import { openEjercicioInfo } from './ejercicios.js';
 import { botonPersona, bindPersona } from '../components/persona.js';
+import { crearLugarFiltro, TODOS } from '../components/lugar-filtro.js';
 
 let selectedDate = new Date();
 let activeUsuario = null;
@@ -377,17 +378,21 @@ function openAssignSheet() {
   // que el usuario crea desde la app.
   const LUGARES = getLugares();
   const LUGAR_ORDER = LUGARES.map(l => l.id);
-  const LUGAR_CHIPS = Object.fromEntries(LUGARES.map(l => [l.id, l.corto]));
   const LUGAR_LABELS = Object.fromEntries(LUGARES.map(l => [l.id, l.nombre]));
 
-  let activeLugares = [...LUGAR_ORDER];
-  let query = '';
+  // Asignar un día: arranca en "Todos", porque rara vez se sabe de antemano en
+  // qué lugar está la rutina que se busca.
+  let refrescar = () => {}; // se conecta al montar la hoja
+  const filtro = crearLugarFiltro({
+    getRutinas: () => store.getAll(store.KEYS.rutinas).filter(r => r.usuario === activeUsuario),
+    inicial: TODOS,
+    idBuscador: 'assign-search',
+    onChange: () => refrescar(),
+  });
 
   function buildList() {
-    const q = query.toLowerCase();
-    const rutinas = store.getAll(store.KEYS.rutinas)
-      .filter(r => r.usuario === activeUsuario && activeLugares.includes(r.lugar))
-      .filter(r => !q || r.nombre.toLowerCase().includes(q) || String(r.numero || '').toLowerCase().includes(q));
+    const { visibles: rutinas, enOtros } = filtro.filtrar(
+      store.getAll(store.KEYS.rutinas).filter(r => r.usuario === activeUsuario));
 
     const grouped = {};
     rutinas.forEach(r => {
@@ -395,7 +400,8 @@ function openAssignSheet() {
       grouped[r.lugar].push(r);
     });
 
-    return LUGAR_ORDER.filter(l => grouped[l]).map(lugar => `
+    const pie = filtro.pieOtrosLugares(enOtros, rutinas.length > 0);
+    const lista = LUGAR_ORDER.filter(l => grouped[l]).map(lugar => `
       <div style="margin-bottom:var(--space-md);">
         <div style="font-size:var(--text-xs);font-weight:var(--fw-semibold);color:var(--color-text-muted);letter-spacing:0.5px;padding:var(--space-xs) 0;">${LUGAR_LABELS[lugar]}</div>
         ${grouped[lugar].map(r => `
@@ -407,16 +413,14 @@ function openAssignSheet() {
           </div>
         `).join('')}
       </div>
-    `).join('') || '<div style="color:var(--color-text-muted);text-align:center;padding:var(--space-lg);">Sin resultados</div>';
+    `).join('');
+    return lista
+      ? lista + pie
+      : `<div style="color:var(--color-text-muted);text-align:center;padding:var(--space-lg);">Sin resultados</div>${pie}`;
   }
 
-  const filterHTML = LUGAR_ORDER.map(l => `
-    <button class="lugar-chip active" data-lugar="${l}">${LUGAR_CHIPS[l]}</button>
-  `).join('');
-
   const contentHTML = `
-    <div style="display:flex;gap:var(--space-sm);margin-bottom:var(--space-sm);flex-wrap:wrap;" id="assign-filters">${filterHTML}</div>
-    <input type="text" class="search-input" id="assign-search" placeholder="Buscar rutina..." style="width:100%;margin-bottom:var(--space-md);box-sizing:border-box;">
+    ${filtro.html()}
     <div id="assign-list" style="max-height:50vh;overflow-y:auto;">${buildList()}</div>
   `;
 
@@ -449,38 +453,8 @@ function openAssignSheet() {
         bindListClicks();
       }
 
-      // Lugar filter chips — single tap toggles, double tap solo-selects
-      let lastChipTap = { lugar: null, time: 0 };
-      let chipDebounce = null;
-      body.querySelectorAll('.lugar-chip').forEach(chip => {
-        chip.addEventListener('click', () => {
-          const lugar = chip.dataset.lugar;
-          const now = Date.now();
-          const isDoubleTap = lastChipTap.lugar === lugar && (now - lastChipTap.time) < 400;
-          lastChipTap = { lugar, time: now };
-
-          if (isDoubleTap) {
-            activeLugares = [lugar];
-            clearTimeout(chipDebounce);
-          } else if (activeLugares.includes(lugar)) {
-            activeLugares = activeLugares.filter(l => l !== lugar);
-            if (activeLugares.length === 0) activeLugares = [lugar];
-          } else {
-            activeLugares.push(lugar);
-          }
-          body.querySelectorAll('.lugar-chip').forEach(c => {
-            c.classList.toggle('active', activeLugares.includes(c.dataset.lugar));
-          });
-          clearTimeout(chipDebounce);
-          chipDebounce = setTimeout(() => refreshList(), isDoubleTap ? 0 : 250);
-        });
-      });
-
-      // Search
-      body.querySelector('#assign-search').addEventListener('input', (e) => {
-        query = e.target.value;
-        refreshList();
-      });
+      filtro.bind(body);
+      refrescar = refreshList;
 
       bindListClicks();
     }
@@ -491,20 +465,25 @@ function openEditSheet(currentRutina) {
   const snapshotDate = new Date(selectedDate.getTime());
   const LUGARES = getLugares();
   const LUGAR_ORDER = LUGARES.map(l => l.id);
-  const LUGAR_CHIPS = Object.fromEntries(LUGARES.map(l => [l.id, l.corto]));
-
-  let activeLugares = [currentRutina.lugar];
-  let query = '';
   let expandedId = null;
 
+  // Cambiar una rutina ya asignada: arranca en el lugar de la actual, que es
+  // lo más probable (cambiar Press B por Press C), con salida a "Todos".
+  let refrescar = () => {}; // se conecta al montar la hoja
+  const filtro = crearLugarFiltro({
+    getRutinas: () => store.getAll(store.KEYS.rutinas).filter(r => r.usuario === activeUsuario),
+    inicial: currentRutina.lugar,
+    idBuscador: 'swap-search',
+    onChange: () => refrescar(),
+  });
+
   function buildList() {
-    const q = query.toLowerCase();
-    const rutinas = store.getAll(store.KEYS.rutinas)
-      .filter(r => r.usuario === activeUsuario && activeLugares.includes(r.lugar))
-      .filter(r => !q || r.nombre.toLowerCase().includes(q) || String(r.numero || '').toLowerCase().includes(q));
+    const { visibles: rutinas, enOtros } = filtro.filtrar(
+      store.getAll(store.KEYS.rutinas).filter(r => r.usuario === activeUsuario));
+    const pie = filtro.pieOtrosLugares(enOtros, rutinas.length > 0);
 
     if (rutinas.length === 0) {
-      return '<div style="color:var(--color-text-muted);text-align:center;padding:var(--space-lg);">Sin resultados</div>';
+      return `<div style="color:var(--color-text-muted);text-align:center;padding:var(--space-lg);">Sin resultados</div>${pie}`;
     }
 
     return rutinas.map(r => {
@@ -547,16 +526,11 @@ function openEditSheet(currentRutina) {
           ` : ''}
         </div>
       `;
-    }).join('');
+    }).join('') + pie;
   }
 
-  const filterHTML = LUGAR_ORDER.map(l => `
-    <button class="lugar-chip ${activeLugares.includes(l) ? 'active' : ''}" data-lugar="${l}">${LUGAR_CHIPS[l]}</button>
-  `).join('');
-
   const contentHTML = `
-    <div style="display:flex;gap:var(--space-sm);margin-bottom:var(--space-sm);flex-wrap:wrap;" id="swap-filters">${filterHTML}</div>
-    <input type="text" class="search-input" id="swap-search" placeholder="Buscar rutina..." style="width:100%;margin-bottom:var(--space-md);box-sizing:border-box;">
+    ${filtro.html()}
     <div id="swap-list" style="max-height:50vh;overflow-y:auto;">${buildList()}</div>
     <button class="btn btn-secondary" id="btn-dejar-libre" style="width:100%;margin-top:var(--space-md);">
       <i class="ph-light ph-moon" style="font-size:16px;margin-right:var(--space-xs);"></i> Dejar libre
@@ -602,38 +576,8 @@ function openEditSheet(currentRutina) {
         bindListEvents();
       }
 
-      // Lugar filter chips — single tap toggles, double tap solo-selects
-      let lastChipTap = { lugar: null, time: 0 };
-      let chipDebounce = null;
-      body.querySelectorAll('.lugar-chip').forEach(chip => {
-        chip.addEventListener('click', () => {
-          const lugar = chip.dataset.lugar;
-          const now = Date.now();
-          const isDoubleTap = lastChipTap.lugar === lugar && (now - lastChipTap.time) < 400;
-          lastChipTap = { lugar, time: now };
-
-          if (isDoubleTap) {
-            activeLugares = [lugar];
-            clearTimeout(chipDebounce);
-          } else if (activeLugares.includes(lugar)) {
-            activeLugares = activeLugares.filter(l => l !== lugar);
-            if (activeLugares.length === 0) activeLugares = [lugar];
-          } else {
-            activeLugares.push(lugar);
-          }
-          body.querySelectorAll('.lugar-chip').forEach(c => {
-            c.classList.toggle('active', activeLugares.includes(c.dataset.lugar));
-          });
-          clearTimeout(chipDebounce);
-          chipDebounce = setTimeout(() => refreshList(), isDoubleTap ? 0 : 250);
-        });
-      });
-
-      // Search
-      body.querySelector('#swap-search').addEventListener('input', (e) => {
-        query = e.target.value;
-        refreshList();
-      });
+      filtro.bind(body);
+      refrescar = refreshList;
 
       // Dejar libre
       body.querySelector('#btn-dejar-libre').addEventListener('click', () => {
