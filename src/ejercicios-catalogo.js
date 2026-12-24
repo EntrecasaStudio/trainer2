@@ -440,6 +440,14 @@ export const EJERCICIOS_CATALOGO = [
     descripcion: 'Inclinado hacia adelante con el torso casi paralelo al piso, la espalda recta y una mancuerna en cada mano con las palmas enfrentadas. Con leve flexión en los codos, abrí los brazos lateralmente llevando las mancuernas hacia afuera y arriba, apretando los omóplatos. Bajá controlado. Trabaja el deltoides posterior y equilibra todo el trabajo de empuje. (Bent-over Reverse Fly)'
   },
   {
+    nombre: 'Cruce inverso en polea doble',
+    grupo: 'Hombros', tipo: 'maquina', usaPeso: true,
+    equipo: [['polea']],
+    musculos: 'Deltoides posterior, Romboides, Trapecio medio, Infraespinoso',
+    tags: 'Reverse cable fly, Cable rear delt fly, Cable face pull fly',
+    descripcion: 'Entre las dos poleas a la altura del pecho u hombros. Cruzá los cables: con la mano derecha tomá el cable de la polea izquierda y con la izquierda el de la derecha, brazos estirados al frente con el codo apenas flexionado. Abrí los brazos hacia los costados y un poco hacia atrás, hasta quedar en cruz, llevando los codos hacia atrás y apretando los omóplatos, sin encoger los hombros. Volvé lento hasta cruzar de nuevo las manos. Es el opuesto del cruce de pecho: en vez de unir las manos al centro, las separás. El cable mantiene la tensión sobre el deltoides posterior en todo el recorrido, algo que las mancuernas pierden arriba. Usá poco peso y no balancees el torso. (Reverse Cable Fly)'
+  },
+  {
     nombre: 'Empuje de hombros con barra en banco',
     grupo: 'Hombros', tipo: 'maquina', usaPeso: true,
     equipo: [['banco_plano'], ['barra']],
