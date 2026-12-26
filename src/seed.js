@@ -2623,6 +2623,12 @@ function migrateRockoAjustes() {
     ['Lean', 'Pull B', 0, 1, 'Cat-cow', 'Sentadilla goblet con press', { reps: '10', tipo: 'fuerza' }],
     ['Lean', 'Pull B', 0, 2, 'Elevación de talones en escalón', 'Zancada reversa con remo', { reps: '10', tipo: 'fuerza' }],
     ['Lean', 'Pull B', 0, 2, 'Elevación de talones en cajón', 'Zancada reversa con remo', { reps: '10', tipo: 'fuerza' }],
+    // Lean C2: ROCKO no tiene máquina de pulldown. Va una dominada de agarre
+    // neutro (más amable con el hombro que la abierta, y no está en Pull A ni
+    // Pull C, que usan la de máquina y la abierta). Va detrás de la entrada que
+    // convierte 'Dominadas cerradas' en Pulldown; no es nombre viejo de ese
+    // slot, así que no puede volver atrás.
+    ['Lean', 'Pull B', 1, 2, 'Pulldown agarre cerrado', 'Dominadas grip neutro', { reps: '8' }],
     // Nat: dos pesos muertos en el mismo circuito. Se queda el de barra y el
     // de una pierna pasa a una zancada lateral con goblet (no hay máquina de
     // curl femoral en ROCKO).
