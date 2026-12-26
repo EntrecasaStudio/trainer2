@@ -253,6 +253,14 @@ function restoreWorkout() {
       return false;
     }
     workoutState = data.workoutState;
+    // Si el catálogo pasó a permitir peso en un ejercicio (p. ej. Curl bayesiano
+    // con polea), la copia guardada no lo sabe: se habilita el campo. Nunca se
+    // oculta uno que ya estaba.
+    for (const c of workoutState?.circuitos || []) {
+      for (const e of c.ejercicios || []) {
+        if (e.usaPeso === false && inferUsaPeso(e.nombre)) e.usaPeso = true;
+      }
+    }
     elapsedSeconds = getElapsedSeconds();
     activeCircuitIdx = data.activeCircuitIdx || 0;
     incremento = data.incremento || 2.5;
