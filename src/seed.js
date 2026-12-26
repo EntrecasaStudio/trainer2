@@ -2613,6 +2613,20 @@ function migrateRockoAjustes() {
     // 'Press Hammer' no es el nombre viejo de ninguna entrada de ESTE slot no
     // hay forma de que vuelva atrás.
     ['Nat', 'Press A', 1, 0, 'Press de pecho', 'Press Hammer'],
+
+    // ── Pull B, circuito 1 ──
+    // Lean: el Cat-cow es movilidad sin carga y el talón en escalón es un
+    // ejercicio de una sola articulación en un circuito de fuerza. Entran una
+    // sentadilla goblet con press (falta el patrón de sentadilla junto al peso
+    // muerto) y una zancada con remo (pierna + espalda). Ninguna está en las 4
+    // rutinas vecinas. Si el talón figura 'en cajón' se cubre también.
+    ['Lean', 'Pull B', 0, 1, 'Cat-cow', 'Sentadilla goblet con press', { reps: '10', tipo: 'fuerza' }],
+    ['Lean', 'Pull B', 0, 2, 'Elevación de talones en escalón', 'Zancada reversa con remo', { reps: '10', tipo: 'fuerza' }],
+    ['Lean', 'Pull B', 0, 2, 'Elevación de talones en cajón', 'Zancada reversa con remo', { reps: '10', tipo: 'fuerza' }],
+    // Nat: dos pesos muertos en el mismo circuito. Se queda el de barra y el
+    // de una pierna pasa a una zancada lateral con goblet (no hay máquina de
+    // curl femoral en ROCKO).
+    ['Nat', 'Pull B', 0, 2, 'Peso muerto a una pierna con barra', 'Zancada lateral con goblet', { reps: '10' }],
   ];
   try {
     const rutinas = store.getAll(store.KEYS.rutinas);
