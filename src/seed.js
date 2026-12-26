@@ -1,6 +1,7 @@
 import { store, adelgazarSesion, setSellarOverrides } from './store.js';
 import { formatDateISO, getCycleWeek, getFocusForDay, getISODayOfWeek, getRioFocusForSaturday } from './utils/calendar.js';
 import { findEjercicio } from './ejercicios-catalogo.js';
+import { rutinasDeLugar } from './planificador.js';
 import { keywordUsaPeso } from './utils/inferUsaPeso.js';
 
 const BACKUP_URL_REMOTE = 'https://raw.githubusercontent.com/EntrecasaStudio/trainer2/main/data/backup-v1.json';
@@ -2451,6 +2452,52 @@ function migrateRockoEquipo() {
 // porque ROCKO lo creó el usuario desde la app y el prefijo exacto del nombre
 // no está en el repositorio. Se conservan series y reps: es un cambio de
 // equipamiento, no de volumen.
+// Sábado 26/12 de Lean: el wizard planificó ROCKO del 15 al 31 pero con lunes,
+// miércoles y viernes; el sábado quedó vacío y el calendario de fábrica lo
+// rellenó con una rutina de Casa. Se pone la que sigue en el anillo de ROCKO
+// después de la última que Lean tiene antes de esa fecha: es la misma cuenta
+// que hace el planificador, hecha sobre los datos de cada dispositivo.
+//
+// Respeta lo que ya decidió alguien: si el día es manual (lo cambió a mano), un
+// descanso, ya es de ROCKO, o ya se entrenó, no se toca. Idempotente: al
+// quedar `manual` no vuelve a correr sobre ese día.
+function asignarSabado26RockoLean() {
+  const FECHA = '2026-12-26';
+  const USUARIO = 'Lean';
+  if (formatDateISO(new Date()) > FECHA) return;
+
+  const overrides = store.getObj(store.KEYS.overrides);
+  const userOv = overrides[USUARIO];
+  if (!userOv) return;
+
+  const cur = userOv[FECHA];
+  if (cur?.manual || cur?.rest) return;
+
+  const rutinas = store.getAll(store.KEYS.rutinas);
+  const esRocko = (r) => r && /rocko/i.test(r.nombre || '') && r.usuario === USUARIO && !r.deletedAt;
+  if (esRocko(rutinas.find(r => r.id === cur?.rutinaId))) return;
+
+  const sesiones = store.getAll(store.KEYS.sesiones) || [];
+  if (sesiones.some(s => s.usuario === USUARIO && s.fecha === FECHA)) return;
+
+  let ultimo = null;
+  for (const [fecha, ov] of Object.entries(userOv)) {
+    if (fecha >= FECHA) continue;
+    const r = rutinas.find(x => x.id === ov?.rutinaId);
+    if (esRocko(r) && (!ultimo || fecha > ultimo.fecha)) ultimo = { fecha, r };
+  }
+  if (!ultimo) return;
+
+  const anillo = rutinasDeLugar(rutinas, USUARIO, ultimo.r.lugar);
+  const i = anillo.findIndex(r => r.id === ultimo.r.id);
+  if (i < 0 || !anillo.length) return;
+  const siguiente = anillo[(i + 1) % anillo.length];
+
+  userOv[FECHA] = { rutinaId: siguiente.id, tipo: siguiente.foco, lugar: siguiente.lugar, manual: true };
+  store.set(store.KEYS.overrides, overrides);
+  console.log(`[Migración] Lean ${FECHA}: ${siguiente.nombre} (sigue a ${ultimo.r.nombre} del ${ultimo.fecha})`);
+}
+
 function migrateRockoAjustes() {
   const SWAPS = [
     // Lo único que ROCKO no tiene: sliders.
@@ -3210,6 +3257,7 @@ async function seedV2Interno() {
   migrateMaquinaFuerzaSplit();
   migrateRockoEquipo();
   migrateRockoAjustes();
+  asignarSabado26RockoLean();
   clearPhantomUsaPesoOverrides();
   fixCurlBayesianoReps();
 
