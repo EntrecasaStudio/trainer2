@@ -232,6 +232,19 @@
   margin-bottom: var(--space-md);
 }
 
+.calendar-titulo-wrap { display: flex; align-items: center; gap: var(--space-sm); }
+
+.cal-hoy {
+  border: 1px solid var(--color-accent, currentColor);
+  background: transparent;
+  color: var(--color-accent, inherit);
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-size: var(--text-xs, 12px);
+  font-weight: var(--fw-medium);
+  cursor: pointer;
+}
+
 .calendar-title {
   font-size: var(--text-sm);
   font-weight: var(--fw-medium);

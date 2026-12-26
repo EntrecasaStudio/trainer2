@@ -17,15 +17,19 @@ let _searchVisible = false;
 let _viewMonth = null;
 let _viewYear = null;
 let _homeExpanded = false;
-let _lastMountTime = 0;
+let _lastMountDay = null;
 
+// La vista vuelve a montarse sola cuando llegan datos nuevos (sincronización,
+// volver a abrir la app). Antes eso devolvía el calendario a hoy a los 5 s de
+// la última carga, así que editar un día de otro mes se perdía. Ahora la fecha
+// elegida se conserva; sólo se vuelve a hoy al abrir la app o cuando cambia el
+// día. Para volver a mano está el botón "Hoy" del calendario.
 export function mountHome(container) {
   activeUsuario = store.getActiveUser();
   document.body.setAttribute('data-usuario', activeUsuario);
-  const now = Date.now();
-  const isRemount = (now - _lastMountTime) < 5000;
-  _lastMountTime = now;
-  if (!isRemount) {
+  const hoy = formatDateISO(new Date());
+  if (_lastMountDay !== hoy) {
+    _lastMountDay = hoy;
     selectedDate = new Date();
     selectedDate.setHours(0, 0, 0, 0);
     _viewMonth = selectedDate.getMonth();
@@ -626,6 +630,7 @@ function renderCalendar() {
   const sesiones = store.getAll(store.KEYS.sesiones);
 
   const monthName = MONTH_NAMES[_viewMonth];
+  const fueraDeHoy = formatDateISO(selectedDate) !== todayStr || _viewMonth !== today.getMonth() || _viewYear !== today.getFullYear();
 
   container.innerHTML = `
     <div class="calendar">
@@ -633,7 +638,10 @@ function renderCalendar() {
         <button class="btn-icon-header" id="cal-prev" title="Mes anterior">
           <i class="ph ph-caret-left"></i>
         </button>
-        <span class="calendar-title">${monthName} ${_viewYear}</span>
+        <span class="calendar-titulo-wrap">
+          <span class="calendar-title">${monthName} ${_viewYear}</span>
+          ${fueraDeHoy ? `<button class="cal-hoy" id="cal-hoy" title="Volver a hoy">Hoy</button>` : ''}
+        </span>
         <button class="btn-icon-header" id="cal-next" title="Mes siguiente">
           <i class="ph ph-caret-right"></i>
         </button>
@@ -665,6 +673,16 @@ function renderCalendar() {
       </div>
     </div>
   `;
+
+  document.getElementById('cal-hoy')?.addEventListener('click', () => {
+    selectedDate = new Date();
+    selectedDate.setHours(0, 0, 0, 0);
+    _viewMonth = selectedDate.getMonth();
+    _viewYear = selectedDate.getFullYear();
+    renderRoutineCard();
+    renderCalendar();
+    renderNextWorkout();
+  });
 
   // Month navigation
   document.getElementById('cal-prev')?.addEventListener('click', () => {
