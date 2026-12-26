@@ -2636,6 +2636,11 @@ function migrateRockoAjustes() {
     // carga; los pájaros con mancuerna trabajan lo mismo con peso.
     ['Lean', 'Pull B', 2, 2, 'Biceps en banco', 'Curl martillo con cuerda en polea baja', { reps: '12' }],
     ['Nat', 'Pull B', 2, 0, 'Banda pull-apart', 'Pájaros con mancuerna', { reps: '12' }],
+    // Pull B, circuito 4. Lean: eran tres de pecho; el Press de pecho pasa a
+    // curl en TRX para que sea pecho y bíceps (ninguna de las 4 vecinas lo
+    // tiene). Nat: la rotación torácica es movilidad; entra la rueda abdominal.
+    ['Lean', 'Pull B', 3, 0, 'Press de pecho', 'Bíceps curl en TRX', { reps: '12' }],
+    ['Nat', 'Pull B', 3, 2, 'Rotación torácica', 'Ab wheel', { reps: '8', tipo: 'fuerza' }],
     // Nat: tampoco tiene banco para el bíceps. Ya hace martillo en el mismo
     // circuito, así que entra el curl bayesiano en polea (bíceps estirado, cabeza
     // larga); ninguna de sus 4 vecinas lo tiene.
