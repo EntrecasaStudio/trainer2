@@ -10,7 +10,7 @@ import { openModal, closeModal } from '../components/modal.js';
 import { showToast, showToastAction } from '../components/toast.js';
 import { store } from '../../store.js';
 import { getLugares, getLugar } from '../../lugares.js';
-import { planificar, textoAviso, rutinasDeLugar, MINIMO_ROTACION } from '../../planificador.js';
+import { planificar, aplicarPlan, textoAviso, rutinasDeLugar, MINIMO_ROTACION } from '../../planificador.js';
 import { openGenerador } from './generador-ui.js';
 import { openLugarWizard } from './lugar-wizard.js';
 import { formatDateISO } from '../../utils/calendar.js';
@@ -308,18 +308,12 @@ function aplicar() {
   const todos = store.getObj(store.KEYS.overrides);
   const previo = { ...(todos[P.usuario] || {}) };
 
-  // Planificar un período lo REEMPLAZA, no se superpone. Si no, cambiar los
-  // días de lunes/miércoles/viernes a martes/jueves/sábado dejaría los seis:
-  // los nuevos se agregan y los viejos siguen ahí.
-  //
-  // Lo que el usuario eligió a mano sobrevive: una rutina puesta a dedo
-  // (`manual`) o un día de descanso (`rest`).
-  const resultante = {};
-  for (const [fecha, ov] of Object.entries(previo)) {
-    const dentro = P.tramos.some(t => fecha >= t.desde && fecha <= t.hasta);
-    if (!dentro || ov?.manual || ov?.rest) resultante[fecha] = ov;
-  }
-  Object.assign(resultante, nuevos);
+  // Planificar un período lo REEMPLAZA (ver aplicarPlan): los días elegidos
+  // reciben rutina y los que no, quedan libres en vez de rellenarse con Casa.
+  const fechasConSesion = new Set(
+    (store.getAll(store.KEYS.sesiones) || [])
+      .filter(s => s.usuario === P.usuario).map(s => s.fecha));
+  const resultante = aplicarPlan({ previo, nuevos, tramos: P.tramos, fechasConSesion });
 
   todos[P.usuario] = resultante;
   store.set(store.KEYS.overrides, todos);

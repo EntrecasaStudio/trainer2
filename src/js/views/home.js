@@ -96,7 +96,7 @@ function getRoutineForDate(date, usuario) {
   const override = overrides[usuario]?.[dateStr];
 
   if (override) {
-    if (override.rest) return null;
+    if (override.rest || override.libre) return null;
     const rutinas = store.getAll(store.KEYS.rutinas);
     const found = rutinas.find(r => r.id === override.rutinaId);
     if (found) return found;

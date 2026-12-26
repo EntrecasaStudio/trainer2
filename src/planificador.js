@@ -178,6 +178,42 @@ export function planificar({ usuario, tramos = [], rutinas = [], overridesActual
   return { overrides, conflictos, respetados, avisos, resumen };
 }
 
+/**
+ * Calendario de un usuario después de aplicar un plan. Lo que hace es REEMPLAZAR
+ * el período, no superponerse:
+ *
+ *   · los días elegidos reciben su rutina (`nuevos`);
+ *   · los días del período que NO se eligieron quedan LIBRES (`{ libre: true }`)
+ *     y no vuelven a llenarse solos. Sin esto el calendario de fábrica, que
+ *     corre en cada arranque, rellenaba esos huecos con Casa (un sábado vacío
+ *     dentro de un plan de ROCKO aparecía como una rutina de Casa);
+ *   · se conserva lo que alguien decidió a mano (`manual`), los descansos
+ *     (`rest`) y los días con un entrenamiento ya hecho (`fechasConSesion`).
+ *
+ * Un día libre no se respeta al replanificar: sólo `manual` y `rest` son
+ * decisiones de alguien, `libre` es consecuencia de un plan.
+ */
+export function aplicarPlan({ previo = {}, nuevos = {}, tramos = [], fechasConSesion = new Set() }) {
+  const dentro = (fecha) => tramos.some(t => t.desde && t.hasta && fecha >= t.desde && fecha <= t.hasta);
+  const resultante = {};
+  for (const [fecha, ov] of Object.entries(previo)) {
+    if (!dentro(fecha) || ov?.manual || ov?.rest || fechasConSesion.has(fecha)) resultante[fecha] = ov;
+  }
+  Object.assign(resultante, nuevos);
+
+  for (const t of tramos) {
+    if (!t.desde || !t.hasta || t.hasta < t.desde) continue;
+    const d = new Date(t.desde + 'T00:00:00');
+    const fin = new Date(t.hasta + 'T00:00:00');
+    while (d <= fin) {
+      const fecha = formatDateISO(d);
+      if (!(fecha in resultante) && !fechasConSesion.has(fecha)) resultante[fecha] = { libre: true };
+      d.setDate(d.getDate() + 1);
+    }
+  }
+  return resultante;
+}
+
 // Texto para humanos de un aviso. Vive acá y no en la vista para que el aviso
 // y su explicación no se separen.
 export function textoAviso(a) {

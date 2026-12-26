@@ -2297,7 +2297,7 @@ function ensureCalendarOverrides() {
     const { usuario, lugar, date, foco, letraMin, letraMax } = entry;
     const cur = overrides[usuario][date];
     const curR = cur?.rutinaId ? rutinaById.get(cur.rutinaId) : null;
-    if (cur?.rest) continue;
+    if (cur?.rest || cur?.libre) continue; // libre: lo dejó así un plan del wizard
     const doneAlready = (sesionByKey.get(`${usuario}|${date}`) || []).some(s => {
       const r = rutinaById.get(s.rutinaId);
       return r && r.lugar === lugar && r.foco === foco;
