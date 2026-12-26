@@ -2627,6 +2627,9 @@ function migrateRockoAjustes() {
     // de una pierna pasa a una zancada lateral con goblet (no hay máquina de
     // curl femoral en ROCKO).
     ['Nat', 'Pull B', 0, 2, 'Peso muerto a una pierna con barra', 'Zancada lateral con goblet', { reps: '10' }],
+    // El empuje de cadera en cajón es incómodo de armar: se hace desde el piso,
+    // con mancuerna o kettlebell sobre la cadera.
+    ['Nat', 'Pull B', 0, 1, 'Empuje de cadera en cajon', 'Empuje de cadera en piso con peso', { reps: '12' }],
   ];
   try {
     const rutinas = store.getAll(store.KEYS.rutinas);
