@@ -282,12 +282,54 @@ export function resumeWorkout(container) {
   if (workoutState) renderWorkout(container);
 }
 
+// Firma de los ejercicios de una rutina: sirve para saber si la rutina cambió
+// desde que se armó el entreno en curso.
+function firmaRutina(rutina) {
+  return (rutina?.circuitos || []).map(c => (c.ejercicios || []).map(e => e.nombre).join('|')).join('||');
+}
+
+// Un entreno guardado es una COPIA de la rutina al momento de abrirla. Si la
+// rutina se modificó después (un ajuste de la app, una edición) y todavía no se
+// hizo ninguna serie, la copia está desactualizada: en el teléfono se veía el
+// ejercicio viejo aunque la vista previa mostrara el nuevo. Si ya hay series
+// hechas no se toca: no se pierde lo que se cargó.
+function entrenoDesactualizado(rutina) {
+  if (!workoutState || !rutina) return false;
+  const empezo = workoutState.circuitos.some(c => c.completed ||
+    c.ejercicios.some(e => (e.seriesData || []).some(sd => sd.done)));
+  if (empezo) return false;
+  const actual = firmaRutina(rutina);
+  if (workoutState.rutinaSig != null) return workoutState.rutinaSig !== actual;
+  // Entrenos guardados antes de que existiera la firma: se comparan los nombres.
+  const copia = workoutState.circuitos.map(c => c.ejercicios.map(e => e.nombre).join('|')).join('||');
+  return copia !== actual;
+}
+
 export function mountWorkout(container, params) {
-  const [rutinaId, fecha] = params;
+  let [rutinaId, fecha] = params;
 
   if (finishedSummary) {
     renderSummary(container);
     return;
+  }
+
+  // Si hay un entreno sin empezar y la rutina cambió, se arma de nuevo con la
+  // rutina actual, conservando el reloj que ya corría.
+  let reloj = null;
+  if (!workoutState) restoreWorkout();
+  if (workoutState && (!rutinaId || workoutState.rutinaId === rutinaId)) {
+    const vigente = store.findById(store.KEYS.rutinas, workoutState.rutinaId);
+    if (entrenoDesactualizado(vigente)) {
+      reloj = {
+        startTime: workoutState.startTime,
+        accumSeconds: workoutState.accumSeconds,
+        segmentStart: workoutState.segmentStart,
+        fecha: workoutState.fecha,
+      };
+      workoutState = null;
+      try { localStorage.removeItem(WS_KEY); } catch {}
+      rutinaId = vigente.id;
+    }
   }
 
   if (workoutState && workoutState.rutinaId === rutinaId) {
@@ -319,12 +361,13 @@ export function mountWorkout(container, params) {
     rutinaId: rutina.id,
     rutinaNombre: rutina.nombre,
     rutinaNumero: rutina.numero,
+    rutinaSig: firmaRutina(rutina),
     lugar: rutina.lugar || 'SPORT_FITNESS',
     usuario,
-    fecha: fecha || formatDateISO(new Date()),
-    startTime: new Date().toISOString(),
-    accumSeconds: 0,          // banked active seconds from previous segments
-    segmentStart: Date.now(), // ms when current active segment began; null = paused
+    fecha: fecha || reloj?.fecha || formatDateISO(new Date()),
+    startTime: reloj?.startTime ?? new Date().toISOString(),
+    accumSeconds: reloj?.accumSeconds ?? 0,          // banked active seconds from previous segments
+    segmentStart: reloj ? reloj.segmentStart : Date.now(), // ms when current active segment began; null = paused
     circuitos: rutina.circuitos.map(c => ({
       id: c.id,
       nombre: c.nombre || (Array.isArray(c.grupoMuscular) ? c.grupoMuscular.join(' · ') : (typeof c.grupoMuscular === 'string' ? c.grupoMuscular : 'Circuito')),
@@ -396,6 +439,7 @@ export function mountWorkout(container, params) {
     });
   });
 
+  if (reloj) elapsedSeconds = getElapsedSeconds();
   persistWorkout();
   renderWorkout(container);
 }
