@@ -529,6 +529,14 @@ export const EJERCICIOS_CATALOGO = [
     descripcion: 'De pie frente a una polea alta (o a los costados con poleas), con el brazo elevado a la altura del hombro, flexioná el codo llevando la mano hacia la oreja. Trabaja el bíceps en posición acortada (ángulo de 90° del hombro). Alta activación de la cabeza corta. (High Cable Curl)'
   },
   {
+    nombre: 'Curl martillo con cuerda en polea baja',
+    grupo: 'Brazos', tipo: 'maquina', usaPeso: true,
+    equipo: [['polea']],
+    musculos: 'Braquial, Bíceps, Antebrazo',
+    tags: 'Rope hammer curl, Cable rope hammer curl, Cable hammer curl',
+    descripcion: 'De pie frente a una polea baja con la cuerda, agarrala con las palmas enfrentadas y los codos pegados al cuerpo. Flexioná los codos llevando las manos hacia los hombros, con agarre neutro, y bajá lento. La polea mantiene la tensión en todo el recorrido. Trabaja braquial y antebrazo además del bíceps. (Rope Hammer Curl)'
+  },
+  {
     nombre: 'Triceps con polea',
     grupo: 'Brazos', tipo: 'maquina', usaPeso: true,
     equipo: [['polea']],

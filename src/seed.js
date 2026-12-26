@@ -2629,6 +2629,17 @@ function migrateRockoAjustes() {
     // convierte 'Dominadas cerradas' en Pulldown; no es nombre viejo de ese
     // slot, así que no puede volver atrás.
     ['Lean', 'Pull B', 1, 2, 'Pulldown agarre cerrado', 'Dominadas grip neutro', { reps: '8' }],
+    // Pull B, circuito 3. Lean: no hay banco para el bíceps y los dos de polea
+    // del catálogo chocan con las vecinas (Biceps alto en polea en Press C,
+    // Curl bayesiano en Pull A): entra el curl martillo con cuerda, agarre
+    // neutro, que ninguna de las 4 tiene. Nat: el pull-apart con banda casi no
+    // carga; los pájaros con mancuerna trabajan lo mismo con peso.
+    ['Lean', 'Pull B', 2, 2, 'Biceps en banco', 'Curl martillo con cuerda en polea baja', { reps: '12' }],
+    ['Nat', 'Pull B', 2, 0, 'Banda pull-apart', 'Pájaros con mancuerna', { reps: '12' }],
+    // Nat: tampoco tiene banco para el bíceps. Ya hace martillo en el mismo
+    // circuito, así que entra el curl bayesiano en polea (bíceps estirado, cabeza
+    // larga); ninguna de sus 4 vecinas lo tiene.
+    ['Nat', 'Pull B', 2, 1, 'Biceps en banco', 'Curl bayesiano', { reps: '12' }],
     // Nat: dos pesos muertos en el mismo circuito. Se queda el de barra y el
     // de una pierna pasa a una zancada lateral con goblet (no hay máquina de
     // curl femoral en ROCKO).
