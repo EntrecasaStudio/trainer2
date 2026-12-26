@@ -2498,6 +2498,62 @@ function asignarSabado26RockoLean() {
   console.log(`[Migración] Lean ${FECHA}: ${siguiente.nombre} (sigue a ${ultimo.r.nombre} del ${ultimo.fecha})`);
 }
 
+// El planificador reparte el anillo de ROCKO sin contar los días que no se
+// eligieron, así que al llenar a mano un sábado vacío la rutina de ese día puede
+// repetirse el lunes siguiente (Press C el 26 y otra vez el 28). Del 26 al 31 de
+// diciembre, si un día de ROCKO sin marcar a mano repite la rutina del día de
+// ROCKO anterior, pasa a la siguiente del anillo; en cascada, así el resto del
+// plan sigue sin huecos. Sólo toca días ROCKO no manuales: lo que alguien puso a
+// mano no se mueve. Estable: una vez corregido no hay más repetidas.
+function evitarRepetidasRocko() {
+  const DESDE = '2026-12-26';
+  const HASTA = '2026-12-31';
+  if (formatDateISO(new Date()) > HASTA) return;
+
+  const overrides = store.getObj(store.KEYS.overrides);
+  const rutinas = store.getAll(store.KEYS.rutinas);
+  const sesiones = store.getAll(store.KEYS.sesiones) || [];
+  let cambios = 0;
+
+  for (const usuario of ['Lean', 'Nat']) {
+    const userOv = overrides[usuario];
+    if (!userOv) continue;
+    const esRocko = (r) => r && /rocko/i.test(r.nombre || '') && r.usuario === usuario && !r.deletedAt;
+
+    // Última rutina de ROCKO anterior al rango: de ahí se compara el primer día.
+    let previa = null;
+    for (const [fecha, ov] of Object.entries(userOv)) {
+      if (fecha >= DESDE) continue;
+      const r = rutinas.find(x => x.id === ov?.rutinaId);
+      if (esRocko(r) && (!previa || fecha > previa.fecha)) previa = { fecha, id: r.id, lugar: r.lugar };
+    }
+
+    const fechas = Object.keys(userOv).filter(f => f >= DESDE && f <= HASTA).sort();
+    let anteriorId = previa?.id ?? null;
+    for (const fecha of fechas) {
+      const ov = userOv[fecha];
+      const r = rutinas.find(x => x.id === ov?.rutinaId);
+      if (!esRocko(r)) continue;
+      if (anteriorId && r.id === anteriorId && !ov.manual && !ov.rest &&
+          !sesiones.some(s => s.usuario === usuario && s.fecha === fecha)) {
+        const anillo = rutinasDeLugar(rutinas, usuario, r.lugar);
+        const i = anillo.findIndex(x => x.id === r.id);
+        if (i >= 0 && anillo.length > 1) {
+          const sig = anillo[(i + 1) % anillo.length];
+          userOv[fecha] = { ...ov, rutinaId: sig.id, tipo: sig.foco, lugar: sig.lugar };
+          console.log(`[Migración] ${usuario} ${fecha}: ${r.nombre} repetía el día anterior → ${sig.nombre}`);
+          anteriorId = sig.id;
+          cambios++;
+          continue;
+        }
+      }
+      anteriorId = r.id;
+    }
+  }
+
+  if (cambios) store.set(store.KEYS.overrides, overrides);
+}
+
 function migrateRockoAjustes() {
   const SWAPS = [
     // Lo único que ROCKO no tiene: sliders.
@@ -3258,6 +3314,7 @@ async function seedV2Interno() {
   migrateRockoEquipo();
   migrateRockoAjustes();
   asignarSabado26RockoLean();
+  evitarRepetidasRocko();
   clearPhantomUsaPesoOverrides();
   fixCurlBayesianoReps();
 
