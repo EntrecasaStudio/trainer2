@@ -2641,6 +2641,9 @@ function migrateRockoAjustes() {
     // tiene). Nat: la rotación torácica es movilidad; entra la rueda abdominal.
     ['Lean', 'Pull B', 3, 0, 'Press de pecho', 'Bíceps curl en TRX', { reps: '12' }],
     ['Nat', 'Pull B', 3, 2, 'Rotación torácica', 'Ab wheel', { reps: '8', tipo: 'fuerza' }],
+    // Lean C3: la rutina no tenía core exigente; el Bus driver (core y hombro con
+    // poca carga) pasa a rueda abdominal. Ninguna de las 4 vecinas la tiene.
+    ['Lean', 'Pull B', 2, 1, 'Bus driver con disco', 'Ab wheel', { reps: '8', tipo: 'fuerza' }],
     // Nat: tampoco tiene banco para el bíceps. Ya hace martillo en el mismo
     // circuito, así que entra el curl bayesiano en polea (bíceps estirado, cabeza
     // larga); ninguna de sus 4 vecinas lo tiene.
