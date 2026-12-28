@@ -529,6 +529,14 @@ export const EJERCICIOS_CATALOGO = [
     descripcion: 'De pie frente a una polea alta (o a los costados con poleas), con el brazo elevado a la altura del hombro, flexioná el codo llevando la mano hacia la oreja. Trabaja el bíceps en posición acortada (ángulo de 90° del hombro). Alta activación de la cabeza corta. (High Cable Curl)'
   },
   {
+    nombre: 'Bíceps curl en polea baja',
+    grupo: 'Brazos', tipo: 'maquina', usaPeso: true,
+    equipo: [['polea']],
+    musculos: 'Bíceps, Braquial, Antebrazo',
+    tags: 'Cable curl, Low cable curl, Standing cable biceps curl',
+    descripcion: 'De pie frente a una polea con el anclaje abajo y una barra recta, barra Z o manija. Agarrá con las palmas hacia arriba, codos pegados al cuerpo y flexioná llevando las manos hacia los hombros sin balancear el torso. Bajá lento hasta extender del todo: la polea mantiene la tensión en todo el recorrido, incluso arriba, donde las mancuernas la pierden. Se puede hacer a un brazo con la manija. (Cable Curl)'
+  },
+  {
     nombre: 'Curl martillo con cuerda en polea baja',
     grupo: 'Brazos', tipo: 'maquina', usaPeso: true,
     equipo: [['polea']],
