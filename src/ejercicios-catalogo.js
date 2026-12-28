@@ -835,6 +835,14 @@ export const EJERCICIOS_CATALOGO = [
     descripcion: 'Apoyado en barras paralelas, bajá el cuerpo flexionando los codos con el torso inclinado hacia adelante. Subí empujando. La inclinación enfatiza el pectoral; más erguido trabaja más tríceps. Codos a ~45° del cuerpo. (Parallel Bar Dips)'
   },
   {
+    nombre: 'Fondos en anillas',
+    grupo: 'Pecho', tipo: 'funcional', usaPeso: false,
+    equipo: [['trx']],
+    musculos: 'Pectoral mayor, Tríceps, Deltoides anterior, Core',
+    tags: 'Ring dips, Gymnastic ring dips',
+    descripcion: 'Colgado de dos anillas a la altura de la cintura, con los brazos extendidos y las anillas pegadas al cuerpo, bajá flexionando los codos hasta que los hombros queden a la altura de los codos. Subí empujando y terminá con las anillas giradas hacia afuera. Al ser inestables, exigen mucho más hombro y core que las paralelas. Para empezar, hacelo con los pies apoyados en el piso o en un cajón, o con una banda. (Ring Dips)'
+  },
+  {
     nombre: 'Dominadas',
     grupo: 'Espalda', tipo: 'funcional', usaPeso: true,
     equipo: [['barra_dominadas']],
