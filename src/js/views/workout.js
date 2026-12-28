@@ -2,7 +2,7 @@ import { store, adelgazarSesion } from '../../store.js';
 import { registrarCambios } from '../../cambios.js';
 import { router } from '../../router.js';
 import { inferUsaPeso } from '../../utils/inferUsaPeso.js';
-import { parseDecimal } from '../../utils/format.js';
+import { parseDecimal, getGrupoColor } from '../../utils/format.js';
 import { formatTimer } from '../../utils/format.js';
 import {
   getUnidad, setUnidad, otraUnidad, incrementos, incrementoValido, INCREMENTO_DEFAULT,
@@ -11,6 +11,8 @@ import {
 import { formatDateISO } from '../../utils/calendar.js';
 import { showToast, showToastAction } from '../components/toast.js';
 import { botonPersona } from '../components/persona.js';
+import { animacionDe, musculosActivos } from '../../animaciones.js';
+import { figuraSvg, animar } from '../../utils/figura.js';
 import { openEjercicioInfo } from './ejercicios.js';
 import { EJERCICIOS_CATALOGO, GRUPOS_MUSCULARES, searchEjercicios, coincideBusqueda } from '../../ejercicios-catalogo.js';
 
@@ -635,8 +637,13 @@ function renderExerciseCard(e, ci, ei) {
   // lee de un vistazo. Repetirlo en esta línea le robaba lugar a series/reps/kg.
   const summaryText = summaryParts.join(' · ');
 
+  // En modo edición manda el orden (arrastrar, cambiar, quitar): sin figura.
+  const anim = editMode ? null : animacionDe(e.nombre);
+  const grupo = EJERCICIOS_CATALOGO.find(c => c.nombre === e.nombre)?.grupo;
+
   return `
-    <div class="exercise-card ${isExpanded ? 'expanded' : ''} ${allDone ? 'all-done' : ''}" data-ci="${ci}" data-ei="${ei}">
+    <div class="exercise-card ${isExpanded ? 'expanded' : ''} ${allDone ? 'all-done' : ''} ${anim ? 'con-figura' : ''}" data-ci="${ci}" data-ei="${ei}">
+      ${anim ? `<button class="exercise-figura" data-nombre="${e.nombre}" style="--grupo-color:${getGrupoColor(grupo)};" aria-label="Ver cómo se hace ${e.nombre}">${figuraSvg(anim, musculosActivos(e.nombre), 0.5)}</button>` : ''}
       <div class="exercise-card-header" data-expand-key="${key}">
         <div class="exercise-name-group">
           ${editMode ? `<i class="ph ph-dots-six-vertical drag-handle" style="font-size:20px;color:var(--color-text-muted);cursor:grab;touch-action:none;flex-shrink:0;"></i>` : ''}
@@ -1043,7 +1050,9 @@ function bindExerciseEvents(container, scope) {
   });
 
   // Info buttons
-  scope.querySelectorAll('.info-btn').forEach(btn => {
+  scope.querySelectorAll('.exercise-figura').forEach(b => animar(b.firstElementChild, animacionDe(b.dataset.nombre)));
+
+  scope.querySelectorAll('.info-btn, .exercise-figura').forEach(btn => {
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
       openEjercicioInfo(btn.dataset.nombre, ({ renamed, oldName, newName } = {}) => {

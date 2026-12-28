@@ -600,6 +600,15 @@ function openEditSheet(currentRutina) {
   });
 }
 
+const NOMBRE_TIPO = { press: 'Press', pull: 'Pull', otro: 'Otro' };
+
+// 'press' | 'pull' | null. El foco manda; si no lo dice (rutinas creadas a mano,
+// sesiones de una rutina ya borrada) se saca del nombre.
+function tipoDeDia(rutina, nombre) {
+  if (rutina?.foco === 'press' || rutina?.foco === 'pull') return rutina.foco;
+  return /\b(press|pull)\b/i.exec(nombre || '')?.[1].toLowerCase() || null;
+}
+
 function renderCalendar() {
   const container = document.getElementById('calendar-container');
   if (!container) return;
@@ -626,7 +635,7 @@ function renderCalendar() {
   // Check overrides for dots — only show dot if the rutina actually exists
   const overrides = store.getObj(store.KEYS.overrides);
   const rutinas = store.getAll(store.KEYS.rutinas);
-  const rutinaIds = new Set(rutinas.map(r => r.id));
+  const rutinaPorId = new Map(rutinas.map(r => [r.id, r]));
   const sesiones = store.getAll(store.KEYS.sesiones);
 
   const monthName = MONTH_NAMES[_viewMonth];
@@ -654,8 +663,13 @@ function renderCalendar() {
           const isSelected = dateStr === formatDateISO(selectedDate);
           const isOtherMonth = day.getMonth() !== _viewMonth;
           const ov = overrides[activeUsuario]?.[dateStr];
-          const hasWorkout = ov && !ov.rest && rutinaIds.has(ov.rutinaId);
-          const isCompleted = sesiones.some(s => s.fecha === dateStr && s.usuario === activeUsuario);
+          const rutinaDia = ov && !ov.rest ? rutinaPorId.get(ov.rutinaId) : null;
+          const hasWorkout = !!rutinaDia;
+          const sesion = sesiones.find(s => s.fecha === dateStr && s.usuario === activeUsuario);
+          const isCompleted = !!sesion;
+          // Si se entrenó, vale lo que se hizo, no lo que estaba planeado.
+          const rutinaHecha = sesion ? rutinaPorId.get(sesion.rutinaId) : null;
+          const tipo = tipoDeDia(rutinaHecha, sesion?.rutinaNombre) || tipoDeDia(rutinaDia, rutinaDia?.nombre) || (isCompleted || hasWorkout ? 'otro' : null);
           const isMissed = hasWorkout && !isCompleted && dateStr < todayStr;
 
           const classes = [
@@ -668,8 +682,17 @@ function renderCalendar() {
             isMissed ? 'missed' : '',
           ].filter(Boolean).join(' ');
 
-          return `<span class="${classes}" data-date="${dateStr}">${day.getDate()}</span>`;
+          const estado = isCompleted ? 'hecho' : isMissed ? 'salteado' : 'por hacer';
+          const chip = tipo
+            ? `<span class="cal-tipo cal-tipo--${tipo}" title="${NOMBRE_TIPO[tipo]}, ${estado}">${isCompleted ? '<i class="ph ph-check" aria-hidden="true"></i>' : ''}${NOMBRE_TIPO[tipo]}</span>`
+            : '';
+          return `<span class="${classes}" data-date="${dateStr}">${day.getDate()}${chip}</span>`;
         }).join('')}
+      </div>
+      <div class="cal-leyenda">
+        <span><b class="pend"></b>Por hacer</span>
+        <span><b class="ok"></b>Hecho</span>
+        <span><s>Press</s> Salteado</span>
       </div>
     </div>
   `;

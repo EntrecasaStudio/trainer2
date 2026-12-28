@@ -1,21 +1,31 @@
 :root {
-  --color-bg: #1A1A1A;
-  --color-surface: #242424;
-  --color-surface-alt: #2E2E2E;
-  --color-border: #3A3A3A;
-  --color-text: #F5F0E8;
-  --color-text-muted: #ABABAB;
+  /* Fondo negro puro y texto blanco puro. Antes era gris #1A1A1A con texto
+     crema y las tarjetas a un paso del fondo (1,11:1): todo quedaba en la misma
+     franja de grises y se veía lavado. Sobre negro los acentos se leen más
+     saturados sin tocarlos. */
+  --color-bg: #000000;
+  --color-surface: #18191B;
+  --color-surface-alt: #2A2C2F;
+  --color-border: #45484D;
+  --color-text: #FFFFFF;
+  --color-text-muted: #BFC3C9;
+  --color-text-dim: #7C8188;
   --color-accent: #FFCD00;
   --color-accent-hover: #E5B800;
   /* Tinta para el texto que va ENCIMA del acento. Los dos acentos son claros:
      blanco sobre el amarillo de Lean da 1,50:1 y sobre el violeta de Nat,
      2,72:1; los dos ilegibles. Este negro da 11,59:1 y 6,40:1. */
   --color-on-accent: #1A1A1A;
-  --color-danger: #f87171;
+  --color-danger: #FF6B6B;
   --color-warning: #D4A028;
 
   --color-lean: #FFCD00;
   --color-nat: #A78BFA;
+
+  /* Tipo de día. Ninguno es el acento de una persona ni un color de estado
+     (verde hecho, rojo salteado), para que no se confundan. */
+  --color-press: #FF9F0A;
+  --color-pull: #4CC2FF;
 
   --color-tag-core: #BF5AF2;
   --color-tag-piernas: #0A84FF;
@@ -35,7 +45,7 @@
 
   --font-main: "ff-basic-gothic-pro", system-ui, -apple-system, sans-serif;
   /* Type scale 1.25 (Major Third) — base 1rem */
-  --text-xs: 0.64rem;    /* 10.24px */
+  --text-xs: 0.7rem;     /* 11.2px  */
   --text-sm: 0.8rem;     /* 12.8px  */
   --text-base: 1rem;     /* 16px    */
   --text-lg: 1.25rem;    /* 20px    */

@@ -1,4 +1,4 @@
-const CACHE = 'trainer2-v2-541';
+const CACHE = 'trainer2-v2-542';
 const PRECACHE = [
   './',
   './index.html',
@@ -18,6 +18,8 @@ const PRECACHE = [
   './src/utils/format.js',
   './src/utils/units.js',
   './src/utils/muscle-illustrations.js',
+  './src/utils/figura.js',
+  './src/animaciones.js',
   './images/kettlebell-3d.png',
   // Íconos: antes venían de unpkg.com, que el worker no toca (sólo cachea el
   // propio origen). Sin conexión, o con el CDN lento, quedaban cuadrados vacíos.

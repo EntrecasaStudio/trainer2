@@ -57,6 +57,8 @@ CASA rotation order: Press A → Pull A → Press B → Pull B → Press C → P
 - The English name is used for YouTube video search — the `tags` first entry is what gets searched.
 - Include the English name in parentheses at the end of the `descripcion` too (e.g., `"... (Farmer's Walk)"`).
 
+- Every catalog exercise needs an animation: add its name to a movement in `ASIGNADOS` (`src/animaciones.js`), or write a new movement in `MOVIMIENTOS`. `tests/animaciones.test.js` fails otherwise. Look at the rendered poses before shipping a new movement; the test only checks that it exists and doesn't jump.
+
 ## Code Conventions
 
 - No build step — plain ES modules served as static files.
