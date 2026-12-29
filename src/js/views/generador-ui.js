@@ -20,12 +20,6 @@ import { rutinasDeLugar } from '../../planificador.js';
 
 let G = null;
 
-function usuariosConocidos() {
-  const de = new Set(store.getAll(store.KEYS.rutinas).map(r => r.usuario).filter(Boolean));
-  if (!de.size) { de.add('Lean'); de.add('Nat'); }
-  return [...de];
-}
-
 function disponiblesEn(lugarId) {
   const eq = getEquipoDeLugar(lugarId);
   return EJERCICIOS_CATALOGO.filter(e => eq === null || estaDisponible(e, eq));
@@ -124,13 +118,8 @@ function puedeSeguir(paso) {
 }
 
 function pLugar() {
-  const us = usuariosConocidos();
   return `
-    <h3 class="wiz-titulo">¿Para quién?</h3>
-    <div class="plan-usuarios">
-      ${us.map(u => `<button class="plan-usuario ${G.usuario === u ? 'activo' : ''}" data-usuario="${u}">${u}</button>`).join('')}
-    </div>
-    <h3 class="wiz-titulo" style="margin-top:var(--space-lg);">¿Dónde?</h3>
+    <h3 class="wiz-titulo">¿Dónde?</h3>
     <div class="lugares-lista">
       ${getLugares().map(l => {
         const ej = disponiblesEn(l.id).length;
@@ -139,7 +128,7 @@ function pLugar() {
           <span class="lugares-punto" style="background:${l.color};"><i class="ph ${l.icono}"></i></span>
           <span class="lugares-texto">
             <span class="lugares-nombre">${l.nombre}</span>
-            <span class="lugares-detalle">${ej} ejercicios · ${ya} rutinas de ${G.usuario || '—'}</span>
+            <span class="lugares-detalle">${ej} ejercicios · ${ya} rutinas</span>
           </span>
         </button>`;
       }).join('')}
@@ -329,13 +318,13 @@ function pReparto() {
   if (!G.reparto) {
     return `
       <h3 class="wiz-titulo">Reparto por grupo</h3>
-      <div class="plan-alerta suave">Todavía no hay rutinas de ${G.usuario} de las que medir el reparto. El generador va a usar el que salga de la forma del día.</div>`;
+      <div class="plan-alerta suave">Todavía no hay rutinas de las que medir el reparto. El generador va a usar el que salga de la forma del día.</div>`;
   }
 
   return `
     <h3 class="wiz-titulo">¿Cuánto de cada grupo?</h3>
     <div class="gen-perfil">
-      <div class="gen-perfil-top"><i class="ph ph-chart-pie"></i> Esto es lo que ${G.usuario} viene haciendo: ${d.slots} ejercicios en ${d.rutinas} rutinas${
+      <div class="gen-perfil-top"><i class="ph ph-chart-pie"></i> Esto es lo que venís haciendo: ${d.slots} ejercicios en ${d.rutinas} rutinas${
         d.lugar ? ' de ' + (getLugar(d.lugar)?.corto || d.lugar) : ''}</div>
       <p class="wiz-ayuda" style="margin:var(--space-xs) 0 0;">Dejalo como está si te sirve, o movelo. Es una preferencia, no una cuota exacta: los circuitos de tu día mandan sobre qué grupo puede entrar dónde.</p>
     </div>
@@ -410,7 +399,7 @@ function pPrevia() {
 
   return `
     <h3 class="wiz-titulo">Vista previa</h3>
-    <div class="plan-total"><strong>${rutinas.length}</strong> rutinas para ${G.usuario} en ${l.corto}, ${slots.length} ejercicios en total</div>
+    <div class="plan-total"><strong>${rutinas.length}</strong> rutinas en ${l.corto}, ${slots.length} ejercicios en total</div>
 
     <div class="plan-nota ${choques ? 'aviso' : ''}">
       <i class="ph ${choques ? 'ph-warning' : 'ph-check-circle'}"></i>
@@ -527,11 +516,6 @@ function bindLista(body) {
 }
 
 function bind(body) {
-  body.querySelectorAll('[data-usuario]').forEach(b => b.addEventListener('click', () => {
-    // Cambiar de persona cambia la forma del día: Lean abre con PIERNAS·ESPALDA
-    // y Nat con PIERNAS·GLÚTEOS. Hay que volver a medir.
-    G.usuario = b.dataset.usuario; aplicarPerfil(); aplicarReparto(); render();
-  }));
   body.querySelectorAll('.lugares-fila[data-lugar]').forEach(b => b.addEventListener('click', () => {
     // Las marcas son por lugar: un ejercicio marcado en Casa puede no existir
     // en el gimnasio nuevo. Cambiar de lugar las borra en vez de arrastrar
@@ -674,11 +658,10 @@ function crear() {
 // arrancaba en 24 sesiones y armaba 24 rutinas para dos semanas de viaje, que
 // es lo que su propio comentario dice que no hay que hacer.
 export function openGenerador({ usuario, lugar = null, sesiones = null, alTerminar } = {}) {
-  const us = usuariosConocidos();
   const ses = sesiones && sesiones > 0 ? sesiones : 24;
   G = {
     paso: 0,
-    usuario: usuario || store.getActiveUser?.() || us[0],
+    usuario: usuario || store.getActiveUser(),
     lugar,
     sesiones: ses, letras: letrasSugeridas(ses),
     sesionesDelTramo: sesiones && sesiones > 0 ? sesiones : null,

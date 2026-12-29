@@ -3,7 +3,7 @@
 // Reparte rutinas que YA EXISTEN sobre el calendario. No genera nada: si un
 // lugar no tiene rutinas suficientes, lo avisa y ofrece ir al generador.
 //
-// Tres pasos: para quién y cuándo, los tramos, y la vista previa. No escribe
+// Tres pasos: cuándo, los tramos, y la vista previa. No escribe
 // nada hasta el último botón, así que salirse en el medio no deja nada.
 
 import { openModal, closeModal } from '../components/modal.js';
@@ -26,12 +26,6 @@ let P = null;
 function hoy() { return formatDateISO(new Date()); }
 function masMeses(n) {
   const d = new Date(); d.setMonth(d.getMonth() + n); return formatDateISO(d);
-}
-
-function usuariosConocidos() {
-  const de = new Set(store.getAll(store.KEYS.rutinas).map(r => r.usuario).filter(Boolean));
-  if (!de.size) { de.add('Lean'); de.add('Nat'); }
-  return [...de];
 }
 
 // Cuántas veces vas a entrenar en el tramo: los días de la semana elegidos,
@@ -90,14 +84,8 @@ function puedeSeguir(paso) {
 }
 
 function pantallaCuando() {
-  const us = usuariosConocidos();
   return `
-    <h3 class="wiz-titulo">¿Para quién?</h3>
-    <div class="plan-usuarios">
-      ${us.map(u => `<button class="plan-usuario ${P.usuario === u ? 'activo' : ''}" data-usuario="${u}">${u}</button>`).join('')}
-    </div>
-
-    <h3 class="wiz-titulo" style="margin-top:var(--space-lg);">¿Qué período?</h3>
+    <h3 class="wiz-titulo">¿Qué período?</h3>
     <div class="plan-fechas">
       <label>Desde <input type="date" id="plan-desde" value="${P.desde}"></label>
       <label>Hasta <input type="date" id="plan-hasta" value="${P.hasta}"></label>
@@ -144,7 +132,7 @@ function tarjetaTramo(t, i) {
         <button class="lugar-chip nuevo" data-lugar-nuevo="${i}" title="Lugar nuevo"><i class="ph ph-plus"></i> Nuevo</button>
       </div>
       ${vacio ? `<div class="plan-alerta">
-          Este lugar todavía no tiene rutinas de ${P.usuario}.
+          Este lugar todavía no tiene rutinas.
           <button class="plan-link" data-generar="${t.lugar}" data-i="${i}">Generar ${sesionesDeTramo(t)} sesiones</button>
         </div>`
       : corto ? `<div class="plan-alerta suave">
@@ -168,7 +156,7 @@ function pantallaPrevia() {
 
   return `
     <h3 class="wiz-titulo">Vista previa</h3>
-    <div class="plan-total"><strong>${fechas.length}</strong> días de entrenamiento para ${P.usuario}</div>
+    <div class="plan-total"><strong>${fechas.length}</strong> días de entrenamiento</div>
 
     <div class="plan-resumen">
       ${resumen.map(r => {
@@ -219,9 +207,6 @@ function guardarEstado() {
 }
 
 function bind(body) {
-  body.querySelectorAll('[data-usuario]').forEach(b => b.addEventListener('click', () => {
-    P.usuario = b.dataset.usuario; render();
-  }));
   body.querySelector('#plan-desde')?.addEventListener('change', e => { P.desde = e.target.value; sincronizarTramoUnico(); });
   body.querySelector('#plan-hasta')?.addEventListener('change', e => { P.hasta = e.target.value; sincronizarTramoUnico(); });
   body.querySelectorAll('[data-meses]').forEach(b => b.addEventListener('click', () => {
@@ -321,7 +306,7 @@ function aplicar() {
 
   const n = Object.keys(nuevos).length;
   closeModal();
-  showToastAction(`${n} días planificados para ${P.usuario}`, '↺ Deshacer', () => {
+  showToastAction(`${n} días planificados`, '↺ Deshacer', () => {
     const t = store.getObj(store.KEYS.overrides);
     t[P.usuario] = previo;
     store.set(store.KEYS.overrides, t);
@@ -334,11 +319,10 @@ function aplicar() {
 // ── Entrada pública ────────────────────────────────────────────────────────
 
 export function openPlanificador({ usuario, alTerminar } = {}) {
-  const us = usuariosConocidos();
   const desde = hoy(), hasta = masMeses(2);
   P = {
     paso: 0,
-    usuario: usuario || store.getActiveUser?.() || us[0],
+    usuario: usuario || store.getActiveUser(),
     desde, hasta,
     tramos: [{ desde, hasta, dias: [1, 3, 5], lugar: null }],
     resultado: null,

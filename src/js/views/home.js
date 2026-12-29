@@ -9,7 +9,6 @@ import { showToastAction } from '../components/toast.js';
 import { openEjercicioInfo } from './ejercicios.js';
 import { EJERCICIOS_CATALOGO, searchEjercicios } from '../../ejercicios-catalogo.js';
 import { miniFigura, montarFiguras } from '../components/mini-figura.js';
-import { botonPersona, bindPersona } from '../components/persona.js';
 import { crearLugarFiltro, TODOS } from '../components/lugar-filtro.js';
 
 let selectedDate = new Date();
@@ -51,7 +50,6 @@ function render(container) {
         <button class="btn-icon-header" data-action="toggle-search" title="Buscar">
           <i class="ph ph-magnifying-glass"></i>
         </button>
-        ${botonPersona()}
       </div>
     </div>
     <div class="rutinas-search" id="home-search-wrap">
@@ -70,13 +68,6 @@ function render(container) {
     </nav>
     <div id="next-workout-container"></div>
   `;
-
-  bindPersona(container, (u) => {
-    activeUsuario = u;
-    renderRoutineCard();
-    renderCalendar();
-    renderNextWorkout();
-  });
 
   container.querySelectorAll('[data-ir]').forEach(b =>
     b.addEventListener('click', () => router.navigate(b.dataset.ir)));

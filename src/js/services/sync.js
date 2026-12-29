@@ -6,11 +6,12 @@
  * Array fields (rutinas, sesiones) use item-level merge by ID.
  */
 import { getDb, getCurrentUser } from './firebase.js';
+import { soloMio } from '../../persona-datos.js';
 
 const CDN = 'https://www.gstatic.com/firebasejs/10.8.0';
 let _firestoreMod = null;
 
-async function fs() {
+export async function fs() {
   if (!_firestoreMod) {
     _firestoreMod = await import(`${CDN}/firebase-firestore.js`);
   }
@@ -18,7 +19,7 @@ async function fs() {
 }
 
 // Keys to sync (localStorage key → Firestore field name)
-const SYNC_KEYS = {
+export const SYNC_KEYS = {
   gym_rutinas: 'rutinas',
   gym_sesiones: 'sesiones',
   gym_day_overrides: 'dayOverrides',
@@ -109,7 +110,7 @@ function bajarOverrides(remotoCrudo) {
   try { local = JSON.parse(localStorage.getItem(CLAVE_OVERRIDES) || '{}') || {}; } catch {}
   const { datos, sellos } = mergeOverrides(local, leerSellos(), datosRemotos, sellosRemotos);
   guardarSellos(sellos);
-  return JSON.stringify(datos);
+  return JSON.stringify(soloMio(CLAVE_OVERRIDES, datos));
 }
 
 const _timers = {};
@@ -169,6 +170,11 @@ if (typeof window !== 'undefined') {
   window.addEventListener('offline', () => _setSyncStatus('offline'));
 }
 
+export async function subirPendientes() {
+  await _flushOfflineQueue();
+  if (navigator.onLine && _dirtyKeys.size === 0 && _syncStatus === 'pending') _setSyncStatus('synced');
+}
+
 async function _flushOfflineQueue() {
   if (!navigator.onLine) return;
   const keys = [..._dirtyKeys];
@@ -182,10 +188,15 @@ async function _flushOfflineQueue() {
 
 // ── Upload ──────────────────────────────
 
+// Cuenta con la que se puede sincronizar. La habilita cuenta.js cuando ya sabe
+// de quién es; hasta entonces no sube ni baja nada.
+let _uidHabilitado = null;
+export function habilitarSync(uid) { _uidHabilitado = uid; }
+
 function getDocRef() {
   const user = getCurrentUser();
   const db = getDb();
-  if (!user || !db) return null;
+  if (!user || !db || user.uid !== _uidHabilitado) return null;
   return { db, uid: user.uid };
 }
 
@@ -214,7 +225,7 @@ async function uploadMergeableUnion(key, field, localData) {
   const prev = _suppressSync;
   try {
     _suppressSync = true;
-    localStorage.setItem(key, JSON.stringify(merged));
+    localStorage.setItem(key, JSON.stringify(soloMio(key, merged)));
   } catch {} finally {
     _suppressSync = prev;
   }
@@ -247,7 +258,7 @@ async function uploadOverridesUnion(field, local) {
   const prev = _suppressSync;
   try {
     _suppressSync = true;
-    localStorage.setItem(CLAVE_OVERRIDES, JSON.stringify(datos));
+    localStorage.setItem(CLAVE_OVERRIDES, JSON.stringify(soloMio(CLAVE_OVERRIDES, datos)));
     guardarSellos(sellos);
   } catch {} finally {
     _suppressSync = prev;
@@ -574,14 +585,14 @@ export async function downloadAllData(yaReintento = false) {
         if (MERGEABLE_KEYS.has(key) && Array.isArray(data[field])) {
           const localRaw = localStorage.getItem(key);
           const localArr = localRaw ? JSON.parse(localRaw) : [];
-          const merged = mergeArraysById(localArr, data[field], key);
+          const merged = soloMio(key, mergeArraysById(localArr, data[field], key));
           localStorage.setItem(key, JSON.stringify(merged));
           console.log(`[sync] merged ${key}: local ${localArr.length} + remote ${data[field].length} → ${merged.length}`);
         } else if (key === CLAVE_OVERRIDES) {
           localStorage.setItem(key, bajarOverrides(data[field]));
           console.log(`[sync] merged ${key} por usuario`);
         } else {
-          localStorage.setItem(key, JSON.stringify(data[field]));
+          localStorage.setItem(key, JSON.stringify(soloMio(key, data[field])));
           console.log(`[sync] wrote ${key}`);
         }
       } catch (keyErr) {
@@ -673,7 +684,7 @@ export async function startRealtimeSync(onUpdate) {
         if (MERGEABLE_KEYS.has(key) && Array.isArray(data[field])) {
           const localRaw = localStorage.getItem(key);
           const localArr = localRaw ? JSON.parse(localRaw) : [];
-          const merged = mergeArraysById(localArr, data[field], key);
+          const merged = soloMio(key, mergeArraysById(localArr, data[field], key));
           const mergedJSON = JSON.stringify(merged);
           if (mergedJSON !== localRaw) {
             localStorage.setItem(key, mergedJSON);
@@ -686,7 +697,7 @@ export async function startRealtimeSync(onUpdate) {
             changed = true;
           }
         } else {
-          const remoteJSON = JSON.stringify(data[field]);
+          const remoteJSON = JSON.stringify(soloMio(key, data[field]));
           const localJSON = localStorage.getItem(key);
           if (remoteJSON !== localJSON) {
             localStorage.setItem(key, remoteJSON);
@@ -747,6 +758,7 @@ export function queueSync(key) {
   if (!getCurrentUser()) return;
 
   _dirtyKeys.add(key);
+  if (!getDocRef()) return;
 
   if (!navigator.onLine) {
     _setSyncStatus('offline');

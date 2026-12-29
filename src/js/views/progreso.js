@@ -2,7 +2,6 @@ import { store } from '../../store.js';
 import { formatDateISO } from '../../utils/calendar.js';
 import { getLugarBadge } from '../../utils/format.js';
 import { EJERCICIOS_CATALOGO } from '../../ejercicios-catalogo.js';
-import { botonPersona, bindPersona } from '../components/persona.js';
 import { getUnidad, setUnidad, toDisplay, fromDisplay, fmt, fmtNum, incrementoDisplay } from '../../utils/units.js';
 
 let _searchQuery = '';
@@ -22,7 +21,6 @@ export function mountProgreso(container) {
         <button class="btn-icon-header" data-action="toggle-search" title="Buscar">
           <i class="ph ph-magnifying-glass"></i>
         </button>
-        ${botonPersona()}
       </div>
     </div>
     <div class="rutinas-search" id="progreso-search-wrap">
@@ -31,11 +29,6 @@ export function mountProgreso(container) {
     <div id="progreso-summary"></div>
     <div id="progreso-list"></div>
   `;
-
-  bindPersona(container, (u) => {
-    currentUser = u;
-    renderAll();
-  });
 
   container.querySelector('[data-action="toggle-search"]').addEventListener('click', () => {
     _searchVisible = !_searchVisible;

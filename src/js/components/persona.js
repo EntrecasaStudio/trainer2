@@ -1,79 +1,91 @@
-// Quién está entrenando: Lean o Nat.
-//
-// Era el mismo control escrito cuatro veces. Tres copias del toggle de dos
-// píldoras (home, historial, progreso) y una del botón redondo (rutinas), con
-// cuatro handlers pegados a mano. Ya habían divergido en algo que se nota:
-// SÓLO el de Home bajaba de Firestore después de cambiar (home.js:72-80). En
-// las otras tres cambiabas de persona y veías datos viejos — las sesiones que
-// el otro dispositivo había escrito no estaban. Mismo control, cuatro
-// comportamientos.
-//
-// Acá hay uno solo. El botón redondo y no las píldoras, por dos razones
-// medidas: las píldoras ocupaban 155px de los 358 del header (el 43%) y median
-// 33px de alto, once por debajo del mínimo táctil de 44pt. El redondo ocupa 44
-// y mide 44.
-//
-// OJO con el vocabulario: "Usuario" es la pantalla de la cuenta de Google, que
-// es una sola y compartida. Esto es la PERSONA, que son dos. Son cosas
-// distintas y por eso este componente no aparece en esa pantalla.
+// De quién es la cuenta. Las dos hojas que aparecen una sola vez: elegir de
+// quién es una cuenta nueva y pasar a una persona de la compartida a la suya.
 import { store } from '../../store.js';
-import { showToastAction } from './toast.js';
+import { openModal, closeModal } from './modal.js';
+import { showToast } from './toast.js';
+import { PERSONAS } from '../../persona-datos.js';
+import { formatDateLong } from '../../utils/format.js';
+import { loginWithGoogle, logout, getCurrentUser } from '../services/firebase.js';
+import { downloadAllData } from '../services/sync.js';
+import { crearCuentaPropia, resumenDe } from '../services/cuenta.js';
 
-export const PERSONAS = ['Lean', 'Nat'];
-
-export function otraPersona(u) {
-  return u === PERSONAS[0] ? PERSONAS[1] : PERSONAS[0];
+function explicar(e) {
+  return e?.code === 'permission-denied'
+    ? 'La base de datos no le da permiso a esta cuenta. No se cambió nada.'
+    : `No se pudo: ${e?.message || 'error'}. No se cambió nada.`;
 }
 
-// `readonly` es para la pantalla de entrenar: ahí la persona ya quedó fijada
-// al arrancar (workout.js congela `workoutState.usuario`) y cambiarla a mitad
-// no reatribuye nada, así que mostrarla como botón mentiría.
-export function botonPersona({ readonly = false, usuario = null } = {}) {
-  const u = usuario || store.getActiveUser();
-  if (readonly) {
-    return `<span class="persona-activa persona-activa--fija" aria-label="Entrenando: ${u}">${u[0]}</span>`;
-  }
-  return `<button class="persona-activa" data-persona-switch
-            aria-label="Persona activa: ${u}. Tocá para cambiar a ${otraPersona(u)}.">${u[0]}</button>`;
+function textoResumen(p) {
+  const r = resumenDe(p);
+  return `${r.rutinas} rutinas · ${r.sesiones} entrenamientos${r.ultima ? ` · último ${formatDateLong(r.ultima)}` : ''}`;
 }
 
-// Deja al día TODOS los botones que haya en pantalla, no sólo el que tocaste:
-// el `aria-label` se mutaba a mano dentro de cada handler y se olvidaba.
-function refrescarBotones(u) {
-  document.querySelectorAll('[data-persona-switch]').forEach(b => {
-    b.textContent = u[0];
-    b.setAttribute('aria-label', `Persona activa: ${u}. Tocá para cambiar a ${otraPersona(u)}.`);
+/** Cuenta sin datos: de quién es. `alListo` corre cuando quedó copiada. */
+export function pedirPersona(user, alListo) {
+  const activo = store.getActiveUser();
+  const orden = [activo, ...PERSONAS.filter(p => p !== activo)];
+  let copiando = false;
+  openModal('Cuenta nueva', `
+    <p class="cuenta-texto"><b>${user.email || ''}</b> todavía no tiene datos. ¿De quién es? Se copia sólo lo de esa persona desde este teléfono.</p>
+    <div class="cuenta-opciones">
+      ${orden.map(p => `
+        <button class="cuenta-opcion" data-persona="${p}"><b>${p}</b><span>${textoResumen(p)}</span></button>`).join('')}
+    </div>
+    <p class="cuenta-texto" id="cuenta-aviso" role="status"></p>
+    <button class="ajustes-link" id="cuenta-salir">Me equivoqué de cuenta</button>`, {
+    // Cerrar sin elegir es no haber entrado: quedar adentro sin sincronizar
+    // sería guardar en el aire.
+    onClose: () => { if (!copiando) logout(); },
+    onMount(body) {
+      const aviso = body.querySelector('#cuenta-aviso');
+      const botones = [...body.querySelectorAll('button')];
+      body.querySelectorAll('[data-persona]').forEach(b => b.addEventListener('click', async () => {
+        botones.forEach(x => { x.disabled = true; });
+        copiando = true;
+        aviso.textContent = 'Copiando…';
+        try {
+          await crearCuentaPropia(user, b.dataset.persona);
+          closeModal(true);
+          await alListo();
+          showToast(`Listo: esta cuenta es de ${store.getActiveUser()}`);
+        } catch (e) {
+          console.warn('[cuenta] copia:', e);
+          copiando = false;
+          aviso.textContent = explicar(e);
+          botones.forEach(x => { x.disabled = false; });
+        }
+      }));
+      body.querySelector('#cuenta-salir').addEventListener('click', async () => { closeModal(true); await logout(); });
+    },
   });
 }
 
-export async function cambiarPersona(u, alCambiar, { avisar = true } = {}) {
-  store.setActiveUser(u);
-  document.body.setAttribute('data-usuario', u);
-  refrescarBotones(u);
-  alCambiar?.(u);
-
-  // Un toque y listo, sin confirmación: cambiar de persona pasa una vez por
-  // día y confirmarlo entrena a confirmar sin leer. Pero es un toggle a ciegas
-  // —no previsualiza a quién vas— y está a 4px de tres botones de 44, así que
-  // queda el deshacer, que es la misma red sin el peaje.
-  if (avisar) {
-    showToastAction(`Ahora sos ${u}`, 'Deshacer',
-      () => cambiarPersona(otraPersona(u), alCambiar, { avisar: false }));
-  }
-
-  // Esto lo hacía sólo Home. Sin bajar, al cambiar de persona ves su estado
-  // como quedó en ESTE aparato, sin las sesiones que escribió en el otro.
-  try {
-    const { downloadAllData } = await import('../services/sync.js');
-    if (await downloadAllData()) alCambiar?.(u);
-  } catch {}
-}
-
-// Engancha cualquier botón de persona que haya dentro de `container`.
-export function bindPersona(container, alCambiar) {
-  container.querySelectorAll('[data-persona-switch]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      cambiarPersona(otraPersona(store.getActiveUser()), alCambiar);
-    });
+/** Desde la compartida: baja lo último y recién ahí deja elegir la cuenta. */
+export function pasarACuentaPropia(persona) {
+  openModal(`Cuenta de ${persona}`, `
+    <p class="cuenta-texto">Entrá con el Google de ${persona}. Sus rutinas, entrenamientos, pesos y calendario se copian ahí. En la cuenta de ahora no se borra nada.</p>
+    <p class="cuenta-texto" id="cuenta-aviso" role="status">Bajando lo último…</p>
+    <button class="btn btn-primary cuenta-boton" id="cuenta-elegir" disabled>Elegir cuenta de Google</button>`, {
+    async onMount(body) {
+      const aviso = body.querySelector('#cuenta-aviso');
+      const boton = body.querySelector('#cuenta-elegir');
+      // El login sale directo del toque: si antes hubiera una espera, el iPhone
+      // bloquearía la ventana de Google.
+      boton.addEventListener('click', async () => {
+        const antes = getCurrentUser()?.uid;
+        try {
+          await loginWithGoogle({ volverSiCierra: false });
+          if (getCurrentUser()?.uid === antes) aviso.textContent = 'Es la misma cuenta de ahora. Elegí otra.';
+        } catch (e) {
+          if (e.code !== 'auth/popup-closed-by-user' && e.code !== 'auth/cancelled-popup-request') aviso.textContent = explicar(e);
+        }
+      });
+      if (await downloadAllData()) {
+        aviso.textContent = textoResumen(persona);
+        boton.disabled = false;
+      } else {
+        aviso.textContent = 'No se pudo bajar lo último. Revisá la conexión y volvé a abrir esto.';
+      }
+    },
   });
 }

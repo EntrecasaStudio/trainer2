@@ -18,16 +18,10 @@ function pintar() {
   const body = document.querySelector('#modal-overlay .modal-body');
   if (!body) return;
 
-  const usuarios = [...new Set(store.getAll(store.KEYS.cambios).map(c => c.usuario).filter(Boolean))];
   const dias = porDia({ usuario: F.usuario, ejercicio: F.ejercicio || null });
   const total = dias.reduce((n, d) => n + d.cambios.length, 0);
 
   body.innerHTML = `
-    ${usuarios.length > 1 ? `<div class="plan-usuarios" style="margin-bottom:var(--space-sm);">
-      <button class="plan-usuario ${!F.usuario ? 'activo' : ''}" data-u="">Todos</button>
-      ${usuarios.map(u => `<button class="plan-usuario ${F.usuario === u ? 'activo' : ''}" data-u="${u}">${u}</button>`).join('')}
-    </div>` : ''}
-
     <input type="text" class="search-input" id="cambios-buscar" placeholder="Filtrar por ejercicio…"
            value="${(F.ejercicio || '').replace(/"/g, '&quot;')}" autocomplete="off"
            style="width:100%;box-sizing:border-box;margin-bottom:var(--space-sm);">
@@ -54,9 +48,6 @@ function pintar() {
           </div>`).join('')}
        </div>`}`;
 
-  body.querySelectorAll('[data-u]').forEach(b => b.addEventListener('click', () => {
-    F.usuario = b.dataset.u || null; pintar();
-  }));
   const buscar = body.querySelector('#cambios-buscar');
   if (buscar) {
     let t;
@@ -78,6 +69,6 @@ function pintar() {
 }
 
 export function openCambiosSheet() {
-  F = { usuario: null, ejercicio: '' };
+  F = { usuario: store.getActiveUser(), ejercicio: '' };
   openModal('Cambios en las rutinas', '<div></div>', { onMount: pintar });
 }

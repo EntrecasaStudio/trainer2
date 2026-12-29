@@ -91,7 +91,7 @@ export function getCurrentUser() {
   return _auth?.currentUser || null;
 }
 
-export async function loginWithGoogle() {
+export async function loginWithGoogle({ volverSiCierra = true } = {}) {
   if (!_auth || !_googleProvider || !_authHelpers) {
     throw new Error('Firebase not configured');
   }
@@ -101,7 +101,7 @@ export async function loginWithGoogle() {
   try {
     return await _authHelpers.signInWithPopup(_auth, _googleProvider);
   } catch (e) {
-    if (e.code === 'auth/popup-blocked' || e.code === 'auth/popup-closed-by-user') {
+    if (e.code === 'auth/popup-blocked' || (volverSiCierra && e.code === 'auth/popup-closed-by-user')) {
       console.log('[Auth] Popup blocked, falling back to redirect');
       return _authHelpers.signInWithRedirect(_auth, _googleProvider);
     }

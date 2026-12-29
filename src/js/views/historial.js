@@ -4,7 +4,6 @@ import { formatDateLong, formatDuration, getLugarBadge, formatSetsReps, getCircu
 import { formatDateISO } from '../../utils/calendar.js';
 import { openModal, closeModal } from '../components/modal.js';
 import { showToast, showToastAction } from '../components/toast.js';
-import { botonPersona, bindPersona } from '../components/persona.js';
 import { getUnidad, setUnidad, toDisplay, fromDisplay, fmt, fmtNum, incrementoDisplay } from '../../utils/units.js';
 
 let _container = null;
@@ -30,7 +29,6 @@ export function mountHistorial(container) {
         <button class="btn-icon-header" data-action="toggle-search" title="Buscar">
           <i class="ph ph-magnifying-glass"></i>
         </button>
-        ${botonPersona()}
       </div>
     </div>
     <div class="rutinas-search" id="historial-search-wrap">
@@ -39,12 +37,6 @@ export function mountHistorial(container) {
     <div id="historial-filters" class="historial-filters"></div>
     <div id="historial-list"></div>
   `;
-
-  bindPersona(container, (u) => {
-    _currentUser = u;
-    renderFilters();
-    renderList();
-  });
 
   container.querySelector('[data-action="toggle-search"]').addEventListener('click', () => {
     _searchVisible = !_searchVisible;

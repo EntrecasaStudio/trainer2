@@ -2,6 +2,7 @@ import { store, adelgazarSesion, setSellarOverrides } from './store.js';
 import { formatDateISO, getCycleWeek, getFocusForDay, getISODayOfWeek, getRioFocusForSaturday } from './utils/calendar.js';
 import { findEjercicio } from './ejercicios-catalogo.js';
 import { rutinasDeLugar } from './planificador.js';
+import { personaDeCuenta } from './persona-datos.js';
 import { keywordUsaPeso } from './utils/inferUsaPeso.js';
 
 const BACKUP_URL_REMOTE = 'https://raw.githubusercontent.com/EntrecasaStudio/trainer2/main/data/backup-v1.json';
@@ -1713,7 +1714,7 @@ function pickNextRutina({ usuario, foco, lugar, date, rutinas, overrides, sesion
   if (candidates.length === 0) return null;
   if (candidates.length === 1) return candidates[0];
 
-  const extractLetter = r => (r.nombre || '').match(/ ([A-Z]) — /)?.[1] || '';
+  const extractLetter = r => (r?.nombre || '').match(/ ([A-Z]) — /)?.[1] || '';
   const sorted = [...candidates].sort((a, b) => extractLetter(a).localeCompare(extractLetter(b)) || (a.numero || '').localeCompare(b.numero || ''));
 
   // IDs that have completed sessions
@@ -1758,7 +1759,7 @@ function pickNextRutina({ usuario, foco, lugar, date, rutinas, overrides, sesion
 // falls back to independent rotation).
 function pickPairedPull({ usuario, lugar, date, rutinas, overrides, sesiones }) {
   const rutinaById = new Map((rutinas || []).map(r => [r.id, r]));
-  const extractLetter = r => (r.nombre || '').match(/ ([A-Z]) — /)?.[1] || '';
+  const extractLetter = r => (r?.nombre || '').match(/ ([A-Z]) — /)?.[1] || '';
   const pressUses = [];
   const userOv = (overrides && overrides[usuario]) || {};
   for (const [d, ov] of Object.entries(userOv)) {
@@ -2293,7 +2294,9 @@ function ensureCalendarOverrides() {
     sesionByKey.get(key).push(s);
   }
 
+  const duenio = personaDeCuenta();
   for (const entry of schedule) {
+    if (duenio && entry.usuario !== duenio) continue; // la otra persona no vive en esta cuenta
     const { usuario, lugar, date, foco, letraMin, letraMax } = entry;
     const cur = overrides[usuario][date];
     const curR = cur?.rutinaId ? rutinaById.get(cur.rutinaId) : null;

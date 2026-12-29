@@ -10,7 +10,6 @@ import {
 } from '../../utils/units.js';
 import { formatDateISO } from '../../utils/calendar.js';
 import { showToast, showToastAction } from '../components/toast.js';
-import { botonPersona } from '../components/persona.js';
 import { miniFigura, montarFiguras } from '../components/mini-figura.js';
 import { openEjercicioInfo } from './ejercicios.js';
 import { EJERCICIOS_CATALOGO, GRUPOS_MUSCULARES, searchEjercicios, coincideBusqueda } from '../../ejercicios-catalogo.js';
@@ -499,7 +498,6 @@ function renderWorkout(container) {
          ellipsis a 220px. Va como indicador y no como boton: `usuario` quedo
          congelado al arrancar y cambiarlo ahora no reatribuiria la sesion. */''}
     <div class="workout-top-bar">
-      ${botonPersona({ readonly: true, usuario: workoutState.usuario })}
       <div class="workout-top-left">
         <div class="workout-routine-name">${sinPersona(workoutState.rutinaNombre)}</div>
         <div id="workout-timer" class="workout-timer-sm">${formatTimer(elapsedSeconds)}</div>

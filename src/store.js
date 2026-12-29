@@ -1,5 +1,6 @@
 // store.js — localStorage as primary source of truth, Firestore sync
 import { queueSync } from './js/services/sync.js';
+import { soloMio } from './persona-datos.js';
 
 const KEYS = {
   rutinas: 'gym_rutinas',
@@ -63,6 +64,7 @@ export const store = {
   },
 
   set(key, value) {
+    value = soloMio(key, value);
     if (key === KEYS.overrides) sellarOverrides(value);
     localStorage.setItem(key, JSON.stringify(value));
     this._notify(key, value);

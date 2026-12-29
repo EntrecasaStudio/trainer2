@@ -5,6 +5,9 @@ import { getLugares } from '../../lugares.js';
 import { openCambiosSheet } from './cambios-ui.js';
 import { EJERCICIOS_CATALOGO, GRUPOS_MUSCULARES } from '../../ejercicios-catalogo.js';
 import { showToast, showToastAction } from '../components/toast.js';
+import { PERSONAS, personaDeCuenta } from '../../persona-datos.js';
+import { pasarACuentaPropia } from '../components/persona.js';
+import { dejarCuentaPara } from '../services/cuenta.js';
 import { getUnidad, setUnidad } from '../../utils/units.js';
 
 export function mountUsuario(container) {
@@ -119,6 +122,61 @@ const statusColors = {
   error: 'var(--color-danger)',
 };
 
+// Sólo mientras la cuenta sea la compartida de antes. Cuando cada uno tiene la
+// suya, esto no aparece más. La compartida queda para Lean y Nat pasa a la suya.
+function seccionPersona(user) {
+  if (personaDeCuenta()) return '';
+  const activo = store.getActiveUser();
+  return `
+      <div class="ajustes-titulo">Una cuenta para cada uno</div>
+      <div class="ajustes-lista">
+        <div class="ajustes-fila fila-compuesta">
+          <i class="ph ph-device-mobile" aria-hidden="true"></i>
+          <span class="etiqueta">Este teléfono es de</span>
+          <select id="sel-persona" class="ajustes-valor" aria-label="De quién es este teléfono">
+            ${PERSONAS.map(p => `<option${p === activo ? ' selected' : ''}>${p}</option>`).join('')}
+          </select>
+        </div>
+        ${user && activo === 'Nat' ? `
+        <button class="ajustes-fila" id="btn-cuenta-propia">
+          <i class="ph ph-user-switch" aria-hidden="true"></i>
+          <span class="etiqueta">Pasar a mi cuenta de Google</span>
+          <i class="ph ph-caret-right ir" aria-hidden="true"></i>
+        </button>` : ''}
+        ${user && activo === 'Lean' ? `
+        <button class="ajustes-fila" id="btn-cuenta-queda">
+          <i class="ph ph-user-check" aria-hidden="true"></i>
+          <span class="etiqueta">Dejar esta cuenta sólo para Lean</span>
+          <i class="ph ph-caret-right ir" aria-hidden="true"></i>
+        </button>` : ''}
+      </div>`;
+}
+
+function bindPersona(container, user) {
+  container.querySelector('#sel-persona')?.addEventListener('change', (e) => {
+    store.setActiveUser(e.target.value);
+    document.body.setAttribute('data-usuario', e.target.value);
+    render(container);
+  });
+  container.querySelector('#btn-cuenta-propia')?.addEventListener('click', () => pasarACuentaPropia(store.getActiveUser()));
+  container.querySelector('#btn-cuenta-queda')?.addEventListener('click', async (e) => {
+    const p = store.getActiveUser();
+    const otra = PERSONAS.find(x => x !== p);
+    if (!confirm(`Esta cuenta va a mostrar sólo lo de ${p}. Lo de ${otra} deja de verse acá, pero no se borra de la nube.\n\nConviene hacerlo cuando ${otra} ya entró con su propia cuenta. ¿Seguir?`)) return;
+    const btn = e.currentTarget;
+    btn.disabled = true;
+    try {
+      await dejarCuentaPara(user, p);
+      render(container);
+      showToast(`Listo: esta cuenta es de ${p}`);
+    } catch (err) {
+      console.warn('[Usuario] separar:', err);
+      btn.disabled = false;
+      showToast('No se pudo. No se cambió nada', 'error');
+    }
+  });
+}
+
 // La tarjeta se arma aparte del resto de la pantalla porque "Forzar
 // sincronización" la refresca sola. Antes volvía a dibujar la vista entera:
 // cerraba el diagnóstico que estabas mirando, devolvía el selector de lugar a
@@ -128,10 +186,8 @@ function tarjetaEstado(user) {
   const status = getSyncStatus();
   const err = getUltimoErrorSync();
 
-  const sesiones = store.getAll(store.KEYS.sesiones);
-  const sesionesCount = Array.isArray(sesiones) ? sesiones.length : 0;
-  const leanCount = sesiones.filter(s => s.usuario === 'Lean').length;
-  const natCount = sesiones.filter(s => s.usuario === 'Nat').length;
+  const activo = store.getActiveUser();
+  const sesionesCount = store.getAll(store.KEYS.sesiones).filter(s => s.usuario === activo).length;
 
   const photo = user.photoURL
     ? `<img src="${user.photoURL}" referrerpolicy="no-referrer" alt="">`
@@ -154,7 +210,7 @@ function tarjetaEstado(user) {
         </div>
 
         <div class="estado-pie">
-          <span>${sesionesCount} sesiones · Lean ${leanCount} · Nat ${natCount}</span>
+          <span>${activo} · ${sesionesCount} sesiones</span>
           <span id="app-version">…</span>
         </div>
 
@@ -211,10 +267,8 @@ function render(container) {
   const user = getCurrentUser();
   const status = getSyncStatus();
 
-  const sesiones = store.getAll(store.KEYS.sesiones);
-  const sesionesCount = Array.isArray(sesiones) ? sesiones.length : 0;
-  const leanCount = sesiones.filter(s => s.usuario === 'Lean').length;
-  const natCount = sesiones.filter(s => s.usuario === 'Nat').length;
+  const activo = store.getActiveUser();
+  const sesionesCount = store.getAll(store.KEYS.sesiones).filter(s => s.usuario === activo).length;
 
   if (user) {
     container.innerHTML = `
@@ -226,6 +280,8 @@ function render(container) {
            contestan la misma pregunta, "¿este dispositivo esta al dia?", y
            antes eran tres recuadros afirmando tres temas distintos. */''}
       ${tarjetaEstado(user)}
+
+      ${seccionPersona(user)}
 
       ${panelDiagnostico()}
 
@@ -313,6 +369,7 @@ function render(container) {
     });
 
     showAppVersion(container);
+    bindPersona(container, user);
 
     container.querySelector('#btn-catalogo')?.addEventListener('click', () => openCatalogo());
 
@@ -320,7 +377,7 @@ function render(container) {
 
     // Salir no se pregunta: es barato de deshacer y preguntar cada vez
     // volvería insoportable una acción inofensiva. Pero tampoco es nada —
-    // con la cuenta compartida, al salir los datos quedan solo en este
+    // al salir los datos quedan solo en este
     // teléfono. Lo que corresponde para algo reversible es deshacer.
     container.querySelector('#btn-logout').addEventListener('click', async () => {
       await logout();
@@ -347,13 +404,15 @@ function render(container) {
           <span class="texto">Los datos se guardan solo en este dispositivo</span>
         </div>
         <div class="estado-pie">
-          <span>${sesionesCount} sesiones · Lean ${leanCount} · Nat ${natCount}</span>
+          <span>${activo} · ${sesionesCount} sesiones</span>
           <span id="app-version">…</span>
         </div>
         <button class="estado-accion" id="btn-login" style="background:var(--color-accent);border-color:var(--color-accent);color:#1A1A1A;font-weight:var(--fw-semibold);">
           <i class="ph ph-google-logo" aria-hidden="true"></i> Conectar con Google
         </button>
       </div>
+
+      ${seccionPersona(user)}
 
       ${panelDiagnostico()}
 
@@ -386,6 +445,7 @@ function render(container) {
     `;
 
     showAppVersion(container);
+    bindPersona(container, user);
 
     container.querySelector('#sel-unidad-peso')?.addEventListener('change', (e) => {
       setUnidad(e.target.value);

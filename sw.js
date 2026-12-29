@@ -1,4 +1,4 @@
-const CACHE = 'trainer2-v2-548';
+const CACHE = 'trainer2-v2-549';
 const PRECACHE = [
   './',
   './index.html',
@@ -46,6 +46,9 @@ const PRECACHE = [
   './src/js/components/viewport.js',
   './src/js/components/modal.js',
   './src/js/services/firebase.js',
+  './src/js/services/cuenta.js',
+  './src/persona-datos.js',
+  './src/js/components/persona.js',
   './src/js/services/sync.js',
   './src/js/components/nav.js',
   './src/styles/tokens.css',

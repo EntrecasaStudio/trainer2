@@ -252,49 +252,19 @@
 
 @keyframes pulse { 50% { opacity: 0.5; } }
 
-/* Persona activa (Lean / Nat) — ver src/js/components/persona.js.
-   Reemplaza al toggle de dos pildoras, que medía 155x33px: 43% del ancho de
-   la cabecera, y 11px por debajo del minimo tactil de 44pt. */
-.persona-activa {
-  width: var(--touch-comfortable, 44px);
-  height: var(--touch-comfortable, 44px);
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--radius-full, 50%);
-  border: none;
-  background: var(--color-accent);
-  /* Blanco sobre el amarillo de Lean da 1,50:1. El token viaja con el acento
-     (tokens.css): 11,59:1 sobre el amarillo, 6,40:1 sobre el violeta. */
-  color: var(--color-on-accent);
-  font-family: var(--font-main);
-  font-size: var(--text-base);
-  font-weight: var(--fw-bold);
-  line-height: 1;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  transition: transform 0.15s;
-  /* Un anillo del color del fondo para que no se lea como el cuarto boton de
-     la fila: al lado hay botones de 44px con 12% del acento, y este, relleno
-     solido, parecia la accion principal. Con el anillo se lee como avatar. */
-  box-shadow: 0 0 0 2px var(--color-bg);
+/* De quién es la cuenta — ver src/js/components/persona.js */
+.cuenta-texto { font-size: var(--text-sm); color: var(--color-text-muted); line-height: 1.45; margin-bottom: var(--space-md); overflow-wrap: anywhere; }
+.cuenta-texto b { color: var(--color-text); }
+.cuenta-texto:empty { display: none; }
+.cuenta-opciones { display: grid; gap: var(--space-sm); margin-bottom: var(--space-md); }
+.cuenta-opcion {
+  display: flex; flex-direction: column; gap: 2px; min-height: 60px; justify-content: center;
+  padding: var(--space-sm) var(--space-md); text-align: left; font: inherit; color: var(--color-text);
+  background: var(--color-surface-alt); border: 0; border-radius: var(--radius-lg); cursor: pointer;
 }
-
-.persona-activa:active { transform: scale(0.92); }
-
-/* El primer estado de foco disenado del proyecto: no habia ni un
-   `:focus-visible` en todo src/styles/. */
-.persona-activa:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 3px;
-}
-
-/* En la pantalla de entrenar es indicador, no control. */
-.persona-activa--fija {
-  cursor: default;
-  box-shadow: none;
-}
+.cuenta-opcion span { font-size: var(--text-xs); color: var(--color-text-muted); }
+.cuenta-opcion:disabled { opacity: 0.5; }
+.cuenta-boton { width: 100%; min-height: 48px; }
 
 /* Toast */
 .toast-container {

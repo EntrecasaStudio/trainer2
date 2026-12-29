@@ -11,7 +11,11 @@ import { mountRutinaEdit } from './js/views/rutina-edit.js';
 import { mountUsuario } from './js/views/usuario.js';
 import { seedV2 } from './seed.js';
 import { initFirebase, loginWithGoogle, logout, onAuth, getCurrentUser } from './js/services/firebase.js';
-import { uploadAllData, downloadAllData, startRealtimeSync, stopRealtimeSync, clearSyncState, getSyncStatus, onSyncStatusChange, setOnResumeCallback, setSuppressSync } from './js/services/sync.js';
+import { uploadAllData, downloadAllData, startRealtimeSync, stopRealtimeSync, clearSyncState, getSyncStatus, onSyncStatusChange, setOnResumeCallback, setSuppressSync, habilitarSync, subirPendientes } from './js/services/sync.js';
+
+import { prepararCuenta } from './js/services/cuenta.js';
+import { closeModal } from './js/components/modal.js';
+import { pedirPersona } from './js/components/persona.js';
 
 let _appBooted = false;
 
@@ -381,7 +385,7 @@ async function start() {
   if (!firebaseOk) return;
 
   // Auth listener — sync when logged in
-  onAuth(async (user) => {
+  const entrar = async (user) => {
     if (user) {
       // Reseeding has to run with uploads suppressed, but the flag MUST come
       // back down even if seedV2() fails: queueSync() drops every change while
@@ -398,6 +402,30 @@ async function start() {
         if (router.getCurrentRoute() !== 'workout') router._handleRoute();
       };
 
+      // Primero de quién es la cuenta; hasta entonces sync.js no mueve nada.
+      habilitarSync(null);
+      stopRealtimeSync();
+      const estado = await prepararCuenta(user);
+      if (getCurrentUser()?.uid !== user.uid) return;
+      if (estado === 'nueva') {
+        updateAvatarButton();
+        pedirPersona(user, () => entrar(user));
+        return;
+      }
+      if (estado === 'sin-red') {
+        updateAvatarButton();
+        const otra = () => {
+          if (!navigator.onLine || document.visibilityState !== 'visible') return;
+          window.removeEventListener('online', otra);
+          document.removeEventListener('visibilitychange', otra);
+          if (getCurrentUser()?.uid === user.uid) entrar(user);
+        };
+        window.addEventListener('online', otra);
+        document.addEventListener('visibilitychange', otra);
+        return;
+      }
+      if (document.querySelector('#cuenta-elegir')) closeModal(true);
+
       try {
         await downloadAllData();
         setSuppressSync(true);
@@ -406,6 +434,7 @@ async function start() {
         } finally {
           setSuppressSync(false);
         }
+        await subirPendientes();
         startRealtimeSync(() => { reseedThenRender(); });
         setOnResumeCallback(() => { reseedThenRender(); });
       } catch (e) {
@@ -414,11 +443,13 @@ async function start() {
       // Re-render to reflect synced data
       router._handleRoute();
     } else {
+      habilitarSync(null);
       stopRealtimeSync();
       clearSyncState();
     }
     updateAvatarButton();
-  });
+  };
+  onAuth(entrar);
 }
 
 start().catch(e => {

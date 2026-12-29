@@ -7,7 +7,6 @@ import { getLugarBadge, getCircuitColor, formatSetsReps, sinPersona } from '../.
 import { router } from '../../router.js';
 import { showToast, showToastAction } from '../components/toast.js';
 import { openModal, closeModal } from '../components/modal.js';
-import { botonPersona, bindPersona } from '../components/persona.js';
 import { miniFigura, montarFiguras } from '../components/mini-figura.js';
 import { openEjercicioInfo } from './ejercicios.js';
 import { WEEKDAY_FULL, formatDateISO } from '../../utils/calendar.js';
@@ -236,7 +235,6 @@ export function mountRutinas(container) {
         <button class="btn-icon-header" data-action="open-mas" aria-label="Más acciones" aria-haspopup="dialog">
           <i class="ph ph-dots-three" aria-hidden="true"></i>
         </button>
-        ${botonPersona()}
       </div>
     </div>
     <div class="rutinas-search" id="rutinas-search-wrap">
@@ -291,15 +289,6 @@ export function mountRutinas(container) {
     all.push(nueva);
     store.set(store.KEYS.rutinas, all);
     router.navigate(`rutina-edit/${nueva.id}`);
-  });
-
-  // Las etiquetas son de las rutinas de la persona, así que al cambiar hay que
-  // recalcularlas: antes quedaban las del otro en pantalla, y una etiqueta que
-  // el nuevo no usa seguía filtrando.
-  bindPersona(container, (u) => {
-    _currentUser = u;
-    renderTagFilters();
-    renderList();
   });
 
   renderTagFilters();
@@ -378,8 +367,8 @@ function renderConteo(visibles, total) {
   const plural = n => `${n} ${n === 1 ? 'rutina' : 'rutinas'}`;
   const filtrando = visibles !== total;
   el.textContent = filtrando
-    ? `${plural(visibles)} de ${total} · ${_currentUser}`
-    : `${plural(total)} · ${_currentUser}`;
+    ? `${plural(visibles)} de ${total}`
+    : `${plural(total)}`;
 }
 
 function renderList() {
