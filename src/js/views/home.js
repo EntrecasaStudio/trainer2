@@ -7,6 +7,7 @@ import { openModal, closeModal } from '../components/modal.js';
 import { showToast } from '../components/toast.js';
 import { showToastAction } from '../components/toast.js';
 import { openEjercicioInfo } from './ejercicios.js';
+import { miniFigura, montarFiguras } from '../components/mini-figura.js';
 import { botonPersona, bindPersona } from '../components/persona.js';
 import { crearLugarFiltro, TODOS } from '../components/lugar-filtro.js';
 
@@ -325,6 +326,8 @@ function renderRoutineCard() {
     });
   });
 
+  montarFiguras(container, (nombre) => openEjercicioInfo(nombre));
+
   // Info buttons on exercise rows
   container.querySelectorAll('.info-btn-home').forEach(btn => {
     btn.addEventListener('click', (e) => {
@@ -356,6 +359,7 @@ function renderCircuit(c, i) {
       <div class="circuit-exercises">
         ${c.ejercicios.map(e => `
           <div class="exercise-row">
+            ${miniFigura(e.nombre)}
             <span class="exercise-name">${e.nombre}</span>
             <div style="display:flex;align-items:center;gap:var(--space-xs);">
               <span class="exercise-sets">${formatSetsReps(e)}</span>

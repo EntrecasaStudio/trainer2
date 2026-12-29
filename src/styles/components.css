@@ -1012,60 +1012,89 @@
 .ejercicio-figura {
   display: flex;
   justify-content: center;
-  height: 230px;
+  position: relative;
+  height: 270px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
   background: var(--color-bg);
   border-radius: var(--radius-lg);
   padding: var(--space-sm);
 }
 .ejercicio-figura .figura { width: auto; aspect-ratio: 1; min-width: 0; }
 
+.ejercicio-figura.en-pausa::after {
+  content: 'En pausa';
+  position: absolute;
+  bottom: var(--space-sm);
+  right: var(--space-md);
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
 /* Miniatura en la tarjeta del entreno. */
 .exercise-card { position: relative; }
-.exercise-figura {
-  position: absolute;
-  top: 12px;
-  left: 12px;
-  width: 76px;
-  height: 76px;
-  padding: 3px;
+.mini-figura {
+  flex: 0 0 auto;
+  width: 52px;
+  height: 52px;
+  padding: 2px;
   border: 0;
   border-radius: var(--radius-md);
   background: var(--color-bg);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
-.exercise-figura .figura * { stroke-width: 0.7; }
-.exercise-figura .figura .fig-carga { stroke-width: 1.3; }
+.mini-figura.exercise-figura {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  width: 76px;
+  height: 76px;
+}
+.exercise-row .mini-figura { margin-right: var(--space-sm); }
 .exercise-card.con-figura .exercise-card-header { padding-left: 88px; }
 .exercise-card.con-figura .exercise-summary { padding-left: 88px; gap: var(--space-sm); }
 /* Con la figura al lado queda menos ancho: baja a dos renglones, no se corta. */
 .exercise-card.con-figura .exercise-summary > span { white-space: normal; }
 .exercise-card.con-figura.expanded .exercise-card-header { min-height: 84px; }
-.figura polygon, .figura polyline, .figura circle, .figura path {
-  fill: none;
-  stroke: rgba(255, 255, 255, 0.72);
-  stroke-width: 1;
-  stroke-linejoin: round;
-  stroke-linecap: round;
-  vector-effect: non-scaling-stroke;
-}
-.figura polygon { fill: var(--figura-fondo, var(--color-bg)); }
-.figura .fig-lejos { stroke: rgba(255, 255, 255, 0.36); }
-.figura .fig-piso { stroke: rgba(255, 255, 255, 0.22); }
-.figura .fig-apoyo, .figura .fig-apoyo-g { stroke: #8D939B; }
-.figura .fig-apoyo-g { stroke-width: 3; }
-.figura .fig-cable { stroke: #8D939B; }
-.figura .fig-banda { stroke: var(--grupo-color, var(--color-accent)); stroke-width: 2; stroke-dasharray: 3 2; }
-.figura .fig-carga { stroke: #fff; stroke-width: 1.8; }
-.figura .fig-apoya {
-  stroke: color-mix(in srgb, var(--grupo-color, var(--color-accent)) 75%, #fff);
-  fill: color-mix(in srgb, var(--grupo-color, var(--color-accent)) 22%, var(--figura-fondo, var(--color-bg)));
-}
-.figura .fig-activo {
-  stroke: var(--grupo-color, var(--color-accent));
-  fill: color-mix(in srgb, var(--grupo-color, var(--color-accent)) 78%, var(--figura-fondo, var(--color-bg)));
-}
-.figura .fig-lejos.fig-activo { fill: color-mix(in srgb, var(--grupo-color, var(--color-accent)) 38%, var(--figura-fondo, var(--color-bg))); }
+/* Trazos en unidades del dibujo: se achican junto con la figura. */
+.figura > * { fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.figura .fig-borde { fill: #F1F3F5; stroke: #F1F3F5; stroke-width: 1.9; }
+.figura .fig-cuerpo { fill: #2F3339; }
+.figura .fig-musculo { fill: #5B616A; stroke: #1E2125; stroke-width: 0.45; }
+.figura .fig-rotula { fill: #6E757F; stroke: #1E2125; stroke-width: 0.4; }
+.figura .fig-luz { fill: #fff; opacity: 0.13; }
+.figura .fig-pelo { fill: #16181B; stroke: #8D939B; stroke-width: 0.5; }
+.figura .fig-oreja { fill: #454A52; stroke: #1E2125; stroke-width: 0.4; }
+.figura .fig-raya { stroke: #A9AFB7; stroke-width: 0.6; }
+.figura .fig-pie { fill: #E4E7EA; stroke: #F1F3F5; stroke-width: 0.7; }
+.figura .fig-suela { stroke: #6E757F; stroke-width: 0.8; }
+
+/* El brazo y la pierna de atrás, más oscuros: dan la profundidad. */
+.figura .fig-lejos.fig-borde { fill: #7B828B; stroke: #7B828B; stroke-width: 1.4; }
+.figura .fig-lejos.fig-cuerpo { fill: #1D2023; }
+.figura .fig-lejos.fig-musculo, .figura .fig-lejos.fig-rotula { fill: #33373D; stroke: #15171A; }
+.figura .fig-lejos.fig-pie { fill: #7B828B; stroke: #8D939B; }
+.figura .fig-lejos.fig-raya { stroke: #5B616A; }
+
+.figura .fig-apoya { fill: color-mix(in srgb, var(--grupo-color, var(--color-accent)) 42%, #4A4F57); }
+.figura .fig-activo { fill: var(--grupo-color, var(--color-accent)); }
+.figura .fig-lejos.fig-apoya { fill: color-mix(in srgb, var(--grupo-color, var(--color-accent)) 24%, #2A2D32); }
+.figura .fig-lejos.fig-activo { fill: color-mix(in srgb, var(--grupo-color, var(--color-accent)) 52%, #1D2023); }
+
+.figura .fig-piso { stroke: #50555C; stroke-width: 1; }
+.figura .fig-apoyo { fill: #1B1D20; stroke: #8D939B; stroke-width: 1.3; }
+.figura polyline.fig-apoyo { fill: none; stroke-width: 2; }
+.figura .fig-apoyo-d { stroke: #4A4F57; stroke-width: 0.8; }
+.figura .fig-apoyo-g { stroke: #A9AFB7; stroke-width: 4; }
+.figura .fig-tapizado { fill: #565C65; stroke: #C5C9CE; stroke-width: 1.1; }
+.figura .fig-cable { stroke: #B4B9C0; stroke-width: 1.2; }
+.figura .fig-banda { stroke: var(--color-accent); stroke-width: 2.2; }
+.figura .fig-carga { fill: #3A3E45; stroke: #fff; stroke-width: 1.5; }
+.figura .fig-carga-d { stroke: #A9AFB7; stroke-width: 0.8; }
+.figura .fig-asa { stroke: #fff; stroke-width: 2.2; }
+.figura .fig-eje { fill: #fff; }
+.figura polyline.fig-carga { fill: none; stroke-width: 2.4; }
 
 /* ── Sheets con buscador ────────────────────────────────────────────────── */
 /* Alto FIJO, no max-height. Si el sheet no puede encogerse, una lista vacia no

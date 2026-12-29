@@ -2,7 +2,8 @@ import { EJERCICIOS_CATALOGO, GRUPOS_MUSCULARES, searchEjercicios, findEjercicio
 import { store } from '../../store.js';
 import { router } from '../../router.js';
 import { animacionDe, musculosActivos } from '../../animaciones.js';
-import { figuraHtml, animar } from '../../utils/figura.js';
+import { figuraSvg, animar, pausar } from '../../utils/figura.js';
+import { miniFigura, montarFiguras } from '../components/mini-figura.js';
 import { getMuscleSvgCropped, getMuscleSvg, musculosToGrupoSvg } from '../../utils/muscle-illustrations.js';
 import { inferUsaPeso, usaPesoBase } from '../../utils/inferUsaPeso.js';
 import { getGrupoColor } from '../../utils/format.js';
@@ -217,7 +218,8 @@ function renderList(container) {
             return `
               <div class="ejercicio-row" data-nombre="${e.nombre}">
                 <div class="ejercicio-row-main">
-                  <div>
+                  ${miniFigura(e.nombre)}
+                  <div style="flex:1;min-width:0;">
                     <div class="ejercicio-row-name">${e.nombre}</div>
                   </div>
                   <div style="display:flex;align-items:center;gap:4px;">
@@ -245,6 +247,8 @@ function renderList(container) {
       if (wrap) wrap.classList.toggle('open', expandedGroups.has(grupo));
     });
   });
+
+  montarFiguras(listEl);   // el toque lo maneja la fila entera
 
   // Exercise row taps
   listEl.querySelectorAll('.ejercicio-row').forEach(row => {
@@ -324,7 +328,7 @@ function showDetailModal(data, allowEdit, onChange) {
       </div>
 
       <div class="ejercicio-detail-body">
-        ${anim ? `<div class="ejercicio-figura" style="--grupo-color:${getGrupoColor(data.grupo)};" role="img" aria-label="Animación de ${data.nombre}">${figuraHtml(anim, musculosActivos(data.nombre))}</div>` : ''}
+        ${anim ? `<div class="ejercicio-figura" style="--grupo-color:${getGrupoColor(data.grupo)};" role="button" tabindex="0" aria-label="Animación de ${data.nombre}. Tocá para pausar o seguir.">${figuraSvg(anim, musculosActivos(data.nombre))}</div>` : ''}
         ${/* La descripción primero. Este sheet se abre sobre todo desde la
              pantalla de entreno, en el medio de una serie, y lo que se viene a
              buscar es cómo se hace el ejercicio: antes estaba abajo de la
@@ -351,7 +355,11 @@ function showDetailModal(data, allowEdit, onChange) {
     </div>
   `;
 
-  if (anim) animar(overlay.querySelector('.ejercicio-figura svg'), anim);
+  if (anim) {
+    const caja = overlay.querySelector('.ejercicio-figura');
+    animar(caja.firstElementChild, anim);
+    caja.addEventListener('click', () => caja.classList.toggle('en-pausa', pausar(caja.firstElementChild)));
+  }
 
   overlay.querySelector('.modal-close').addEventListener('click', () => {
     overlay.classList.add('hidden');

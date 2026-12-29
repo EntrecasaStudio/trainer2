@@ -8,6 +8,8 @@ import { router } from '../../router.js';
 import { showToast, showToastAction } from '../components/toast.js';
 import { openModal, closeModal } from '../components/modal.js';
 import { botonPersona, bindPersona } from '../components/persona.js';
+import { miniFigura, montarFiguras } from '../components/mini-figura.js';
+import { openEjercicioInfo } from './ejercicios.js';
 import { WEEKDAY_FULL, formatDateISO } from '../../utils/calendar.js';
 
 const DAYS = [
@@ -468,6 +470,7 @@ function renderList() {
     });
 
     // Action buttons
+    montarFiguras(item, (nombre) => openEjercicioInfo(nombre));
     item.querySelector('.btn-action-start')?.addEventListener('click', (e) => {
       e.stopPropagation();
       router.navigate(`workout/${id}/${new Date().toISOString().slice(0, 10)}`);
@@ -574,6 +577,7 @@ function renderExpanded(rutina) {
           <div class="circuit-exercises">
             ${c.ejercicios.map(e => `
               <div class="exercise-row">
+                ${miniFigura(e.nombre)}
                 <span class="exercise-name">${e.nombre}</span>
                 <span class="exercise-sets">${formatSetsReps(e)}</span>
               </div>

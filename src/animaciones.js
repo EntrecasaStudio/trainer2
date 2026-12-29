@@ -263,7 +263,7 @@ export const MOVIMIENTOS = {
   escalador: { rapido: true, ms: 860, poses: [plancha({ hip: [96, 138], t: 70, ln: { p: [104, 166], fa: 60 }, lf: { p: [31, 172], fa: 70 } }), plancha({ hip: [96, 138], t: 70, ln: { p: [31, 172], fa: 70 }, lf: { p: [104, 166], fa: 60 } })] },
   planchaSaltos: { rapido: true, ms: 1300, poses: [plancha(), { hip: [92, 128], t: 82, cab: 0, n: { p: [140, 177] }, ln: { p: [92, 172], fa: 40 } }] },
   oso: { rapido: true, ms: 1500, poses: [{ hip: [70, 132], t: 84, cab: -10, n: { p: [130, 177] }, f: { p: [110, 177] }, ln: { p: [40, 172], fa: 50 }, lf: { p: [64, 172], fa: 50 } }, { hip: [70, 132], t: 84, cab: -10, n: { p: [110, 177] }, f: { p: [130, 177] }, ln: { p: [64, 172], fa: 50 }, lf: { p: [40, 172], fa: 50 } }] },
-  sitThrough: { ms: 2400, poses: [{ hip: [74, 136], t: 82, n: { p: [122, 177] }, f: { p: [116, 177] }, ln: { p: [44, 172], fa: 50 }, lf: { p: [52, 172], fa: 50 } }, { hip: [92, 160], t: 44, n: { a: [-50, 60] }, f: { p: [128, 177] }, ln: { p: [156, 172], fa: -40 }, lf: { p: [60, 174], fa: 40 } }] },
+  sitThrough: { poses: [cuatro({ hip: [72, 138], ln: { p: [46, 170], fa: 60 }, lf: { p: [40, 170], fa: 60 } }), { hip: [86, 156], t: 40, cab: 10, n: { a: [60, 120] }, f: { p: [66, 177] }, ln: { p: [150, 172], fa: -20 }, lf: { p: [112, 176] } }] },
   boxeo: { rapido: true, ms: 1000, poses: [parado({ t: 8, n: { a: [84, 88] }, f: { c: [6, 14] }, lf: { p: [74, 172], fa: 40 } }), parado({ t: 8, n: { c: [6, 14] }, f: { a: [84, 88] }, lf: { p: [74, 172], fa: 40 } })] },
   tironAlto: { rapido: true, ms: 1700, poses: [{ hip: [70, 117], t: 62, cab: -20, ...pie(94), n: { a: [-28, -30] } }, parado({ n: { a: [-76, 84] } })] },
 };

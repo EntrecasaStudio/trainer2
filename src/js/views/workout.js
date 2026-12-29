@@ -11,8 +11,7 @@ import {
 import { formatDateISO } from '../../utils/calendar.js';
 import { showToast, showToastAction } from '../components/toast.js';
 import { botonPersona } from '../components/persona.js';
-import { animacionDe, musculosActivos } from '../../animaciones.js';
-import { figuraSvg, animar } from '../../utils/figura.js';
+import { miniFigura, montarFiguras } from '../components/mini-figura.js';
 import { openEjercicioInfo } from './ejercicios.js';
 import { EJERCICIOS_CATALOGO, GRUPOS_MUSCULARES, searchEjercicios, coincideBusqueda } from '../../ejercicios-catalogo.js';
 
@@ -638,12 +637,11 @@ function renderExerciseCard(e, ci, ei) {
   const summaryText = summaryParts.join(' · ');
 
   // En modo edición manda el orden (arrastrar, cambiar, quitar): sin figura.
-  const anim = editMode ? null : animacionDe(e.nombre);
-  const grupo = EJERCICIOS_CATALOGO.find(c => c.nombre === e.nombre)?.grupo;
+  const figura = editMode ? '' : miniFigura(e.nombre, 'exercise-figura');
 
   return `
-    <div class="exercise-card ${isExpanded ? 'expanded' : ''} ${allDone ? 'all-done' : ''} ${anim ? 'con-figura' : ''}" data-ci="${ci}" data-ei="${ei}">
-      ${anim ? `<button class="exercise-figura" data-nombre="${e.nombre}" style="--grupo-color:${getGrupoColor(grupo)};" aria-label="Ver cómo se hace ${e.nombre}">${figuraSvg(anim, musculosActivos(e.nombre), 0.5)}</button>` : ''}
+    <div class="exercise-card ${isExpanded ? 'expanded' : ''} ${allDone ? 'all-done' : ''} ${figura ? 'con-figura' : ''}" data-ci="${ci}" data-ei="${ei}">
+      ${figura}
       <div class="exercise-card-header" data-expand-key="${key}">
         <div class="exercise-name-group">
           ${editMode ? `<i class="ph ph-dots-six-vertical drag-handle" style="font-size:20px;color:var(--color-text-muted);cursor:grab;touch-action:none;flex-shrink:0;"></i>` : ''}
@@ -1050,12 +1048,12 @@ function bindExerciseEvents(container, scope) {
   });
 
   // Info buttons
-  scope.querySelectorAll('.exercise-figura').forEach(b => animar(b.firstElementChild, animacionDe(b.dataset.nombre)));
+  montarFiguras(scope);
 
   scope.querySelectorAll('.info-btn, .exercise-figura').forEach(btn => {
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
-      openEjercicioInfo(btn.dataset.nombre, ({ renamed, oldName, newName } = {}) => {
+      openEjercicioInfo(btn.dataset.nombre || btn.dataset.figura, ({ renamed, oldName, newName } = {}) => {
         if (renamed) {
           workoutState.circuitos.forEach(c => {
             c.ejercicios.forEach(ej => { if (ej.nombre === oldName) ej.nombre = newName; });
