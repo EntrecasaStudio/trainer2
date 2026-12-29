@@ -1,3 +1,4 @@
+import { reemplaza, esDeFabrica, marcarDeFabrica } from './rutina-version.js';
 import { store, adelgazarSesion, setSellarOverrides } from './store.js';
 import { formatDateISO, getCycleWeek, getFocusForDay, getISODayOfWeek, getRioFocusForSaturday } from './utils/calendar.js';
 import { findEjercicio } from './ejercicios-catalogo.js';
@@ -1249,9 +1250,7 @@ function deduplicateRutinas() {
     if (!group) {
       groups.set(dk, { winner: r, loserIds: [] });
     } else {
-      const existTs = group.winner.updatedAt || '';
-      const curTs = r.updatedAt || '';
-      if (curTs > existTs) {
+      if (reemplaza(r, group.winner)) {
         group.loserIds.push(group.winner.id);
         group.winner = r;
       } else {
@@ -3328,8 +3327,12 @@ export async function seedV2() {
   // de bajar los datos— y la fusion por usuario lo haria ganar. Que es
   // exactamente lo que vinimos a arreglar.
   setSellarOverrides(false);
+  if (store.getAll(store.KEYS.rutinas).length === 0) marcarDeFabrica();
   try {
     await seedV2Interno();
+    if (esDeFabrica()) {
+      store.set(store.KEYS.rutinas, store.getAll(store.KEYS.rutinas).map(r => (r.userModified ? r : { ...r, updatedAt: '' })));
+    }
   } finally {
     setSellarOverrides(true);
   }
