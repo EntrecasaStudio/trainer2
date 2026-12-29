@@ -3,7 +3,7 @@ import { getLugares } from '../../lugares.js';
 import { openLugaresSheet } from './lugar-wizard.js';
 import { openPlanificador } from './planificador-ui.js';
 import { openGenerador } from './generador-ui.js';
-import { getLugarBadge, getCircuitColor, formatSetsReps } from '../../utils/format.js';
+import { getLugarBadge, getCircuitColor, formatSetsReps, sinPersona } from '../../utils/format.js';
 import { router } from '../../router.js';
 import { showToast, showToastAction } from '../components/toast.js';
 import { openModal, closeModal } from '../components/modal.js';
@@ -430,7 +430,7 @@ function renderList() {
             <div class="rutina-list-header">
               <span class="badge ${badge.cls}" style="${badge.style}">${todos ? `${badge.text} ` : ''}${r.numero}</span>
             </div>
-            <div class="rutina-list-name">${r.nombre}</div>
+            <div class="rutina-list-name">${sinPersona(r.nombre)}</div>
             <div class="rutina-list-meta">
               ${r.foco ? `<span>${r.foco}</span><span>·</span>` : ''}
               <span>${r.circuitos.length} circuitos</span>
@@ -643,7 +643,7 @@ function showDayPicker(rutina) {
         <button class="modal-close">&times;</button>
       </div>
       <div class="modal-body">
-        <p style="font-size:var(--text-sm);color:var(--color-text-muted);margin-bottom:var(--space-md);">${rutina.nombre}</p>
+        <p style="font-size:var(--text-sm);color:var(--color-text-muted);margin-bottom:var(--space-md);">${sinPersona(rutina.nombre)}</p>
         <div class="day-picker-grid">
           ${DAYS.map(d => `
             <button class="day-picker-btn" data-iso="${d.iso}">

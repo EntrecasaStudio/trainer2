@@ -1,6 +1,6 @@
 import { store } from '../../store.js';
 import { getLugares } from '../../lugares.js';
-import { formatDateLong, formatDuration, getLugarBadge, formatSetsReps, getCircuitColor, parseDecimal } from '../../utils/format.js';
+import { formatDateLong, formatDuration, getLugarBadge, formatSetsReps, getCircuitColor, parseDecimal, sinPersona } from '../../utils/format.js';
 import { formatDateISO } from '../../utils/calendar.js';
 import { openModal, closeModal } from '../components/modal.js';
 import { showToast, showToastAction } from '../components/toast.js';
@@ -168,7 +168,7 @@ function renderList() {
                 <div class="historial-date" style="flex:1;">${formatDateLong(new Date(s.fecha + 'T00:00:00'))}</div>
                 <span class="badge ${badge.cls}" style="${badge.style}font-size:9px;padding:1px 6px;">${badge.text}</span>
               </div>
-              <div class="historial-name">${s.rutinaNombre || 'Sesión'}</div>
+              <div class="historial-name">${sinPersona(s.rutinaNombre) || 'Sesión'}</div>
               <div class="historial-stats">
                 <span><i class="ph ph-timer" style="font-size:14px;color:#30D158;"></i> ${formatDuration(s.duracion || 0)}</span>
                 <span><i class="ph ph-barbell" style="font-size:14px;color:#FF9F0A;"></i> ${totalSeries} series</span>

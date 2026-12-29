@@ -7,6 +7,7 @@
 // nada hasta el último botón, así que salirse en el medio no deja nada.
 
 import { openModal, closeModal } from '../components/modal.js';
+import { sinPersona } from '../../utils/format.js';
 import { showToast, showToastAction } from '../components/toast.js';
 import { store } from '../../store.js';
 import { getLugares, getLugar } from '../../lugares.js';
@@ -193,7 +194,7 @@ function pantallaPrevia() {
     <div class="plan-listado">
       ${fechas.slice(0, 10).map(f => `<div class="plan-dia-fila">
         <span class="plan-dia-fecha">${f}</span>
-        <span class="plan-dia-rutina">${nombreDe(overrides[f].rutinaId)}</span>
+        <span class="plan-dia-rutina">${sinPersona(nombreDe(overrides[f].rutinaId))}</span>
       </div>`).join('')}
       ${fechas.length > 10 ? `<div class="plan-dia-mas">y ${fechas.length - 10} días más</div>` : ''}
     </div>`;

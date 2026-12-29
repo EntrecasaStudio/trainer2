@@ -94,3 +94,10 @@ export function parseDecimal(valor) {
   const n = parseFloat(String(valor ?? '').replace(',', '.'));
   return Number.isFinite(n) ? n : 0;
 }
+
+// Cada cuenta es de una persona, así que el "— Lean" del final del nombre no
+// dice nada. Sólo se saca al mostrar: guardado sigue, porque las migraciones
+// encuentran las rutinas por nombre completo.
+export function sinPersona(nombre) {
+  return (nombre || '').replace(/ — (Lean|Nat)$/, '');
+}

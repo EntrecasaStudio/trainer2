@@ -1,12 +1,13 @@
 import { store } from '../../store.js';
 import { getLugares } from '../../lugares.js';
 import { router } from '../../router.js';
-import { getGreeting, formatDateLong, getLugarBadge, getCircuitColor, formatSetsReps } from '../../utils/format.js';
+import { getGreeting, formatDateLong, getLugarBadge, getCircuitColor, formatSetsReps, sinPersona } from '../../utils/format.js';
 import { formatDateISO, getNextTrainingDay, isTrainingDay, WEEKDAY_LABELS, MONTH_NAMES, getISODayOfWeek, getCycleWeek, getFocusForDay } from '../../utils/calendar.js';
 import { openModal, closeModal } from '../components/modal.js';
 import { showToast } from '../components/toast.js';
 import { showToastAction } from '../components/toast.js';
 import { openEjercicioInfo } from './ejercicios.js';
+import { EJERCICIOS_CATALOGO, searchEjercicios } from '../../ejercicios-catalogo.js';
 import { miniFigura, montarFiguras } from '../components/mini-figura.js';
 import { botonPersona, bindPersona } from '../components/persona.js';
 import { crearLugarFiltro, TODOS } from '../components/lugar-filtro.js';
@@ -54,11 +55,19 @@ function render(container) {
       </div>
     </div>
     <div class="rutinas-search" id="home-search-wrap">
-      <input type="text" class="rutinas-search-input" id="home-search" placeholder="Buscar rutina..." autocomplete="off">
+      <input type="text" class="rutinas-search-input" id="home-search" placeholder="Buscar rutina o ejercicio..." autocomplete="off">
     </div>
     <div id="home-search-results" style="display:none;"></div>
     <div id="routine-card-container"></div>
     <div id="calendar-container"></div>
+    <nav class="home-accesos" aria-label="Accesos rápidos">
+      <button class="home-acceso" data-ir="rutinas">
+        <i class="ph ph-list-bullets" aria-hidden="true"></i><span>Rutinas</span><b id="acceso-rutinas"></b>
+      </button>
+      <button class="home-acceso" data-ir="ejercicios">
+        <i class="ph ph-barbell" aria-hidden="true"></i><span>Ejercicios</span><b>${EJERCICIOS_CATALOGO.length}</b>
+      </button>
+    </nav>
     <div id="next-workout-container"></div>
   `;
 
@@ -68,6 +77,9 @@ function render(container) {
     renderCalendar();
     renderNextWorkout();
   });
+
+  container.querySelectorAll('[data-ir]').forEach(b =>
+    b.addEventListener('click', () => router.navigate(b.dataset.ir)));
 
   // Search handlers
   container.querySelector('[data-action="toggle-search"]').addEventListener('click', () => {
@@ -139,9 +151,10 @@ function renderSearchResults() {
   const rutinas = store.getAll(store.KEYS.rutinas)
     .filter(r => r.usuario === activeUsuario)
     .filter(r => r.nombre.toLowerCase().includes(_searchQuery) || (r.numero || '').toLowerCase().includes(_searchQuery))
-    .slice(0, 12);
+    .slice(0, 5);
+  const ejercicios = searchEjercicios(_searchQuery, 'todos').slice(0, 20);
 
-  if (rutinas.length === 0) {
+  if (rutinas.length === 0 && ejercicios.length === 0) {
     container.style.display = '';
     container.innerHTML = `
       <div style="color:var(--color-text-muted);text-align:center;padding:var(--space-md);font-size:var(--text-sm);">Sin resultados</div>
@@ -150,20 +163,34 @@ function renderSearchResults() {
   }
 
   container.style.display = '';
-  container.innerHTML = rutinas.map(r => {
+  const filasRutinas = rutinas.map(r => {
     const badge = getLugarBadge(r.lugar);
     return `
     <div class="home-search-item" data-id="${r.id}">
       <div style="flex:1;min-width:0;">
-        <div style="font-size:var(--text-sm);font-weight:var(--fw-medium);">${r.nombre}</div>
+        <div style="font-size:var(--text-sm);font-weight:var(--fw-medium);">${sinPersona(r.nombre)}</div>
         <div style="font-size:var(--text-xs);color:var(--color-text-muted);">${badge.text} ${r.numero} · ${r.circuitos.length} circuitos</div>
       </div>
       <i class="ph ph-caret-right" style="font-size:14px;color:var(--color-text-muted);"></i>
     </div>
   `}).join('');
+  const filasEjercicios = ejercicios.map(e => `
+    <div class="home-search-item" data-ejercicio="${e.nombre}">
+      ${miniFigura(e.nombre)}
+      <div style="flex:1;min-width:0;">
+        <div style="font-size:var(--text-sm);font-weight:var(--fw-medium);">${e.nombre}</div>
+        <div style="font-size:var(--text-xs);color:var(--color-text-muted);">${e.grupo}</div>
+      </div>
+      <i class="ph ph-info" style="font-size:16px;color:var(--color-text-muted);"></i>
+    </div>`).join('');
+  const titulo = t => `<div class="home-search-titulo">${t}</div>`;
+  container.innerHTML = (filasRutinas ? titulo('Rutinas') + filasRutinas : '')
+    + (filasEjercicios ? titulo('Ejercicios') + filasEjercicios : '');
+  montarFiguras(container, (nombre) => openEjercicioInfo(nombre));
 
   container.querySelectorAll('.home-search-item').forEach(item => {
     item.addEventListener('click', () => {
+      if (item.dataset.ejercicio) { openEjercicioInfo(item.dataset.ejercicio); return; }
       const dateStr = formatDateISO(selectedDate);
       router.navigate(`workout/${item.dataset.id}/${dateStr}`);
     });
@@ -196,7 +223,7 @@ function renderPausedBanner(container) {
       <div style="min-width:0;">
         <div style="font-size:var(--text-sm);font-weight:var(--fw-semibold);">Entrenamiento en pausa</div>
         <div style="font-size:var(--text-xs);color:var(--color-text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
-          ${paused.rutinaNombre} · ${completedCircuits}/${totalCircuits} circuitos
+          ${sinPersona(paused.rutinaNombre)} · ${completedCircuits}/${totalCircuits} circuitos
         </div>
       </div>
     </div>
@@ -214,6 +241,9 @@ function renderPausedBanner(container) {
 function renderRoutineCard() {
   const container = document.getElementById('routine-card-container');
   if (!container) return;
+
+  const cuantas = document.getElementById('acceso-rutinas');
+  if (cuantas) cuantas.textContent = store.getAll(store.KEYS.rutinas).filter(r => r.usuario === activeUsuario).length;
 
   const rutina = getRoutineForDate(selectedDate, activeUsuario);
 
@@ -235,7 +265,7 @@ function renderRoutineCard() {
     </div>`;
 
   if (!rutina) {
-    const libre = sesion ? (sesion.rutinaNombre || 'Entrenamiento') : 'Día libre';
+    const libre = sesion ? (sinPersona(sesion.rutinaNombre) || 'Entrenamiento') : 'Día libre';
     container.innerHTML = `
       <div class="${clasesCard}">
         <div class="home-day-card-body">${encabezado(libre, sesion ? 'Sesión registrada' : 'Sin rutina asignada')}</div>
@@ -260,7 +290,7 @@ function renderRoutineCard() {
   container.innerHTML = `
     <div class="${clasesCard}">
       <button type="button" class="home-day-card-body" id="routine-card-top" aria-expanded="${isExpanded}">
-        ${encabezado(rutina.nombre, `${badge.text} ${rutina.numero} · ${cuantos} ejercicios`)}
+        ${encabezado(sinPersona(rutina.nombre), `${badge.text} ${rutina.numero} · ${cuantos} ejercicios`)}
         <i class="ph ph-caret-down dia-abrir" aria-hidden="true"></i>
       </button>
 
@@ -426,7 +456,7 @@ function openAssignSheet() {
             <div class="rutina-list-header">
               <span class="rutina-list-code">${r.numero}</span>
             </div>
-            <div class="rutina-list-name">${r.nombre}</div>
+            <div class="rutina-list-name">${sinPersona(r.nombre)}</div>
           </div>
         `).join('')}
       </div>
@@ -512,7 +542,7 @@ function openEditSheet(currentRutina) {
           <div class="swap-item-top" data-action="expand" data-id="${r.id}">
             <div style="flex:1;min-width:0;">
               <span class="badge ${badge.cls}" style="${badge.style}font-size:var(--text-xs);">${badge.text} ${r.numero}</span>
-              <div style="font-weight:var(--fw-bold);margin-top:2px;">${r.nombre}</div>
+              <div style="font-weight:var(--fw-bold);margin-top:2px;">${sinPersona(r.nombre)}</div>
               <div style="font-size:var(--text-sm);color:var(--color-text-muted);">${r.foco || ''} · ${r.circuitos.length} circuitos</div>
             </div>
             <i class="ph ph-caret-down" style="font-size:16px;color:var(--color-text-muted);transition:transform 0.2s;${isExpanded ? 'transform:rotate(180deg);' : ''}"></i>
@@ -759,7 +789,7 @@ function renderNextWorkout() {
   if (nextRutina) {
     container.innerHTML = `
       <div class="next-workout">
-        Próximo: <strong>${nextRutina.nombre}</strong> · ${formatDateLong(nextDay)}
+        Próximo: <strong>${sinPersona(nextRutina.nombre)}</strong> · ${formatDateLong(nextDay)}
       </div>
     `;
   } else {

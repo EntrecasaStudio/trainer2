@@ -2,7 +2,7 @@ import { store, adelgazarSesion } from '../../store.js';
 import { registrarCambios } from '../../cambios.js';
 import { router } from '../../router.js';
 import { inferUsaPeso } from '../../utils/inferUsaPeso.js';
-import { parseDecimal, getGrupoColor } from '../../utils/format.js';
+import { parseDecimal, getGrupoColor, sinPersona } from '../../utils/format.js';
 import { formatTimer } from '../../utils/format.js';
 import {
   getUnidad, setUnidad, otraUnidad, incrementos, incrementoValido, INCREMENTO_DEFAULT,
@@ -501,7 +501,7 @@ function renderWorkout(container) {
     <div class="workout-top-bar">
       ${botonPersona({ readonly: true, usuario: workoutState.usuario })}
       <div class="workout-top-left">
-        <div class="workout-routine-name">${workoutState.rutinaNombre}</div>
+        <div class="workout-routine-name">${sinPersona(workoutState.rutinaNombre)}</div>
         <div id="workout-timer" class="workout-timer-sm">${formatTimer(elapsedSeconds)}</div>
       </div>
       <button class="btn btn-secondary btn-sm" id="btn-unidad" title="Cambiar unidad de peso" aria-label="Unidad de peso: ${unidadActual()}. Tocar para cambiar a ${otraUnidad(unidadActual())}">${unidadActual()} <i class="ph ph-arrows-left-right" style="font-size:12px;"></i></button>
@@ -1689,7 +1689,7 @@ function showSaveRoutineChangesModal(container, rutinaId, circuitos, skipLabel, 
       </p>
       <div style="display:flex;flex-direction:column;gap:var(--space-sm);">
         <button class="btn btn-primary btn-lg" id="btn-update-rutina">
-          <i class="ph ph-arrows-clockwise"></i> Actualizar ${rutina.nombre}
+          <i class="ph ph-arrows-clockwise"></i> Actualizar ${sinPersona(rutina.nombre)}
         </button>
         <button class="btn btn-secondary btn-lg" id="btn-save-new-rutina">
           <i class="ph ph-copy"></i> Guardar como nueva${nextLetter ? ` (${nextLetter})` : ''}

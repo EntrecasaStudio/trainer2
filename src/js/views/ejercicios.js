@@ -82,7 +82,7 @@ function render(container) {
   container.innerHTML = `
     <div class="rutinas-header">
       <div style="display:flex;align-items:center;gap:var(--space-sm);">
-        <button class="btn-icon-header" data-action="back-to-rutinas" title="Volver a Rutinas">
+        <button class="btn-icon-header" data-action="back-to-rutinas" title="Volver">
           <i class="ph ph-arrow-left"></i>
         </button>
         <h1 class="vista-titulo">Ejercicios</h1>
@@ -116,7 +116,9 @@ function render(container) {
 
   // Back to rutinas
   container.querySelector('[data-action="back-to-rutinas"]').addEventListener('click', () => {
-    router.navigate('rutinas');
+    // Se llega desde Rutinas o desde Entreno: vuelve a donde estabas.
+    if (window.history.length > 1) window.history.back();
+    else router.navigate('rutinas');
   });
 
   // Search toggle
