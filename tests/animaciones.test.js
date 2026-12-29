@@ -30,12 +30,26 @@ describe('animaciones de ejercicios', () => {
     expect(malos).toEqual([]);
   });
 
+  it('planchas y saltos pisan: nada atraviesa el piso ni la plancha queda en el aire', () => {
+    const bajo = (n, k) => Math.max(...formasEn(animacionDe(n), k).filter(f => f.t === 'p' && !['apoyo', 'carga'].includes(f.k)).flatMap(f => f.pts.map(p => p[1])));
+    const planchas = ['Plancha', 'Plancha en codos', 'Plancha oscilante en codos', 'Plancha con elevación alternada', 'Plancha toque de hombro', 'Plancha commando', 'Plancha con arrastre', 'Plancha en paralelas', 'Renegade row', 'Flexiones', 'Flexiones explosivas'];
+    const saltos = ['Burpees', 'Burpee sin salto', 'Saltos al cajón', 'Saltar la cuerda', 'Saltos laterales', 'Sentadilla con salto', 'Tuck jumps', 'Estocada con salto', 'Estocada-estocada-sentadilla con salto', 'Jumping jacks', 'Patinadores', 'Pasadas de velocidad', 'Plancha con saltos', 'Mountain climbers', 'Caminata a plancha', 'Levantamiento turco'];
+    const malos = [];
+    for (const n of [...planchas, ...saltos]) for (let k = 0; k < 1; k += 0.02) {
+      const y = bajo(n, k);
+      if (y > 182.5 || (planchas.includes(n) && y < 178)) { malos.push(`${n} ${y.toFixed(1)} @${k.toFixed(2)}`); break; }
+    }
+    expect(malos).toEqual([]);
+  });
+
   it('ningún movimiento pega saltos', () => {
     const malos = [];
     for (const [nombre, m] of Object.entries(MOVIMIENTOS)) {
       const cuerpo = (k) => formasEn(m, k).filter(f => f.t === 'p' && !['apoyo', 'carga', 'pie'].includes(f.k));
       let antes = cuerpo(0), max = 0, donde = '';
-      for (let k = 0.005; k <= 1.0001; k += 0.005) {
+      // Con tramos el ritmo está en tiempo real: se mira cada 12 ms, dure lo que dure el ciclo.
+      const salto = m.tramos ? Math.min(0.005, 12 / m.ms) : 0.005;
+      for (let k = salto; k <= 1.0001; k += salto) {
         const ahora = cuerpo(k % 1);
         ahora.forEach((f, i) => f.pts.forEach((p, j) => {
           // La mano está en la punta del brazo: recorre un poco más que el resto.
