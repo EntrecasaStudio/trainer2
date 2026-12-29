@@ -636,14 +636,14 @@ function infoDelDia(dateStr, rutina, sesion, porId) {
 const NOMBRE_ESTADO = { hecho: 'Hecho', salteado: 'Salteado', pendiente: 'Por hacer', libre: 'Libre' };
 
 // La casilla de un día. Cada cosa se dice de UNA sola forma: el color es el tipo,
-// el relleno es el estado, el aro blanco es el elegido y el número amarillo es hoy.
+// el marco es el estado, el aro blanco es el elegido y el número amarillo es hoy.
 function casilla(day, { tipo, estado }, { hoy, elegido, otroMes, tag = 'button' } = {}) {
   const clases = ['dia', `dia--${estado}`, tipo ? `dia--${tipo}` : '', hoy ? 'dia--hoy' : '', elegido ? 'dia--elegido' : '', otroMes ? 'dia--otro-mes' : ''].filter(Boolean).join(' ');
   const texto = tipo ? NOMBRE_TIPO[tipo] : '';
   const attrs = tag === 'button'
     ? `type="button" data-date="${formatDateISO(day)}" aria-pressed="${!!elegido}" aria-label="${formatDateLong(day)}${hoy ? ', hoy' : ''}: ${texto ? `${texto}, ` : ''}${NOMBRE_ESTADO[estado]}"`
     : 'aria-hidden="true"';
-  return `<${tag} class="${clases}" ${attrs}><span class="dia-num">${day.getDate()}</span><span class="dia-tipo">${estado === 'hecho' ? '<i class="ph ph-check"></i>' : ''}${texto}</span></${tag}>`;
+  return `<${tag} class="${clases}" ${attrs}><span class="dia-num">${day.getDate()}</span><span class="dia-tipo">${texto}</span></${tag}>`;
 }
 
 function renderCalendar() {

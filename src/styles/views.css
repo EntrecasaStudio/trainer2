@@ -267,7 +267,7 @@ button.home-day-card-body { cursor: pointer; }
 
 /* La casilla de un día: la usan el calendario y la tarjeta de arriba.
      color   → tipo (naranja Press, celeste Pull)
-     relleno → estado (pleno hecho, tenue por hacer, sólo borde salteado)
+     marco   → estado (pleno hecho, sin marco por hacer, punteado salteado)
      aro     → el día elegido, y nada más
      amarillo→ hoy, y nada más */
 .dia--press { --tipo: var(--color-press); }
@@ -294,12 +294,11 @@ button.home-day-card-body { cursor: pointer; }
 button.dia:active { transform: scale(0.94); }
 .dia-num { font-size: 0.95rem; line-height: 1.1; font-weight: var(--fw-semibold); font-variant-numeric: tabular-nums; }
 .dia-tipo { display: inline-flex; align-items: center; gap: 1px; min-height: 11px; font-size: 10px; line-height: 1.1; font-weight: var(--fw-bold); }
-.dia-tipo i { font-size: 10px; }
 
-.dia.dia--pendiente { background: color-mix(in srgb, var(--tipo) 20%, var(--color-surface)); color: var(--color-text); }
-.dia.dia--pendiente .dia-tipo { color: var(--tipo); }
-.dia.dia--hecho { background: var(--tipo); color: #000; }
-.dia.dia--salteado { border-color: color-mix(in srgb, var(--tipo) 38%, transparent); }
+.dia.dia--pendiente { background: color-mix(in srgb, var(--tipo) 16%, var(--color-surface)); color: var(--color-text); }
+.dia.dia--hecho { background: color-mix(in srgb, var(--tipo) 30%, var(--color-surface)); border: 2px solid var(--tipo); color: var(--color-text); }
+.dia.dia--pendiente .dia-tipo, .dia.dia--hecho .dia-tipo { color: var(--tipo); }
+.dia.dia--salteado { border: 1.5px dashed color-mix(in srgb, var(--tipo) 45%, transparent); }
 .dia.dia--salteado .dia-tipo { color: color-mix(in srgb, var(--tipo) 65%, var(--color-text-dim)); }
 
 .dia--hoy .dia-num {
@@ -313,8 +312,7 @@ button.dia:active { transform: scale(0.94); }
 .dia--otro-mes { opacity: 0.4; }
 .dia--elegido { box-shadow: 0 0 0 2px var(--color-surface), 0 0 0 4px var(--color-text); opacity: 1; }
 
-/* En pantallas angostas el tilde no entra; el relleno pleno ya dice "hecho". */
-@media (max-width: 359px) { .calendar .dia-tipo i { display: none; } }
+@media (max-width: 359px) { .calendar .dia-tipo { font-size: 9px; letter-spacing: -0.2px; } }
 
 .cal-leyenda {
   display: flex;
@@ -328,8 +326,8 @@ button.dia:active { transform: scale(0.94); }
 .cal-leyenda > span { display: inline-flex; align-items: center; gap: 5px; }
 .cal-leyenda b { width: 14px; height: 14px; border-radius: 4px; border: 1.5px solid transparent; }
 .cal-leyenda .dia--pendiente { background: color-mix(in srgb, var(--color-text) 24%, transparent); }
-.cal-leyenda .dia--hecho { background: var(--color-text); }
-.cal-leyenda .dia--salteado { border-color: color-mix(in srgb, var(--color-text) 45%, transparent); }
+.cal-leyenda .dia--hecho { background: color-mix(in srgb, var(--color-text) 30%, transparent); border: 2px solid var(--color-text); }
+.cal-leyenda .dia--salteado { border: 1.5px dashed color-mix(in srgb, var(--color-text) 55%, transparent); }
 
 /* Next workout */
 .next-workout {
