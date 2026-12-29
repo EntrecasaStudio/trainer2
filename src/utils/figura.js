@@ -50,6 +50,8 @@ function ik(o, fin, l1, l2, signo) {
 }
 
 function miembro(m, o, l1, l2, signo, ejes) {
+  // `k` < 1: el miembro apunta hacia quien mira, así que se ve más corto.
+  if (m.k) { l1 *= m.k; l2 *= m.k2 ?? m.k; }
   if (m.a) {
     const j = punta(o, m.a[0], l1);
     return [j, punta(j, m.a[1], l2)];
@@ -144,13 +146,14 @@ const TORSO = {
     ['abductores', [[0.21, -1.6], [0.2, 3], [0.06, 4], [-0.04, 1], [0.04, -3]]],
   ],
 };
-// Cabeza de perfil: u hacia arriba desde el cuello, v hacia la cara.
-const CABEZA = [[1, 6], [1.6, 7.4], [3.4, 7.5], [4.6, 7.7], [5.6, 7.6], [6.2, 9.3], [7.2, 8.9], [9.4, 7.5], [11, 7.9], [14.4, 7.1], [17.6, 4], [18.8, 0], [18.2, -4], [15, -7.8], [10.6, -8.6], [6.4, -7.2], [3.4, -4.6], [1.8, -1], [1.4, 2.6]];
-const PELO = [[14.6, 7.2], [18, 4], [19.4, 0], [18.7, -4.4], [15.2, -8.4], [10.4, -9.2], [5.6, -7.4], [6.2, -4.4], [9, -3], [11.4, -1.2], [13, 1.6], [13.6, 5]];
-const OREJA = [[6.6, -1.4], [9.6, -2.2], [10, -0.4], [8.6, 0.8], [6.8, 0]];
-const OJO = [[9.6, 5], [10, 6.4]];
-const PIE = [[-4.4, -4.6], [-5.6, -1], [-5.4, 3], [-3.6, 4], [4, 4], [12, 4], [14.4, 2.8], [13.6, 0.6], [9.6, -1], [5.4, -3], [3, -5.2]];
-const SUELA = [[-5.4, 2.6], [4, 2.6], [14.2, 2.2]];
+// Cabeza de perfil, lisa: u hacia arriba desde el cuello, v hacia adelante. La
+// mandíbula alcanza para saber para dónde mira; no lleva cara.
+const CABEZA = [[1.4, 5.4], [3.4, 7], [7, 7.6], [11, 7.6], [15, 6.4], [18, 2.8], [18.8, -1], [17.4, -5], [14, -7.8], [9.8, -8.2], [6, -6.4], [3.4, -3.6], [1.8, 0.6]];
+const MANDIBULA = [[3.2, 5.4], [4, 1.6], [6.4, -1], [9.6, -1.6]];
+// Pie descalzo: talón, empeine y dedos en una sola forma.
+const PIE = [[-3.4, -4], [-4.6, -0.6], [-5, 2.6], [-3.4, 4], [2, 3.4], [7, 3.8], [12, 4], [13.6, 2.8], [12.4, 1.2], [8.6, -0.6], [5, -2.8], [2.8, -5]];
+const EMPEINE = [[2.6, -2], [6, -0.2], [9.6, 1.6]];
+const TOBILLO = [[-1.4, -1.6], [0.2, -2.6], [1.4, -1.4], [0, -0.2]];
 // Hombro: sigue al brazo para que no quede un hueco al levantarlo.
 const HOMBRO = {
   contorno: [[-5.8, 0], [-4.4, 5], [1.5, 7.4], [7.5, 6.4], [12, 1], [7.5, -6.4], [1.5, -7.4], [-4.4, -5]],
@@ -161,7 +164,7 @@ const HOMBRO = {
   ],
 };
 
-function poseLado(P, puno = 0) {
+function poseLado(P, puno = 0, cajas = []) {
   const { hip, t } = P;
   const arc = P.arc || 0;
   const up = [Math.sin(t * D), -Math.cos(t * D)];       // cadera → hombro
@@ -175,7 +178,7 @@ function poseLado(P, puno = 0) {
   const n = P.n || { a: [4, 8] }, f = P.f || n;
   const ln = P.ln || { p: [hip[0] + 2, 176] }, lf = P.lf || ln;
   const mano = (m, o) => m.c
-    ? miembro({ p: [o[0] - up[0] * m.c[0] + front[0] * m.c[1], o[1] - up[1] * m.c[0] + front[1] * m.c[1]], s: m.s }, o, L.brazo, L.antebrazo, -1)
+    ? miembro({ p: [o[0] - up[0] * m.c[0] + front[0] * m.c[1], o[1] - up[1] * m.c[0] + front[1] * m.c[1]], s: m.s, k: m.k }, o, L.brazo, L.antebrazo, -1)
     : miembro(m, o, L.brazo, L.antebrazo, -1, ejesHombro);
   const [codoN, manoN] = mano(n, hom);
   const [codoF, manoF] = mano(f, hom);
@@ -189,7 +192,8 @@ function poseLado(P, puno = 0) {
     let dir;
     if (m.fa != null) dir = [Math.cos(m.fa * D), Math.sin(m.fa * D)];
     else {
-      const w = suave((tob[1] - 168) / 6), al = Math.atan2(-d[0], d[1]) * (1 - w);
+      const enCaja = cajas.some(([, x, y, an]) => tob[0] > x - 4 && tob[0] < x + an + 4 && Math.abs(tob[1] - y + 4) < 3);
+      const w = enCaja ? 1 : suave((tob[1] - 168) / 6), al = Math.atan2(-d[0], d[1]) * (1 - w);
       dir = [Math.cos(al), Math.sin(al)];
     }
     const q = ([u, v]) => [tob[0] + dir[0] * u - dir[1] * v, tob[1] + dir[1] * u + dir[0] * v];
@@ -207,13 +211,13 @@ function poseLado(P, puno = 0) {
     const gluteo = [enTorso(0.19, -2.4), enTorso(0.19, -6), h(bt, 8.8, up, 2), h(bis, 9.6 + lleno), h(bm, 9.4, dm, 4), h(nal, 7, dm, 9.5), h(nal, 2, dm, 6), h(bis, 1.5)];
     const cola = [enTorso(0.3, -1), enTorso(0.27, -6.4), h(bt, 9.8, up, 3), h(bis, 10.6 + lleno), h(bm, 10.4, dm, 4), h(nal, 8.2, dm, 12), h(nal, -5, dm, 8), h(bt, -5)];
     return {
-      contornos: [enEje(hip, rod, PERFIL.muslo.contorno), enEje(rod, tob, PERFIL.pierna.contorno), cola],
+      contornos: [enEje(hip, rod, PERFIL.muslo.contorno), enEje(rod, tob, PERFIL.pierna.contorno), cola, PIE.map(q)],
       musculos: [
         ...PERFIL.muslo.musculos.map(([k, pts]) => musculo(k, enEje(hip, rod, pts))),
         ...PERFIL.pierna.musculos.map(([k, pts]) => musculo(k, enEje(rod, tob, pts))),
         detalle('rotula', enEje(hip, rod, PERFIL.muslo.rotula)),
         musculo('gluteos', gluteo),
-        detalle('pie', PIE.map(q)), { t: 'l', k: 'suela', pts: SUELA.map(q) },
+        detalle('hueso', TOBILLO.map(q)), { t: 'l', k: 'raya', pts: EMPEINE.map(q) },
       ],
     };
   };
@@ -254,7 +258,7 @@ function poseLado(P, puno = 0) {
       ...lejos(capa(pF.contornos, pF.musculos)),
       ...capa([T(TORSO.contorno), nuca, CABEZA.map(cab), ...pN.contornos], [
         ...TORSO.musculos.map(([k, pts]) => musculo(k, T(pts))),
-        detalle('pelo', PELO.map(cab)), detalle('oreja', OREJA.map(cab)), { t: 'l', k: 'raya', pts: OJO.map(cab) },
+        musculo('cuello', [enTorso(1.0, 3), enTorso(1.08, 2.4), cab([4, 0.4]), cab([5.4, -3]), enTorso(1.12, -0.8)]), { t: 'l', k: 'raya', pts: MANDIBULA.map(cab) },
         ...pN.musculos,
       ]),
       ...capa(bN.contornos, bN.musculos),
@@ -317,9 +321,7 @@ const FRENTE = {
   antebrazo: [[-0.06, 0], [0, -3.3], [0.2, -4.4], [0.48, -3.4], [0.8, -2], [0.9, -1.9], [0.9, 1.9], [0.78, 2], [0.46, 3], [0.2, 3.9], [0, 3]],
   mano: [[0.82, -1.9], [0.92, -2.8], [1.05, -2.8], [1.14, -1.8], [1.16, 0.8], [1.1, 2.6], [0.98, 3.4], [0.88, 2.2]],
   cabeza: [[0, 0], [2.6, 0.4], [4.8, 2.6], [6.2, 6.4], [6.8, 10.4], [6.2, 14.8], [3.8, 18], [0, 19]],
-  pelo: [[0, 13.8], [3.2, 14.2], [5.4, 12.6], [6.2, 9.6], [7.3, 10.6], [6.9, 15.2], [4.2, 18.8], [0, 19.8]],
-  peloAtras: [[0, 3.6], [3.6, 4.4], [6, 7], [7.3, 10.6], [6.9, 15.2], [4.2, 18.8], [0, 19.8]],
-  oreja: [[6.2, 6.8], [7.8, 7.6], [8, 10], [6.6, 10.2]],
+  pie: [[-2.6, -3], [2.6, -3], [3.6, 0.6], [5.4, 3.6], [5, 5.8], [1, 6.2], [-2.4, 5.8], [-3.4, 2.4]],
 };
 const espejar = (medio) => [...medio, ...medio.slice(1, -1).reverse().map(([x, u]) => [-x, u])];
 
@@ -354,13 +356,9 @@ function poseFrente(P, espalda) {
   const C = ([x, y]) => [base[0] + x * Math.cos(inc) + y * Math.sin(inc), base[1] - y * Math.cos(inc) + x * Math.sin(inc) + hc];
   cuerpo.push(G(espejar(FRENTE.torso).map(([x, u]) => H(x, u))));
   cuerpo.push(G([[-4, -3], [-3.4, 3], [3.4, 3], [4, -3]].map(C)), G(espejar(FRENTE.cabeza).map(C)));
-  const cara = [detalle('pelo', G(espejar(espalda ? FRENTE.peloAtras : FRENTE.pelo).map(C)))];
-  for (const s of [1, -1]) {
-    cara.push(detalle('oreja', G(FRENTE.oreja.map(([x, y]) => C([x * s, y])))));
-    if (!espalda) cara.push({ t: 'l', k: 'raya', pts: G([[1.8 * s, 9.8], [3.9 * s, 9.9]].map(C)) });
-  }
-  if (!espalda) cara.push({ t: 'l', k: 'raya', pts: G([[0, 8.8], [0.9, 6.2], [-0.4, 6]].map(C)) }, { t: 'l', k: 'raya', pts: G([[-1.7, 3.6], [1.7, 3.6]].map(C)) });
-
+  // Sin cara: el mentón (o la nuca) y el cuello dicen de qué lado se ve.
+  const cara = [{ t: 'l', k: 'raya', pts: G((espalda ? [[-3.4, 4.4], [0, 5.6], [3.4, 4.4]] : [[-4, 4.2], [-1.6, 2.2], [1.6, 2.2], [4, 4.2]]).map(C)) }];
+  if (!espalda) for (const s of [1, -1]) cara.push(musculo('cuello', G([[0.6 * s, -2.4], [2.6 * s, 1.4], [3.4 * s, 1], [2.4 * s, -2]].map(C))));
   for (const s of [1, -1]) {
     const pi = (s < 0 && P.piL) || P.pi, br = (s < 0 && P.brL) || P.br;
     const cad = T(7 * s, -0.02), rod = [100 + pi[0] * s, pi[1]], tob = [100 + pi[2] * s, pi[3]];
@@ -370,8 +368,12 @@ function poseFrente(P, espalda) {
       ...(espalda ? FRENTE.musloAt : FRENTE.musloAd).map(([k, pts]) => musculo(k, seg(cad, rod, pts, 8))),
       ...(espalda ? FRENTE.piernaAt : FRENTE.piernaAd).map(([k, pts]) => musculo(k, seg(rod, tob, pts, 8))));
     if (!espalda) piernas.push(detalle('rotula', seg(cad, rod, FRENTE.rotula, 8)));
-    const Z = ([x, y]) => giro([tob[0] + x * s, tob[1] + y - 1]);
-    piernas.push(detalle('pie', [[-3, -2.4], [3, -2.4], [4.4, 1.6], [6.6, 4.4], [5.6, 6], [-2.6, 6], [-3.8, 3]].map(Z)), { t: 'l', k: 'suela', pts: [[-3.4, 4.7], [6.2, 4.7]].map(Z) });
+    // Parado el pie apunta para abajo; si la pierna está acostada, la acompaña.
+    const [dp, lp] = eje(rod, tob), ap = Math.atan2(-dp[0], dp[1]);
+    const gp = ap * suave((Math.abs(ap) / D - 30) / 30) * suave((lp - 12) / 10);
+    const Z = ([x, y]) => giro([tob[0] + x * s * Math.cos(gp) - (y - 1) * Math.sin(gp), tob[1] + x * s * Math.sin(gp) + (y - 1) * Math.cos(gp)]);
+cuerpo.push(FRENTE.pie.map(Z));
+    piernas.push(...[-0.6, 1.4, 3.2].map(x => ({ t: 'l', k: 'raya', pts: [[x * 0.7, 1.4], [x, 4.6]].map(Z) })));
 
     torso.push(...(espalda ? FRENTE.atras : FRENTE.adelante).map(([k, pts]) => musculo(k, G(pts.map(([x, u]) => H(x * s, u))))));
 
@@ -440,6 +442,15 @@ function elemento(e, pt, frente, k) {
     case 'banco': return [{ t: 'l', k: 'apoyo', pts: [[v[0] + 2, PISO], [v[0] + 10, PISO]] }, { t: 'l', k: 'apoyo', pts: [[v[0] + v[2] - 10, PISO], [v[0] + v[2] - 2, PISO]] }, { t: 'l', k: 'apoyo', pts: [[v[0] + 6, v[1] + 5], [v[0] + 6, PISO]] }, { t: 'l', k: 'apoyo', pts: [[v[0] + v[2] - 6, v[1] + 5], [v[0] + v[2] - 6, PISO]] }, rect('tapizado', v[0], v[1], v[2], 6)];
     case 'tabla': return [{ t: 'l', k: 'apoyo-g', pts: [v[0], v[1]] }];         // respaldo inclinado
     case 'linea': return [{ t: 'l', k: 'apoyo', pts: [P(v[0]), P(v[1])] }];
+    // Banco visto desde arriba, detrás del cuerpo.
+    case 'bancoArriba': return [rect('tapizado', v[0], v[1], v[2], v[3])];
+    // Poste del que se agarra una mano.
+    case 'poste': { const c = P(v[0]); return [{ t: 'l', k: 'apoyo-g', pts: [[c[0], v[1]], [c[0], PISO]] }]; }
+    // Brazo de una máquina: del eje a la manija que se agarra.
+    case 'palanca': { const c = P(v[1]); return [{ t: 'l', k: 'apoyo-g', pts: [v[0], c] }, { t: 'c', k: 'apoyo', c: v[0], r: 4 }, { t: 'c', k: 'apoyo-g', c, r: 4 }]; }
+    // Almohadilla que acompaña al cuerpo; con poste si apoya en el piso.
+    case 'pad': { const c = P(v[0]), y = c[1] + (v[3] || 0), x = c[0] + (v[4] || 0);
+      return [...(v[5] ? [{ t: 'l', k: 'apoyo', pts: [[x, y], [x, PISO]] }] : []), rect('tapizado', x - v[1] / 2, y - v[2] / 2, v[1], v[2])]; }
     case 'barraFija': return [{ t: 'c', k: 'apoyo-g', c: v[0], r: 5 }];
     case 'pared': return [{ t: 'l', k: 'apoyo-g', pts: [[v[0], 20], [v[0], PISO]] }];
     // Cable, banda o cinta: del anclaje a la mano (o al tobillo).
@@ -489,11 +500,14 @@ function emparejar(A, B) {
 
 // ¿La mano agarra algo? Entonces va en puño; si no, abierta.
 const cierra = (a) => (a.carga && !a.cargaEn) || a.cargaEn === 'nuca' || a.cargaEn === 'caderaF' || a.puno
-  || (a.elementos || []).some(e => ['barraFija', 'pelota'].includes(e[0]) || (e[0] === 'cable' && /^mano/.test(e[2])));
+  || (a.elementos || []).some(e => ['barraFija', 'pelota', 'palanca'].includes(e[0]) || (e[0] === 'cable' && /^mano/.test(e[2])));
 
 // Un pie con inclinación propia en una sola de las dos poses: en la otra, si
 // está apoyado, es 0 (plano). Si se dejara fijo, se hundiría en el piso.
-const mezcla = (kk, con, sin, s) => (kk === 'fa' && (sin.p?.[1] ?? 0) > 172 ? lerp(con.fa, 0, s) : con[kk]);
+const mezcla = (kk, con, sin, s) => (kk === 'k' || kk === 'k2' ? lerp(con[kk], 1, s) : kk === 'fa' && (sin.p?.[1] ?? 0) > 130 ? lerp(con.fa, 0, s) : con[kk]);
+
+// Lo que vale una medida cuando la pose no la nombra (el resto, 0).
+const NATURAL = { tl: L.torso };
 
 /** Formas de una animación en el instante k (0..1 del ciclo). */
 export function formasEn(anim, k) {
@@ -519,14 +533,14 @@ export function formasEn(anim, k) {
   const P = {};
   for (const key of new Set([...Object.keys(A), ...Object.keys(B)])) {
     const a = A[key], b = B[key];
-    if (a === undefined || b === undefined) P[key] = typeof (a ?? b) === 'number' ? lerp(a ?? 0, b ?? 0, s) : (s < 0.5 ? a ?? b : b ?? a);
+    if (a === undefined || b === undefined) P[key] = typeof (a ?? b) === 'number' ? lerp(a ?? (NATURAL[key] || 0), b ?? (NATURAL[key] || 0), s) : (s < 0.5 ? a ?? b : b ?? a);
     else if (a && typeof a === 'object' && !Array.isArray(a)) {
       const m = {};
       for (const kk of new Set([...Object.keys(a), ...Object.keys(b)])) m[kk] = a[kk] === undefined ? mezcla(kk, b, a, 1 - s) : b[kk] === undefined ? mezcla(kk, a, b, s) : lerp(a[kk], b[kk], s);
       P[key] = m;
     } else P[key] = lerp(a, b, s);
   }
-  const { formas, pt } = anim.frente ? poseFrente(P, anim.espalda) : poseLado(P, cierra(anim) ? 1 : 0);
+  const { formas, pt } = anim.frente ? poseFrente(P, anim.espalda) : poseLado(P, cierra(anim) ? 1 : 0, (anim.elementos || []).filter(e => e[0] === 'caja'));
   const extra = (anim.elementos || []).flatMap(e => elemento(e, pt, anim.frente, k));
   const c = anim.carga ? carga(anim.carga, pt, anim.frente, anim.cargaEn) : [];
   const piso = anim.sinPiso ? [] : [{ t: 'l', k: 'piso', pts: [[-60, PISO + 1], [260, PISO + 1]] }];
@@ -557,7 +571,23 @@ function conLuz(formas) {
   };
   const out = [];
   let grupo = [];
-  const cerrar = () => { if (grupo.length) out.push({ t: 'm', k: 'luz', subs: grupo.map(chica) }); grupo = []; };
+  // Fibras: dos líneas finas a lo largo de cada músculo. En miniatura se ocultan.
+  const fibras = ({ pts }) => {
+    let a = pts[0], b = pts[1], max = 0;
+    for (const p of pts) for (const q of pts) { const d = Math.hypot(p[0] - q[0], p[1] - q[1]); if (d > max) { max = d; a = p; b = q; } }
+    const c = [pts.reduce((x, p) => x + p[0], 0) / pts.length, pts.reduce((y, p) => y + p[1], 0) / pts.length];
+    const n = [-(b[1] - a[1]) / (max || 1), (b[0] - a[0]) / (max || 1)];
+    let ancho = 0;
+    for (const p of pts) ancho = Math.max(ancho, Math.abs((p[0] - c[0]) * n[0] + (p[1] - c[1]) * n[1]));
+    return [-0.36, 0.36].map(o => {
+      const x = [n[0] * ancho * o, n[1] * ancho * o], e = (p) => [c[0] + (p[0] - c[0]) * 0.72 + x[0] * 0.6, c[1] + (p[1] - c[1]) * 0.72 + x[1] * 0.6];
+      return [e(a), [c[0] + x[0] * 1.6, c[1] + x[1] * 1.6], e(b)];
+    });
+  };
+  const cerrar = () => {
+    if (grupo.length) out.push({ t: 'm', k: 'luz', subs: grupo.map(chica) }, { t: 'h', k: 'fibra', subs: grupo.flatMap(fibras) });
+    grupo = [];
+  };
   for (const s of formas) {
     if (!s.musculo) cerrar();
     out.push(s);
@@ -570,11 +600,12 @@ function conLuz(formas) {
 function atributos(s) {
   if (s.t === 'c') return { cx: r1(s.c[0]), cy: r1(s.c[1]), r: s.r };
   if (s.t === 'q') return { d: `M${s.pts[0].map(r1)} Q${s.pts[1].map(r1)} ${s.pts[2].map(r1)}` };
+  if (s.t === 'h') return { d: s.subs.map(([a, b, c]) => `M${a.map(r1)}Q${b.map(r1)} ${c.map(r1)}`).join('') };
   if (s.t === 'm') return { d: s.subs.map(curva).join('') };
   if (s.curva) return { d: curva(s.pts) };
   return { points: s.pts.map(p => `${r1(p[0])},${r1(p[1])}`).join(' ') };
 }
-const ETIQUETA = { p: 'polygon', l: 'polyline', c: 'circle', q: 'path', m: 'path' };
+const ETIQUETA = { p: 'polygon', l: 'polyline', c: 'circle', q: 'path', m: 'path', h: 'path' };
 const etiqueta = (s) => (s.curva ? 'path' : ETIQUETA[s.t]);
 const clase = (s, activos) => `fig-${s.k}${s.musculo ? ' fig-musculo' : ''}${s.lejos ? ' fig-lejos' : ''}${activos.principal.has(s.k) ? ' fig-activo' : activos.secundario.has(s.k) ? ' fig-apoya' : ''}`;
 

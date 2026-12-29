@@ -217,19 +217,33 @@ function renderRoutineCard() {
 
   const rutina = getRoutineForDate(selectedDate, activeUsuario);
 
+  const dateStr = formatDateISO(selectedDate);
+  const esHoy = dateStr === formatDateISO(new Date());
+  const sesion = store.getAll(store.KEYS.sesiones).find(s => s.fecha === dateStr && s.usuario === activeUsuario);
+  const info = infoDelDia(dateStr, rutina, sesion, new Map(store.getAll(store.KEYS.rutinas).map(r => [r.id, r])));
+  // Misma casilla que en el calendario: es lo que une "toqué este día" con "esto
+  // es lo que toca". La animación de entrada corre sólo si cambió la fecha.
+  const cambio = container.dataset.fecha && container.dataset.fecha !== dateStr;
+  container.dataset.fecha = dateStr;
+  const clasesCard = `home-day-card dia--${info.estado} ${info.tipo ? `dia--${info.tipo}` : ''} ${cambio ? 'home-day-card--entra' : ''}`;
+  const encabezado = (titulo, detalle) => `
+    ${casilla(selectedDate, info, { hoy: esHoy, elegido: true, tag: 'span' })}
+    <div class="dia-info">
+      <div class="dia-fecha">${esHoy ? '<b>Hoy</b> · ' : ''}${formatDateLong(selectedDate)}<span class="dia-estado">${NOMBRE_ESTADO[info.estado]}</span></div>
+      <div class="routine-name">${titulo}</div>
+      <div class="dia-detalle">${detalle}</div>
+    </div>`;
+
   if (!rutina) {
-    const nextDay = getNextTrainingDay(selectedDate);
-    const nextRutina = getRoutineForDate(nextDay, activeUsuario);
+    const libre = sesion ? (sesion.rutinaNombre || 'Entrenamiento') : 'Día libre';
     container.innerHTML = `
-      <div class="home-day-card home-day-card-rest">
-        <div class="rest-day-emoji"><i class="ph-light ph-moon" style="font-size:28px;color:var(--color-text-muted);"></i></div>
-        <div class="rest-day-text">Día libre</div>
-        <div class="rest-day-next">
-          Próximo: ${nextRutina ? nextRutina.nombre : 'Sin asignar'} · ${formatDateLong(nextDay)}
+      <div class="${clasesCard}">
+        <div class="home-day-card-body">${encabezado(libre, sesion ? 'Sesión registrada' : 'Sin rutina asignada')}</div>
+        <div class="home-day-card-actions">
+          <button class="btn btn-secondary" id="btn-assign-day">
+            <i class="ph ph-plus" style="font-size:16px;"></i> Asignar rutina
+          </button>
         </div>
-        <button class="btn btn-secondary btn-sm" id="btn-assign-day" style="margin-top:var(--space-sm);">
-          <i class="ph ph-plus" style="font-size:14px;margin-right:var(--space-xs);"></i> Asignar rutina
-        </button>
       </div>
     `;
     document.getElementById('btn-assign-day')?.addEventListener('click', () => {
@@ -241,23 +255,14 @@ function renderRoutineCard() {
 
   const badge = getLugarBadge(rutina.lugar);
   const isExpanded = _homeExpanded;
-  const dateStr = formatDateISO(selectedDate);
-  const sesiones = store.getAll(store.KEYS.sesiones);
-  const isCompleted = sesiones.some(s => s.fecha === dateStr && s.usuario === activeUsuario);
+  const cuantos = rutina.circuitos.reduce((n, c) => n + c.ejercicios.length, 0);
 
   container.innerHTML = `
-    <div class="home-day-card ${isCompleted ? 'home-day-card--done' : ''}">
-      <div class="home-day-card-body" id="routine-card-top">
-        <div style="flex:1;min-width:0;">
-          <div class="routine-card-header">
-            <span class="badge ${badge.cls}" style="${badge.style}">${badge.text} ${rutina.numero}</span>
-          </div>
-          <div class="routine-name">${rutina.nombre}</div>
-          <div class="home-day-card-status">
-            ${isCompleted ? `<span class="home-day-card-done-badge"><i class="ph-fill ph-check-circle" style="font-size:14px;"></i> Completada</span>` : ''}
-          </div>
-        </div>
-      </div>
+    <div class="${clasesCard}">
+      <button type="button" class="home-day-card-body" id="routine-card-top" aria-expanded="${isExpanded}">
+        ${encabezado(rutina.nombre, `${badge.text} ${rutina.numero} · ${cuantos} ejercicios`)}
+        <i class="ph ph-caret-down dia-abrir" aria-hidden="true"></i>
+      </button>
 
       <div class="home-day-card-actions">
         <button class="btn-action-icon" id="btn-rest-day" title="Descanso">
@@ -286,7 +291,8 @@ function renderRoutineCard() {
   document.getElementById('routine-card-top')?.addEventListener('click', () => {
     _homeExpanded = !_homeExpanded;
     const wrap = container.querySelector('.rutina-expand-wrap');
-    wrap.classList.toggle('open');
+    wrap.classList.toggle('open', _homeExpanded);
+    document.getElementById('routine-card-top').setAttribute('aria-expanded', _homeExpanded);
   });
 
   document.getElementById('btn-start-workout')?.addEventListener('click', (e) => {
@@ -306,13 +312,14 @@ function renderRoutineCard() {
 
   document.getElementById('btn-rest-day')?.addEventListener('click', (e) => {
     e.stopPropagation();
-    const dateStr = formatDateISO(selectedDate);
     const overrides = store.getObj(store.KEYS.overrides);
     if (!overrides[activeUsuario]) overrides[activeUsuario] = {};
     const saved = overrides[activeUsuario][dateStr];
     overrides[activeUsuario][dateStr] = { rest: true };
     store.set(store.KEYS.overrides, overrides);
     renderRoutineCard();
+    renderCalendar();
+    renderNextWorkout();
     showToastAction('Día de descanso', 'Deshacer', () => {
       const ov = store.getObj(store.KEYS.overrides);
       if (!ov[activeUsuario]) ov[activeUsuario] = {};
@@ -323,6 +330,8 @@ function renderRoutineCard() {
       }
       store.set(store.KEYS.overrides, ov);
       renderRoutineCard();
+      renderCalendar();
+      renderNextWorkout();
     });
   });
 
@@ -613,6 +622,30 @@ function tipoDeDia(rutina, nombre) {
   return /\b(press|pull)\b/i.exec(nombre || '')?.[1].toLowerCase() || null;
 }
 
+// Qué toca un día y en qué quedó. Lo usan la tarjeta de arriba Y el calendario:
+// si cada uno lo calculara por su lado, tarde o temprano dirían cosas distintas.
+//   tipo   'press' | 'pull' | 'otro' | null (libre)
+//   estado 'hecho' | 'salteado' | 'pendiente' | 'libre'
+function infoDelDia(dateStr, rutina, sesion, porId) {
+  // Si se entrenó, vale lo que se hizo, no lo que estaba planeado.
+  const hecha = sesion ? porId.get(sesion.rutinaId) : null;
+  const tipo = tipoDeDia(hecha, sesion?.rutinaNombre) || tipoDeDia(rutina, rutina?.nombre) || (sesion || rutina ? 'otro' : null);
+  const estado = sesion ? 'hecho' : !rutina ? 'libre' : dateStr < formatDateISO(new Date()) ? 'salteado' : 'pendiente';
+  return { tipo, estado };
+}
+const NOMBRE_ESTADO = { hecho: 'Hecho', salteado: 'Salteado', pendiente: 'Por hacer', libre: 'Libre' };
+
+// La casilla de un día. Cada cosa se dice de UNA sola forma: el color es el tipo,
+// el relleno es el estado, el aro blanco es el elegido y el número amarillo es hoy.
+function casilla(day, { tipo, estado }, { hoy, elegido, otroMes, tag = 'button' } = {}) {
+  const clases = ['dia', `dia--${estado}`, tipo ? `dia--${tipo}` : '', hoy ? 'dia--hoy' : '', elegido ? 'dia--elegido' : '', otroMes ? 'dia--otro-mes' : ''].filter(Boolean).join(' ');
+  const texto = tipo ? NOMBRE_TIPO[tipo] : '';
+  const attrs = tag === 'button'
+    ? `type="button" data-date="${formatDateISO(day)}" aria-pressed="${!!elegido}" aria-label="${formatDateLong(day)}${hoy ? ', hoy' : ''}: ${texto ? `${texto}, ` : ''}${NOMBRE_ESTADO[estado]}"`
+    : 'aria-hidden="true"';
+  return `<${tag} class="${clases}" ${attrs}><span class="dia-num">${day.getDate()}</span><span class="dia-tipo">${estado === 'hecho' ? '<i class="ph ph-check"></i>' : ''}${texto}</span></${tag}>`;
+}
+
 function renderCalendar() {
   const container = document.getElementById('calendar-container');
   if (!container) return;
@@ -631,10 +664,10 @@ function renderCalendar() {
   // Generate 6 weeks of days
   const days = [];
   const d = new Date(calStart);
-  for (let i = 0; i < 42; i++) {
-    days.push(new Date(d));
-    d.setDate(d.getDate() + 1);
-  }
+  // Sólo las semanas que tocan este mes: la sexta fila casi siempre era relleno.
+  do {
+    for (let i = 0; i < 7; i++) { days.push(new Date(d)); d.setDate(d.getDate() + 1); }
+  } while (d.getMonth() === _viewMonth);
 
   // Check overrides for dots — only show dot if the rutina actually exists
   const overrides = store.getObj(store.KEYS.overrides);
@@ -668,35 +701,14 @@ function renderCalendar() {
           const isOtherMonth = day.getMonth() !== _viewMonth;
           const ov = overrides[activeUsuario]?.[dateStr];
           const rutinaDia = ov && !ov.rest ? rutinaPorId.get(ov.rutinaId) : null;
-          const hasWorkout = !!rutinaDia;
           const sesion = sesiones.find(s => s.fecha === dateStr && s.usuario === activeUsuario);
-          const isCompleted = !!sesion;
-          // Si se entrenó, vale lo que se hizo, no lo que estaba planeado.
-          const rutinaHecha = sesion ? rutinaPorId.get(sesion.rutinaId) : null;
-          const tipo = tipoDeDia(rutinaHecha, sesion?.rutinaNombre) || tipoDeDia(rutinaDia, rutinaDia?.nombre) || (isCompleted || hasWorkout ? 'otro' : null);
-          const isMissed = hasWorkout && !isCompleted && dateStr < todayStr;
-
-          const classes = [
-            'cal-day',
-            isToday ? 'today' : '',
-            isSelected ? 'selected' : '',
-            isOtherMonth ? 'other-month' : '',
-            hasWorkout ? 'has-workout' : '',
-            isCompleted ? 'completed' : '',
-            isMissed ? 'missed' : '',
-          ].filter(Boolean).join(' ');
-
-          const estado = isCompleted ? 'hecho' : isMissed ? 'salteado' : 'por hacer';
-          const chip = tipo
-            ? `<span class="cal-tipo cal-tipo--${tipo}" title="${NOMBRE_TIPO[tipo]}, ${estado}">${isCompleted ? '<i class="ph ph-check" aria-hidden="true"></i>' : ''}${NOMBRE_TIPO[tipo]}</span>`
-            : '';
-          return `<span class="${classes}" data-date="${dateStr}">${day.getDate()}${chip}</span>`;
+          return casilla(day, infoDelDia(dateStr, rutinaDia, sesion, rutinaPorId), { hoy: isToday, elegido: isSelected, otroMes: isOtherMonth });
         }).join('')}
       </div>
       <div class="cal-leyenda">
-        <span><b class="pend"></b>Por hacer</span>
-        <span><b class="ok"></b>Hecho</span>
-        <span><s>Press</s> Salteado</span>
+        <span><b class="dia--pendiente"></b>Por hacer</span>
+        <span><b class="dia--hecho"></b>Hecho</span>
+        <span><b class="dia--salteado"></b>Salteado</span>
       </div>
     </div>
   `;
@@ -724,7 +736,7 @@ function renderCalendar() {
   });
 
   // Day selection
-  container.querySelectorAll('.cal-day').forEach(dayEl => {
+  container.querySelectorAll('.dia').forEach(dayEl => {
     dayEl.addEventListener('click', () => {
       const date = new Date(dayEl.dataset.date + 'T00:00:00');
       selectedDate = date;

@@ -1062,19 +1062,17 @@
 .figura .fig-borde { fill: #F1F3F5; stroke: #F1F3F5; stroke-width: 1.9; }
 .figura .fig-cuerpo { fill: #2F3339; }
 .figura .fig-musculo { fill: #5B616A; stroke: #1E2125; stroke-width: 0.45; }
-.figura .fig-rotula { fill: #6E757F; stroke: #1E2125; stroke-width: 0.4; }
+.figura .fig-rotula, .figura .fig-hueso { fill: #6E757F; stroke: #1E2125; stroke-width: 0.4; }
 .figura .fig-luz { fill: #fff; opacity: 0.13; }
-.figura .fig-pelo { fill: #16181B; stroke: #8D939B; stroke-width: 0.5; }
-.figura .fig-oreja { fill: #454A52; stroke: #1E2125; stroke-width: 0.4; }
+.figura .fig-cuello { fill: #4A4F57; }
+.figura .fig-fibra { stroke: #14161A; stroke-width: 0.35; opacity: 0.6; }
+.mini-figura .fig-fibra { display: none; }
 .figura .fig-raya { stroke: #A9AFB7; stroke-width: 0.6; }
-.figura .fig-pie { fill: #E4E7EA; stroke: #F1F3F5; stroke-width: 0.7; }
-.figura .fig-suela { stroke: #6E757F; stroke-width: 0.8; }
 
 /* El brazo y la pierna de atrás, más oscuros: dan la profundidad. */
 .figura .fig-lejos.fig-borde { fill: #7B828B; stroke: #7B828B; stroke-width: 1.4; }
 .figura .fig-lejos.fig-cuerpo { fill: #1D2023; }
 .figura .fig-lejos.fig-musculo, .figura .fig-lejos.fig-rotula { fill: #33373D; stroke: #15171A; }
-.figura .fig-lejos.fig-pie { fill: #7B828B; stroke: #8D939B; }
 .figura .fig-lejos.fig-raya { stroke: #5B616A; }
 
 .figura .fig-apoya { fill: color-mix(in srgb, var(--grupo-color, var(--color-accent)) 42%, #4A4F57); }
