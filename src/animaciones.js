@@ -568,8 +568,8 @@ export function animacionDe(nombre) {
 const PARTES = [
   [/isquio/, ['isquios']], [/cuádriceps/, ['cuadriceps']], [/glúteo|cadera/, ['gluteos', 'abductores']],
   [/abductor/, ['abductores', 'gluteos']], [/aductor/, ['aductores']], [/gemelo|sóleo|pantorr/, ['gemelos']], [/tibial/, ['tibial']],
-  [/pector|pecho|serrato/, ['pecho']], [/deltoides posterior/, ['delt_post', 'delt_lat']], [/deltoides lateral/, ['delt_ant', 'delt_post', 'delt_lat']], [/deltoides|hombro/, ['delt_ant', 'delt_lat']],
-  [/bíceps|braquial/, ['biceps']], [/tríceps/, ['triceps']], [/antebrazo|agarre/, ['antebrazo', 'mano']],
+  [/pector|pecho|serrato/, ['pecho']], [/deltoides|hombro/, ['deltoides']],
+  [/bíceps|braquial/, ['biceps']], [/tríceps/, ['triceps']], [/antebrazo|agarre/, ['antebrazo']],
   [/oblicuo/, ['oblicuos']], [/abdominal|abdomen|core|transverso/, ['abdomen', 'oblicuos']],
   [/dorsal|espalda|romboides|redondo|infraespinoso/, ['dorsal']], [/trapecio/, ['trapecio']], [/lumbar|erector|espinal/, ['lumbar']],
 ];

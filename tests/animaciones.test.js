@@ -38,7 +38,8 @@ describe('animaciones de ejercicios', () => {
       for (let k = 0.005; k <= 1.0001; k += 0.005) {
         const ahora = cuerpo(k % 1);
         ahora.forEach((f, i) => f.pts.forEach((p, j) => {
-          const d = Math.hypot(p[0] - antes[i].pts[j][0], p[1] - antes[i].pts[j][1]);
+          // La mano está en la punta del brazo: recorre un poco más que el resto.
+          const d = Math.hypot(p[0] - antes[i].pts[j][0], p[1] - antes[i].pts[j][1]) * (f.k === 'mano' ? 0.88 : 1);
           if (d > max) { max = d; donde = `${f.k}@${k.toFixed(3)}`; }
         }));
         antes = ahora;

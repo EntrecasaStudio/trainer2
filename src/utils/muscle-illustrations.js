@@ -8,7 +8,7 @@
 
 // ── Front view polygon data ──
 
-const FRONT_PARTS = {
+export const FRONT_PARTS = {
   head: [
     '42.45 2.86 40 11.84 42.04 19.59 46.12 23.27 49.8 25.31 54.69 22.45 57.55 19.18 59.18 10.2 57.14 2.45 49.8 0',
   ],
@@ -80,7 +80,7 @@ const FRONT_PARTS = {
 
 // ── Back view polygon data ──
 
-const BACK_PARTS = {
+export const BACK_PARTS = {
   head: [
     '50.64 0 45.96 0.85 40.85 5.53 40.43 12.77 45.11 20 55.74 20 59.15 13.62 59.57 4.68 55.74 1.28',
   ],

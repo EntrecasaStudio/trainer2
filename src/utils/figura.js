@@ -1,8 +1,10 @@
 /**
  * Figura articulada para mostrar la mecánica de un ejercicio.
  *
- * Mismo lenguaje que las siluetas de músculos (polígonos de trazo fino, el
- * músculo que trabaja relleno con el color del grupo), pero con articulaciones.
+ * Es la silueta de músculos de siempre (muscle-illustrations.js) con
+ * articulaciones: polígonos rectos, línea fina, sin relleno, y sólo el músculo
+ * que trabaja en color. De frente y de espalda usa esos mismos polígonos; de
+ * perfil, que no existía, son propios con las mismas reglas.
  * Una animación es una lista corta de POSES; acá se interpolan y se convierten
  * en polígonos. No hay ni imágenes ni videos: pesa unos KB y anda sin conexión.
  *
@@ -24,6 +26,8 @@
  *
  * Pose de frente (`frente:true` en la animación): ver `poseFrente`.
  */
+import { FRONT_PARTS, BACK_PARTS } from './muscle-illustrations.js';
+
 const D = Math.PI / 180;
 export const L = { torso: 46, muslo: 38, pierna: 36, brazo: 27, antebrazo: 27, cabeza: 9 };
 export const PISO = 180;
@@ -61,18 +65,14 @@ function miembro(m, o, l1, l2, signo, ejes) {
 }
 
 // ── Cuerpo ─────────────────────────────────────────────────────────────────
-// Cada parte tiene dos cosas: un CONTORNO (la forma del cuerpo) y los MÚSCULOS
-// que van encima. Todo son puntos en ejes propios, unidos con una curva suave:
-// u de una articulación a la otra (0..1), v el ancho, positivo hacia adelante.
-//
-// Los contornos de una misma capa se dibujan juntos, primero el borde de todos y
-// después el relleno: así las partes se funden y se ve un cuerpo, no un muñeco
-// de piezas encimadas.
+// Cada parte tiene un CONTORNO, que no se ve (va del color del fondo y sólo tapa
+// lo que queda detrás), y encima los MÚSCULOS, que son el dibujo. Los puntos van
+// en ejes propios: u de una articulación a la otra (0..1), v el ancho, positivo
+// hacia adelante.
 const eje = (a, b) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [[(b[0] - a[0]) / l, (b[1] - a[1]) / l], l]; };
 const enEje = (a, b, pts) => { const [dir, l] = eje(a, b); return pts.map(([u, v]) => sobre(a, u * l, v, dir)); };
 const suave = (x) => { const q = Math.min(1, Math.max(0, x)); return q * q * (3 - 2 * q); };
-const musculo = (k, pts) => ({ t: 'p', k, curva: true, musculo: true, pts });
-const detalle = (k, pts, curva = true) => ({ t: 'p', k, curva, pts });
+const musculo = (k, pts) => ({ t: 'p', k, musculo: true, pts });
 
 // Mismo sentido de giro en todos los contornos: si no, donde se pisan dos con
 // sentido contrario el relleno se anula y queda un agujero.
@@ -83,86 +83,64 @@ function orientar(pts) {
 }
 const capa = (contornos, encima) => {
   const subs = contornos.map(orientar);
-  return [{ t: 'm', k: 'borde', subs }, { t: 'm', k: 'cuerpo', subs }, ...encima];
+  return [{ t: 'm', k: 'cuerpo', subs }, ...encima];
 };
 
 const PERFIL = {
   muslo: {
     contorno: [[-0.13, 1], [-0.06, 7], [0.1, 9.4], [0.3, 10], [0.55, 8.9], [0.8, 6.3], [0.95, 5.6], [1.05, 4.6], [1.1, 0.5], [1.05, -3.6], [0.85, -4.7], [0.6, -6.9], [0.3, -8.6], [0.05, -8.2], [-0.1, -5]],
     musculos: [
-      ['cuadriceps', [[0.06, 6.6], [0.25, 9.2], [0.52, 8.2], [0.78, 5.6], [0.89, 4.2], [0.76, 4], [0.5, 5.4], [0.2, 5.2]]],
-      ['cuadriceps', [[0.12, 4.4], [0.4, 4.8], [0.7, 3.8], [0.91, 2.8], [0.9, 0.2], [0.66, -1], [0.36, -1.2], [0.14, -0.4]]],
-      ['isquios', [[0.16, -1.8], [0.45, -2.2], [0.78, -1.6], [1, -2.6], [0.86, -3.8], [0.55, -4.9], [0.2, -4.9]]],
-      ['isquios', [[0.18, -5.8], [0.5, -5.7], [0.86, -4.2], [0.62, -6.4], [0.35, -7.9], [0.2, -7.8]]],
+      ['cuadriceps', [[0, 5.6], [0.2, 9.4], [0.5, 8.8], [0.86, 5.2], [0.88, 3.4], [0.5, 4.2], [0.12, 3.2]]],
+      ['cuadriceps', [[0.1, 2], [0.5, 3], [0.88, 2.2], [0.9, -0.6], [0.55, -1.8], [0.2, -2]]],
+      ['isquios', [[0.2, -3.2], [0.55, -3], [0.97, -1.8], [1, -3.6], [0.66, -6.4], [0.3, -8.4]]],
+      ['rodilla', [[0.93, 4.6], [1.02, 5], [1.1, 3], [1.09, -0.6], [0.96, -0.8]]],
     ],
-    rotula: [[0.92, 4.7], [0.99, 5.3], [1.05, 4.1], [1.03, 2.2], [0.95, 2.3]],
   },
   pierna: {
     contorno: [[-0.1, 0], [-0.04, 4.6], [0.08, 4.9], [0.3, 4.4], [0.65, 3], [0.92, 2.7], [1.05, 2.4], [1.08, -2.2], [0.95, -2.9], [0.78, -2.7], [0.58, -4.9], [0.34, -7.5], [0.14, -6.6], [0, -4.4]],
     musculos: [
-      ['tibial', [[0.08, 3], [0.3, 3.7], [0.62, 2.4], [0.88, 1.7], [0.7, 1], [0.35, 0.8], [0.12, 1]]],
-      ['peroneo', [[0.12, 0.2], [0.4, 0.1], [0.75, 0.3], [0.86, -0.7], [0.62, -1.4], [0.35, -1.1], [0.14, -0.7]]],
-      ['gemelos', [[0.05, -1.6], [0.25, -1.9], [0.46, -2.4], [0.56, -3.9], [0.44, -6], [0.28, -6.7], [0.12, -5.6]]],
-      ['gemelos', [[0.52, -2], [0.6, -3.7], [0.76, -1.9], [0.92, -1.9], [0.8, -1.1], [0.62, -1.3]]],
+      ['tibial', [[0.13, 3.8], [0.36, 4.2], [0.7, 2.7], [0.95, 2.1], [0.95, 0.5], [0.5, 0.4], [0.13, 0.6]]],
+      ['gemelos', [[0.1, -0.6], [0.42, -0.7], [0.58, -2], [0.5, -5.8], [0.3, -7.4], [0.1, -5]]],
+      ['gemelos', [[0.56, -0.5], [0.95, -0.5], [0.95, -2.5], [0.66, -3]]],
     ],
   },
   brazo: {
     contorno: [[-0.12, 0], [-0.05, 5], [0.2, 5.5], [0.55, 5.9], [0.85, 4.4], [1.02, 3.8], [1.1, 0], [1.02, -3.6], [0.82, -4], [0.5, -5.7], [0.22, -5.6], [-0.05, -5]],
     musculos: [
-      ['biceps', [[0.28, 1.2], [0.4, 4.4], [0.6, 5], [0.84, 3.4], [0.95, 1.8], [0.72, 0.8], [0.45, 0.4]]],
-      ['biceps', [[0.52, -0.2], [0.75, 0.2], [0.96, 1], [0.97, -0.8], [0.8, -1.2], [0.6, -1.1]]],
-      ['triceps', [[0.3, -0.8], [0.52, -1.4], [0.74, -1.8], [0.96, -2.4], [0.72, -3], [0.46, -3]]],
-      ['triceps', [[0.2, -3], [0.42, -3.7], [0.74, -3.5], [0.54, -4.9], [0.3, -4.9]]],
+      ['biceps', [[0.36, 0.8], [0.46, 5], [0.66, 5.2], [0.95, 2.8], [0.92, 0.4]]],
+      ['triceps', [[0.36, -0.6], [0.95, -0.6], [0.94, -3], [0.62, -5.2], [0.36, -5]]],
     ],
   },
   antebrazo: {
     contorno: [[-0.08, 0], [-0.02, 3.8], [0.18, 4.7], [0.45, 3.7], [0.74, 2.3], [0.88, 2.1], [0.9, -1.8], [0.74, -2], [0.45, -3.4], [0.18, -4.3], [0, -3.7]],
     musculos: [
-      ['antebrazo', [[0.02, 1.2], [0.1, 3.5], [0.26, 3.8], [0.52, 2.5], [0.74, 1.3], [0.5, 0.5], [0.22, 0.5]]],
-      ['antebrazo', [[0.06, -0.5], [0.35, -0.3], [0.74, 0.2], [0.72, -1.2], [0.42, -2.6], [0.14, -3.3]]],
+      ['antebrazo', [[0.02, 2.8], [0.18, 4.6], [0.45, 3.6], [0.82, 1.9], [0.82, 0.4], [0.08, 0.4]]],
+      ['antebrazo', [[0.05, -0.6], [0.82, -0.5], [0.82, -1.8], [0.45, -3.4], [0.16, -4.2]]],
     ],
   },
 };
-const PUNO = [[0.8, 2], [0.87, 3.4], [0.98, 4], [1.09, 3.4], [1.13, 0.6], [1.1, -2.4], [1, -3.2], [0.88, -2.6], [0.8, -1.8]];
-const ABIERTA = [[0.8, 2], [0.92, 3.8], [1.02, 3.1], [1.18, 2], [1.31, 0.8], [1.28, -0.8], [1.1, -2], [0.95, -2.2], [0.8, -1.8]];
-const NUDILLOS = [[[1.0, 3.2], [1.03, 0.4]], [[1.1, 1.4], [1.02, 0.2]], [[1.09, -0.8], [1.01, -1]]];
-const DEDOS = [[[1.08, 1.4], [1.24, 0.9]], [[1.08, 0], [1.26, 0]], [[0.94, 2.4], [1, 1.4]]];
+// Puño y mano abierta: misma cantidad de puntos, para pasar de una a otra.
+const PUNO = [[0.88, 2.6], [0.98, 4], [1.1, 3.4], [1.14, 0], [1.08, -2.8], [0.88, -2.4]];
+const ABIERTA = [[0.88, 2.4], [1.0, 3.2], [1.18, 2], [1.32, 0], [1.14, -2], [0.88, -2]];
 
 const TORSO = {
   // u desde la cadera (0) hacia el hombro (1), v hacia adelante
   contorno: [[-0.12, 2], [-0.04, 7.4], [0.12, 8.2], [0.34, 8.1], [0.55, 9.6], [0.72, 12], [0.86, 11.2], [0.97, 7.2], [1.06, 3.8], [1.1, -1], [1.07, -5], [0.97, -8.2], [0.82, -10.3], [0.64, -9.8], [0.44, -7], [0.28, -6.5], [0.1, -8.4], [-0.06, -7]],
   musculos: [
-    ['abdomen', [[0.08, 7.3], [0.2, 7.5], [0.2, 4.4], [0.08, 4.4]]],
-    ['abdomen', [[0.225, 7.4], [0.34, 7.4], [0.34, 4.2], [0.225, 4.3]]],
-    ['abdomen', [[0.365, 7.6], [0.47, 8.2], [0.47, 4.3], [0.365, 4.2]]],
-    ['abdomen', [[0.495, 8.4], [0.58, 9.2], [0.6, 4.8], [0.495, 4.4]]],
-    ['oblicuos', [[0.1, 3.3], [0.3, 3.2], [0.5, 3.4], [0.56, 1.2], [0.46, -2], [0.28, -2.6], [0.14, -1]]],
-    ['lumbar', [[0.16, -6], [0.29, -5.6], [0.42, -6], [0.36, -3.5], [0.2, -3.2]]],
-    ['dorsal', [[0.34, -3], [0.46, -5.8], [0.64, -8.9], [0.8, -8.4], [0.87, -4], [0.78, -1], [0.62, -0.4], [0.46, -1.6]]],
-    ['serrato', [[0.58, 0.8], [0.62, 3.8], [0.65, 4], [0.64, 0.6]]],
-    ['serrato', [[0.66, 0.4], [0.69, 3.7], [0.72, 3.6], [0.72, 0.4]]],
-    ['trapecio', [[0.84, -9.2], [0.97, -7], [1.08, -4.3], [1.22, -3.4], [1.16, -0.8], [1.03, -2], [0.92, -4.6]]],
-    ['pecho', [[0.63, 8.6], [0.72, 11], [0.86, 10.2], [0.95, 6.6], [0.96, 2.4], [0.84, 1.2], [0.7, 4.4]]],
-    ['abductores', [[0.21, -1.6], [0.2, 3], [0.06, 4], [-0.04, 1], [0.04, -3]]],
+    ['trapecio', [[0.88, -8.6], [1, -7], [1.1, -4], [1.2, -3.2], [1.13, 0], [0.98, -0.4], [0.89, -2.4]]],
+    ['dorsal', [[0.4, -3], [0.4, -6.2], [0.64, -9.2], [0.84, -9.4], [0.85, -2], [0.66, 0.2]]],
+    ['lumbar', [[0.2, -3], [0.37, -3], [0.37, -6], [0.22, -6.4]]],
+    ['pecho', [[0.62, 9], [0.72, 11.6], [0.86, 10.6], [0.95, 6.4], [0.96, 1.4], [0.74, 1.4], [0.62, 4.4]]],
+    ['abdomen', [[0.02, 6.8], [0.3, 7.4], [0.58, 9], [0.58, 4.8], [0.3, 4], [0.04, 3.8]]],
+    ['oblicuos', [[0.12, 2.8], [0.3, 3], [0.6, 3.8], [0.6, 1.2], [0.38, -1.8], [0.2, -1.8]]],
+    ['abductores', [[0.16, -2.2], [0.09, 2.8], [-0.03, 2.8], [0.02, -3]]],
   ],
 };
-// Cabeza de perfil, lisa: u hacia arriba desde el cuello, v hacia adelante. La
-// mandíbula alcanza para saber para dónde mira; no lleva cara.
-const CABEZA = [[1.4, 5.4], [3.4, 7], [7, 7.6], [11, 7.6], [15, 6.4], [18, 2.8], [18.8, -1], [17.4, -5], [14, -7.8], [9.8, -8.2], [6, -6.4], [3.4, -3.6], [1.8, 0.6]];
-const MANDIBULA = [[3.2, 5.4], [4, 1.6], [6.4, -1], [9.6, -1.6]];
-// Pie descalzo: talón, empeine y dedos en una sola forma.
-const PIE = [[-3.4, -4], [-4.6, -0.6], [-5, 2.6], [-3.4, 4], [2, 3.4], [7, 3.8], [12, 4], [13.6, 2.8], [12.4, 1.2], [8.6, -0.6], [5, -2.8], [2.8, -5]];
-const EMPEINE = [[2.6, -2], [6, -0.2], [9.6, 1.6]];
-const TOBILLO = [[-1.4, -1.6], [0.2, -2.6], [1.4, -1.4], [0, -0.2]];
+// Cabeza de perfil: u hacia arriba desde el cuello, v hacia adelante.
+const CABEZA = [[1.6, 4.4], [4.4, 6.6], [10, 7.4], [15.6, 6], [18.8, 1.4], [18, -4], [13, -7.6], [7.4, -6.8], [3.4, -2.6]];
+const PIE = [[-3.4, -4], [-5, 2.8], [-3.4, 4], [12, 4], [13.6, 2.6], [6.4, -1.8], [2.8, -4.6]];
 // Hombro: sigue al brazo para que no quede un hueco al levantarlo.
-const HOMBRO = {
-  contorno: [[-5.8, 0], [-4.4, 5], [1.5, 7.4], [7.5, 6.4], [12, 1], [7.5, -6.4], [1.5, -7.4], [-4.4, -5]],
-  musculos: [
-    ['delt_ant', [[-4, 2.4], [-2, 5.4], [3, 6.3], [8, 4.6], [11.4, 1], [4, 2.4]]],
-    ['delt_lat', [[-5, 0], [-3.4, 1.7], [3.6, 1.7], [11.4, 0.2], [3.6, -1.7], [-3.4, -1.7]]],
-    ['delt_post', [[-4, -2.4], [-2, -5.4], [3, -6.3], [8, -4.6], [11.4, -0.6], [4, -2.4]]],
-  ],
-};
+const HOMBRO = [[-5, -2], [-4.2, 3.4], [0.5, 6.4], [6, 5.4], [12.6, 1], [7, -4.8], [1, -6.2]];
 
 function poseLado(P, puno = 0, cajas = []) {
   const { hip, t } = P;
@@ -215,9 +193,7 @@ function poseLado(P, puno = 0, cajas = []) {
       musculos: [
         ...PERFIL.muslo.musculos.map(([k, pts]) => musculo(k, enEje(hip, rod, pts))),
         ...PERFIL.pierna.musculos.map(([k, pts]) => musculo(k, enEje(rod, tob, pts))),
-        detalle('rotula', enEje(hip, rod, PERFIL.muslo.rotula)),
-        musculo('gluteos', gluteo),
-        detalle('hueso', TOBILLO.map(q)), { t: 'l', k: 'raya', pts: EMPEINE.map(q) },
+        musculo('gluteos', gluteo), musculo('pie', PIE.map(q)),
       ],
     };
   };
@@ -225,21 +201,23 @@ function poseLado(P, puno = 0, cajas = []) {
   const brazo = (codo, m) => {
     // Con la mano apoyada en el piso la palma queda plana.
     const [d] = eje(codo, m);
-    const w = (1 - puno) * suave((m[1] - 168) / 7);
-    const lado = Math.abs(d[0]) > 0.6 ? Math.sign(d[0]) : (Math.cos(t * D) < -0.3 ? -1 : 1);
+    const frenteA = Math.cos(t * D) < -0.3 ? -1 : 1, lado = Math.abs(d[0]) > 0.6 ? Math.sign(d[0]) : frenteA;
+    // Donde cambia de lado, la mano acompaña al brazo: si no, se da vuelta de golpe.
+    const w = (1 - puno) * suave((m[1] - 168) / 7) * (d[0] * frenteA < 0 ? suave(Math.abs(Math.abs(d[0]) - 0.6) / 0.2) : 1) * suave(Math.abs(Math.cos(t * D) + 0.3) / 0.13);
     const al = Math.atan2(d[1], d[0]);
     const meta = lado > 0 ? 0 : (al < 0 ? -Math.PI : Math.PI);
     const ag = al + (meta - al) * w, dg = [Math.cos(ag), Math.sin(ag)];
     const mun = [m[0] - d[0] * L.antebrazo * 0.16, m[1] - d[1] * L.antebrazo * 0.16];
     const M = ([u, v]) => { const x = (u - 0.84) * L.antebrazo; return [mun[0] + dg[0] * x + dg[1] * v, mun[1] + dg[1] * x - dg[0] * v]; };
     const forma = lerp(ABIERTA, PUNO, puno).map(M);
+    const hombro = HOMBRO.map(([u, v]) => sobre(hom, u, v, eje(hom, codo)[0]));
     return {
-      contornos: [enEje(hom, codo, PERFIL.brazo.contorno), enEje(codo, m, PERFIL.antebrazo.contorno), HOMBRO.contorno.map(([u, v]) => sobre(hom, u, v, eje(hom, codo)[0])), forma],
+      contornos: [enEje(hom, codo, PERFIL.brazo.contorno), enEje(codo, m, PERFIL.antebrazo.contorno), hombro, forma],
       musculos: [
         ...PERFIL.brazo.musculos.map(([k, pts]) => musculo(k, enEje(hom, codo, pts))),
-        ...HOMBRO.musculos.map(([k, pts]) => musculo(k, pts.map(([u, v]) => sobre(hom, u, v, eje(hom, codo)[0])))),
+        musculo('deltoides', hombro),
         ...PERFIL.antebrazo.musculos.map(([k, pts]) => musculo(k, enEje(codo, m, pts))),
-        ...lerp(DEDOS, NUDILLOS, puno).map(l => ({ t: 'l', k: 'raya', pts: l.map(M) })),
+        musculo('mano', forma),
       ],
     };
   };
@@ -258,7 +236,7 @@ function poseLado(P, puno = 0, cajas = []) {
       ...lejos(capa(pF.contornos, pF.musculos)),
       ...capa([T(TORSO.contorno), nuca, CABEZA.map(cab), ...pN.contornos], [
         ...TORSO.musculos.map(([k, pts]) => musculo(k, T(pts))),
-        musculo('cuello', [enTorso(1.0, 3), enTorso(1.08, 2.4), cab([4, 0.4]), cab([5.4, -3]), enTorso(1.12, -0.8)]), { t: 'l', k: 'raya', pts: MANDIBULA.map(cab) },
+        musculo('cuello', [enTorso(1.0, 3.4), enTorso(1.1, 2.6), cab([3, 2]), cab([4.4, -3.4]), enTorso(1.14, 0.6)]), musculo('cabeza', CABEZA.map(cab)),
         ...pN.musculos,
       ]),
       ...capa(bN.contornos, bN.musculos),
@@ -268,61 +246,54 @@ function poseLado(P, puno = 0, cajas = []) {
   };
 }
 
-// Medio cuerpo; el otro lado es el espejo. x hacia afuera, u de cadera a hombro.
+// Contornos (invisibles, sólo tapan). Medio cuerpo; el otro lado es el espejo.
+// x hacia afuera, u de cadera a hombro.
 const FRENTE = {
   torso: [[0, 1.14], [3.6, 1.14], [4.4, 1.07], [9, 1.03], [14.5, 1], [17, 0.92], [15.4, 0.78], [14.4, 0.64], [12.2, 0.44], [11.6, 0.3], [13.2, 0.12], [14.6, -0.04], [12, -0.18], [5, -0.2], [0, -0.16]],
-  adelante: [
-    ['trapecio', [[4, 1.13], [5, 1.06], [11.5, 1.01], [8, 0.99], [3.4, 1.0]]],
-    ['pecho', [[0.8, 0.95], [6, 0.965], [12.4, 0.93], [14.4, 0.82], [11.4, 0.69], [6, 0.64], [1, 0.68]]],
-    ['serrato', [[13.6, 0.71], [11.6, 0.66], [10.4, 0.62], [12.8, 0.655]]],
-    ['serrato', [[13.2, 0.64], [11, 0.59], [10, 0.55], [12.4, 0.585]]],
-    ['abdomen', [[0.7, 0.62], [5.2, 0.6], [5.6, 0.5], [0.7, 0.5]]],
-    ['abdomen', [[0.7, 0.475], [5.5, 0.475], [5.4, 0.37], [0.7, 0.365]]],
-    ['abdomen', [[0.7, 0.34], [5.3, 0.345], [5.2, 0.235], [0.7, 0.22]]],
-    ['abdomen', [[0.7, 0.195], [5, 0.21], [4, 0.04], [1.6, -0.08], [0.7, -0.08]]],
-    ['oblicuos', [[6.6, 0.56], [9.6, 0.55], [11.4, 0.42], [10.7, 0.28], [11.6, 0.15], [8, 0.11], [6.2, 0.24]]],
-    ['abductores', [[8.4, 0.08], [12.4, 0.09], [13.6, -0.05], [11.4, -0.16], [8.4, -0.06]]],
-  ],
-  atras: [
-    ['dorsal', [[2, 0.5], [6, 0.66], [13.8, 0.8], [14, 0.66], [11.6, 0.44], [8, 0.3], [2, 0.36]]],
-    ['dorsal', [[5.6, 0.72], [8, 0.86], [14.6, 0.89], [14, 0.8], [9, 0.72]]],
-    ['trapecio', [[0.6, 1.14], [3.4, 1.12], [6, 1.04], [14, 0.97], [8, 0.89], [4.6, 0.7], [0.6, 0.48]]],
-    ['lumbar', [[0.8, 0.44], [2.2, 0.35], [6, 0.29], [6.4, 0.17], [2.6, 0.12], [0.8, 0.14]]],
-    ['oblicuos', [[8.4, 0.28], [11, 0.38], [10.8, 0.27], [11.6, 0.16], [8, 0.16]]],
-    ['abductores', [[5, 0.15], [11.6, 0.14], [13.4, 0.02], [10, 0.03]]],
-    ['gluteos', [[0.8, 0.1], [5, 0.11], [11, 0.01], [13, -0.1], [9.6, -0.22], [3.4, -0.22], [0.8, -0.14]]],
-  ],
   // Muslo, pierna y brazo: v positivo hacia ADENTRO.
   muslo: [[-0.1, 0], [-0.04, -6.6], [0.16, -8.6], [0.42, -8.6], [0.72, -6.4], [0.92, -5], [1.06, -4.6], [1.08, 4.4], [0.94, 5], [0.76, 5.6], [0.45, 6.6], [0.1, 6.8]],
-  musloAd: [
-    ['aductores', [[0.08, 2.6], [0.3, 3.8], [0.56, 4.4], [0.44, 5.8], [0.12, 6]]],
-    ['cuadriceps', [[0.08, -2.4], [0.3, -3.2], [0.62, -2.6], [0.84, -1], [0.72, 1.5], [0.4, 2.2], [0.14, 1.4]]],
-    ['cuadriceps', [[0.12, -5], [0.3, -7.6], [0.55, -7.2], [0.86, -4.2], [0.74, -3], [0.4, -4.2]]],
-    ['cuadriceps', [[0.52, 3], [0.7, 2.4], [0.9, 1.8], [0.93, 3.8], [0.78, 5], [0.6, 4.7]]],
-  ],
-  musloAt: [
-    ['isquios', [[0.2, -6.6], [0.45, -7], [0.74, -5], [1, -4], [0.84, -1.8], [0.5, -1], [0.22, -1.2]]],
-    ['isquios', [[0.22, -0.4], [0.5, -0.2], [0.84, 1.4], [1, 3.8], [0.74, 4.8], [0.45, 5.6], [0.22, 5]]],
-  ],
-  rotula: [[0.93, -1.8], [0.93, 1.8], [1.01, 2.6], [1.07, 1.4], [1.07, -1.4], [1.01, -2.6]],
   pierna: [[-0.06, 0], [-0.02, -4.5], [0.12, -5], [0.32, -6.4], [0.58, -4.6], [0.84, -2.6], [1.04, -2.8], [1.06, 2.8], [0.84, 2.6], [0.6, 4], [0.34, 6], [0.12, 4.8], [-0.02, 4.4]],
-  piernaAd: [
-    ['tibial', [[0.12, -1.8], [0.34, -3.2], [0.6, -2.4], [0.88, -0.6], [0.6, 0], [0.3, 0.2]]],
-    ['gemelos', [[0.16, -4.2], [0.34, -5.6], [0.56, -4], [0.44, -3.7], [0.28, -3.8]]],
-    ['gemelos', [[0.14, 3.4], [0.33, 5.2], [0.56, 3.8], [0.66, 2], [0.44, 2], [0.24, 2.2]]],
-  ],
-  piernaAt: [
-    ['gemelos', [[0.06, -2.8], [0.26, -5.6], [0.46, -4.8], [0.54, -2], [0.4, -0.4], [0.12, -0.5]]],
-    ['gemelos', [[0.06, 2.6], [0.27, 5.4], [0.5, 4.6], [0.6, 2], [0.42, 0.4], [0.12, 0.5]]],
-    ['gemelos', [[0.58, -2.6], [0.62, 0], [0.64, 2.2], [0.84, 1.1], [0.96, 0], [0.84, -1.2]]],
-  ],
   brazo: [[-0.14, 1], [-0.1, -4], [0.2, -5.2], [0.55, -5], [0.85, -3.8], [1.04, -3.4], [1.08, 2.8], [0.85, 3.4], [0.55, 4.8], [0.2, 4.6], [-0.06, 4]],
   hombro: [[-0.2, 3], [-0.18, -3], [0.05, -5.8], [0.26, -6], [0.5, -2.8], [0.42, 1.5], [0.2, 4.4]],
   antebrazo: [[-0.06, 0], [0, -3.3], [0.2, -4.4], [0.48, -3.4], [0.8, -2], [0.9, -1.9], [0.9, 1.9], [0.78, 2], [0.46, 3], [0.2, 3.9], [0, 3]],
   mano: [[0.82, -1.9], [0.92, -2.8], [1.05, -2.8], [1.14, -1.8], [1.16, 0.8], [1.1, 2.6], [0.98, 3.4], [0.88, 2.2]],
   cabeza: [[0, 0], [2.6, 0.4], [4.8, 2.6], [6.2, 6.4], [6.8, 10.4], [6.2, 14.8], [3.8, 18], [0, 19]],
-  pie: [[-2.6, -3], [2.6, -3], [3.6, 0.6], [5.4, 3.6], [5, 5.8], [1, 6.2], [-2.4, 5.8], [-3.4, 2.4]],
+  pie: [[-2.4, -2.6], [2.4, -2.6], [5, 2], [5.4, 5.4], [-2.6, 5.4], [-3.4, 1.4]],
 };
+
+// Los polígonos de la silueta original, pasados a ejes de cada hueso para poder
+// doblarlos. `m` es la escala y los pares son las articulaciones de ese dibujo.
+const NOMBRES = {
+  chest: 'pecho', abs: 'abdomen', obliques: 'oblicuos', neck: 'trapecio', front_deltoids: 'deltoides', back_deltoids: 'deltoides',
+  biceps: 'biceps', triceps: 'triceps', back_triceps: 'triceps', forearm: 'antebrazo', back_forearm: 'antebrazo', hands: 'mano', back_hands: 'mano',
+  abductors: 'aductores', abductor: 'aductores', quadriceps: 'cuadriceps', knees: 'rodilla', back_knees: 'rodilla', calves: 'gemelos', back_calves: 'gemelos', soleus: 'gemelos',
+  cadera: 'abductores', hamstring: 'isquios', gluteal: 'gluteos', trapezius: 'trapecio', upper_back: 'dorsal', lower_back: 'lumbar', head: 'cabeza',
+};
+const HUESO = {
+  torso: ['chest', 'abs', 'obliques', 'neck', 'trapezius', 'upper_back', 'lower_back', 'gluteal', 'cadera'], cabeza: ['head'],
+  brazo: ['front_deltoids', 'back_deltoids', 'biceps', 'triceps', 'back_triceps'], antebrazo: ['forearm', 'back_forearm', 'hands', 'back_hands'],
+  muslo: ['abductors', 'abductor', 'quadriceps', 'knees', 'hamstring', 'back_knees'], pierna: ['calves', 'back_calves', 'soleus'],
+};
+function articular(partes, { m, cadera, hombroY, hombro, codo, muneca, hip, rodilla, tobillo }) {
+  const local = (a, b) => { const [d, l] = eje(a, b); return ([x, y]) => { const dx = x - a[0], dy = y - a[1]; return [(dx * d[0] + dy * d[1]) / l, (dy * d[0] - dx * d[1]) * m]; }; };
+  const ejes = {
+    torso: ([x, y]) => [(x - 50) * m, (cadera - y) / (cadera - hombroY)], cabeza: ([x, y]) => [(x - 50) * m, (29 - y) * m],
+    brazo: local(hombro, codo), antebrazo: local(codo, muneca), muslo: local(hip, rodilla), pierna: local(rodilla, tobillo),
+  };
+  const out = {};
+  for (const [h, nombres] of Object.entries(HUESO)) {
+    out[h] = nombres.flatMap(n => (partes[n] || []).map(t => {
+      const v = t.split(' ').map(Number);
+      return [NOMBRES[n], v.reduce((r, x, i) => (i % 2 ? r : [...r, [x, v[i + 1]]]), [])];
+    })).filter(([, q]) => h === 'cabeza' || q.reduce((a, p) => a + p[0], 0) / q.length > 50)   // sólo el lado derecho
+      .map(([k, q]) => [k, q.map(ejes[h])]);
+  }
+  return out;
+}
+// La silueta de frente no tiene el abductor (costado de la cadera): se agrega.
+const ADELANTE = articular({ ...FRONT_PARTS, cadera: ['61.4 85 66.4 80.6 69.6 91 66.4 92.8'] }, { m: 0.77, cadera: 100, hombroY: 40, hombro: [75, 43], codo: [80, 72], muneca: [95, 99], hip: [61, 100], rodilla: [68.5, 149], tobillo: [76, 195] });
+const ATRAS = articular(BACK_PARTS, { m: 0.72, cadera: 106, hombroY: 40, hombro: [77, 43], codo: [80, 79], muneca: [94, 107], hip: [61, 108], rodilla: [67, 160], tobillo: [71, 216] });
+
 const espejar = (medio) => [...medio, ...medio.slice(1, -1).reverse().map(([x, u]) => [-x, u])];
 
 /**
@@ -356,40 +327,32 @@ function poseFrente(P, espalda) {
   const C = ([x, y]) => [base[0] + x * Math.cos(inc) + y * Math.sin(inc), base[1] - y * Math.cos(inc) + x * Math.sin(inc) + hc];
   cuerpo.push(G(espejar(FRENTE.torso).map(([x, u]) => H(x, u))));
   cuerpo.push(G([[-4, -3], [-3.4, 3], [3.4, 3], [4, -3]].map(C)), G(espejar(FRENTE.cabeza).map(C)));
-  // Sin cara: el mentón (o la nuca) y el cuello dicen de qué lado se ve.
-  const cara = [{ t: 'l', k: 'raya', pts: G((espalda ? [[-3.4, 4.4], [0, 5.6], [3.4, 4.4]] : [[-4, 4.2], [-1.6, 2.2], [1.6, 2.2], [4, 4.2]]).map(C)) }];
-  if (!espalda) for (const s of [1, -1]) cara.push(musculo('cuello', G([[0.6 * s, -2.4], [2.6 * s, 1.4], [3.4 * s, 1], [2.4 * s, -2]].map(C))));
+  const M = espalda ? ATRAS : ADELANTE;
+  const cara = M.cabeza.map(([k, pts]) => musculo(k, G(pts.map(C))));
   for (const s of [1, -1]) {
     const pi = (s < 0 && P.piL) || P.pi, br = (s < 0 && P.brL) || P.br;
     const cad = T(7 * s, -0.02), rod = [100 + pi[0] * s, pi[1]], tob = [100 + pi[2] * s, pi[3]];
     const seg = (a, b, pts, minimo = 0) => { const [d, l] = eje(a, b); return G(pts.map(([u, v]) => sobre(a, u * Math.max(l, minimo), v * -s, d))); };
     cuerpo.push(seg(cad, rod, FRENTE.muslo, 8), seg(rod, tob, FRENTE.pierna, 8));
     piernas.push(
-      ...(espalda ? FRENTE.musloAt : FRENTE.musloAd).map(([k, pts]) => musculo(k, seg(cad, rod, pts, 8))),
-      ...(espalda ? FRENTE.piernaAt : FRENTE.piernaAd).map(([k, pts]) => musculo(k, seg(rod, tob, pts, 8))));
-    if (!espalda) piernas.push(detalle('rotula', seg(cad, rod, FRENTE.rotula, 8)));
+      ...M.pierna.map(([k, pts]) => musculo(k, seg(rod, tob, pts, 8))),
+      ...M.muslo.map(([k, pts]) => musculo(k, seg(cad, rod, pts, 8))));
     // Parado el pie apunta para abajo; si la pierna está acostada, la acompaña.
     const [dp, lp] = eje(rod, tob), ap = Math.atan2(-dp[0], dp[1]);
     const gp = ap * suave((Math.abs(ap) / D - 30) / 30) * suave((lp - 12) / 10);
     const Z = ([x, y]) => giro([tob[0] + x * s * Math.cos(gp) - (y - 1) * Math.sin(gp), tob[1] + x * s * Math.sin(gp) + (y - 1) * Math.cos(gp)]);
-cuerpo.push(FRENTE.pie.map(Z));
-    piernas.push(...[-0.6, 1.4, 3.2].map(x => ({ t: 'l', k: 'raya', pts: [[x * 0.7, 1.4], [x, 4.6]].map(Z) })));
+    cuerpo.push(FRENTE.pie.map(Z));
+    piernas.push(musculo('pie', FRENTE.pie.map(Z)));
 
-    torso.push(...(espalda ? FRENTE.atras : FRENTE.adelante).map(([k, pts]) => musculo(k, G(pts.map(([x, u]) => H(x * s, u))))));
+    torso.push(...M.torso.map(([k, pts]) => musculo(k, G(pts.map(([x, u]) => H(x * s, u))))));
 
     const hom = H(17 * s, 0.95);
     const codo = [hom[0] + br[0] * s, hom[1] + br[1]], mano = [hom[0] + br[2] * s, hom[1] + br[3]];
     brazos.push([seg(hom, codo, FRENTE.brazo, 9), seg(hom, codo, FRENTE.hombro, 14), seg(codo, mano, FRENTE.antebrazo, 9), seg(codo, mano, FRENTE.mano, 9)]);
-    const B = espalda
-      ? [['triceps', [[0.26, -3.6], [0.5, -4.3], [0.8, -2.8], [0.64, -0.8], [0.4, -0.4]]], ['triceps', [[0.3, 0.3], [0.62, -0.1], [0.84, 1.2], [0.6, 3.8], [0.36, 3.6]]]]
-      : [['biceps', [[0.32, -1.6], [0.58, -3], [0.86, -1.6], [0.95, 0.4], [0.76, 2.6], [0.5, 3.6], [0.32, 2.4]]], ['triceps', [[0.42, -3.6], [0.6, -4.4], [0.88, -3], [0.62, -3.5]]]];
+    // El hombro no se acorta con el brazo: mide siempre lo mismo.
     sobreBrazos.push([
-      ...B.map(([k, pts]) => musculo(k, seg(hom, codo, pts, 9))),
-      musculo('delt_lat', seg(hom, codo, [[-0.1, -3], [0.06, -5], [0.26, -5.2], [0.48, -2.6], [0.2, -1.8]], 14)),
-      musculo(espalda ? 'delt_post' : 'delt_ant', seg(hom, codo, [[-0.13, -2], [0.16, -1.2], [0.44, -1.8], [0.36, 1.4], [0.14, 3.6], [-0.12, 2.4]], 14)),
-      musculo('antebrazo', seg(codo, mano, [[0.04, -2.4], [0.2, -3.7], [0.48, -2.7], [0.76, -1], [0.5, -0.4], [0.16, -0.6]], 9)),
-      musculo('antebrazo', seg(codo, mano, [[0.1, 0.2], [0.44, 0.4], [0.76, 0.6], [0.46, 2.4], [0.2, 3.2]], 9)),
-      ...[-1.4, 0, 1.4].map(v => ({ t: 'l', k: 'raya', pts: seg(codo, mano, [[1.02, v], [1.11, v * 0.9]], 9) })),
+      ...M.antebrazo.map(([k, pts]) => musculo(k, seg(codo, mano, pts, 9))),
+      ...M.brazo.map(([k, pts]) => musculo(k, seg(hom, codo, pts, k === 'deltoides' ? 20 : 9))),
     ]);
     pt[s > 0 ? 'manoN' : 'manoF'] = giro(mano);
     pt[s > 0 ? 'tobN' : 'tobF'] = giro(tob);
@@ -562,52 +525,16 @@ function curva(pts) {
   return d + 'Z';
 }
 
-// Luz: una copia más chica de cada músculo, corrida hacia arriba a la izquierda.
-// Es lo que les da volumen; van todas en un solo trazo.
-function conLuz(formas) {
-  const chica = ({ pts }) => {
-    const n = pts.length, cx = pts.reduce((a, p) => a + p[0], 0) / n, cy = pts.reduce((a, p) => a + p[1], 0) / n;
-    return pts.map(([x, y]) => [cx + (x - cx) * 0.5 - 0.5, cy + (y - cy) * 0.6 - 0.5]);
-  };
-  const out = [];
-  let grupo = [];
-  // Fibras: dos líneas finas a lo largo de cada músculo. En miniatura se ocultan.
-  const fibras = ({ pts }) => {
-    let a = pts[0], b = pts[1], max = 0;
-    for (const p of pts) for (const q of pts) { const d = Math.hypot(p[0] - q[0], p[1] - q[1]); if (d > max) { max = d; a = p; b = q; } }
-    const c = [pts.reduce((x, p) => x + p[0], 0) / pts.length, pts.reduce((y, p) => y + p[1], 0) / pts.length];
-    const n = [-(b[1] - a[1]) / (max || 1), (b[0] - a[0]) / (max || 1)];
-    let ancho = 0;
-    for (const p of pts) ancho = Math.max(ancho, Math.abs((p[0] - c[0]) * n[0] + (p[1] - c[1]) * n[1]));
-    return [-0.36, 0.36].map(o => {
-      const x = [n[0] * ancho * o, n[1] * ancho * o], e = (p) => [c[0] + (p[0] - c[0]) * 0.72 + x[0] * 0.6, c[1] + (p[1] - c[1]) * 0.72 + x[1] * 0.6];
-      return [e(a), [c[0] + x[0] * 1.6, c[1] + x[1] * 1.6], e(b)];
-    });
-  };
-  const cerrar = () => {
-    if (grupo.length) out.push({ t: 'm', k: 'luz', subs: grupo.map(chica) }, { t: 'h', k: 'fibra', subs: grupo.flatMap(fibras) });
-    grupo = [];
-  };
-  for (const s of formas) {
-    if (!s.musculo) cerrar();
-    out.push(s);
-    if (s.musculo && !s.lejos) grupo.push(s);
-  }
-  cerrar();
-  return out;
-}
-
 function atributos(s) {
   if (s.t === 'c') return { cx: r1(s.c[0]), cy: r1(s.c[1]), r: s.r };
   if (s.t === 'q') return { d: `M${s.pts[0].map(r1)} Q${s.pts[1].map(r1)} ${s.pts[2].map(r1)}` };
-  if (s.t === 'h') return { d: s.subs.map(([a, b, c]) => `M${a.map(r1)}Q${b.map(r1)} ${c.map(r1)}`).join('') };
   if (s.t === 'm') return { d: s.subs.map(curva).join('') };
   if (s.curva) return { d: curva(s.pts) };
   return { points: s.pts.map(p => `${r1(p[0])},${r1(p[1])}`).join(' ') };
 }
-const ETIQUETA = { p: 'polygon', l: 'polyline', c: 'circle', q: 'path', m: 'path', h: 'path' };
+const ETIQUETA = { p: 'polygon', l: 'polyline', c: 'circle', q: 'path', m: 'path' };
 const etiqueta = (s) => (s.curva ? 'path' : ETIQUETA[s.t]);
-const clase = (s, activos) => `fig-${s.k}${s.musculo ? ' fig-musculo' : ''}${s.lejos ? ' fig-lejos' : ''}${activos.principal.has(s.k) ? ' fig-activo' : activos.secundario.has(s.k) ? ' fig-apoya' : ''}`;
+const clase = (s, activos) => `fig-${s.k}${s.musculo ? ' fig-musculo' : ''}${s.lejos ? ' fig-lejos' : ''}${!s.musculo ? '' : activos.principal.has(s.k) ? ' fig-activo' : activos.secundario.has(s.k) ? ' fig-apoya' : ''}`;
 
 // Encuadre: el cuadrado más chico donde entra todo el recorrido. Sin esto un
 // ejercicio acostado usa un tercio del cuadro y en la miniatura no se entiende.
@@ -634,7 +561,7 @@ function vista(anim) {
 
 /** SVG quieto (como texto). `k` elige el instante. */
 export function figuraSvg(anim, activos, k = 0) {
-  const cuerpo = conLuz(formasEn(anim, k)).map(s => {
+  const cuerpo = formasEn(anim, k).map(s => {
     const at = Object.entries(atributos(s)).map(([n, v]) => `${n}="${v}"`).join(' ');
     return `<${etiqueta(s)} class="${clase(s, activos)}" ${at}/>`;
   }).join('');
@@ -657,7 +584,7 @@ function paso(ahora) {
       if (!v.svg.isConnected) { vivas.delete(v); ojo?.unobserve(v.svg); continue; }
       if (!v.svg._visible || v.svg._pausa) continue;
       const k = (ahora / v.anim.ms) % 1;
-      conLuz(formasEn(v.anim, k)).forEach((s, i) => {
+      formasEn(v.anim, k).forEach((s, i) => {
         const el = v.nodos[i];
         if (el) for (const [n, val] of Object.entries(atributos(s))) el.setAttribute(n, val);
       });
