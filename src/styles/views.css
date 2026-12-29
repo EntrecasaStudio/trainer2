@@ -316,7 +316,7 @@ button.home-day-card-body { cursor: pointer; }
   -webkit-tap-highlight-color: transparent;
 }
 button.dia:active { transform: scale(0.94); }
-.dia-num { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; font-size: 0.95rem; line-height: 1; font-weight: var(--fw-semibold); font-variant-numeric: tabular-nums; }
+.dia-num { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; font-size: var(--text-sm); line-height: 1; font-weight: var(--fw-regular, 400); font-variant-numeric: tabular-nums; }
 .dia-tipo { display: inline-flex; align-items: center; gap: 1px; min-height: 11px; font-size: 10px; line-height: 1.1; font-weight: var(--fw-regular, 400); }
 
 .dia.dia--pendiente { background: color-mix(in srgb, var(--tipo) 16%, var(--color-surface)); color: var(--color-text); }
@@ -327,8 +327,8 @@ button.dia:active { transform: scale(0.94); }
 
 /* Un solo círculo por mes, alrededor del número: el día elegido. Hoy es el del
    color de acento, y sin elegir queda sólo el número en ese color. */
-.dia.dia--hoy .dia-num { color: var(--color-accent); font-weight: var(--fw-bold); }
-.dia.dia--elegido .dia-num { background: var(--color-text); color: var(--color-bg, #000); font-weight: var(--fw-bold); }
+.dia.dia--hoy .dia-num { color: var(--color-accent); font-weight: var(--fw-medium); }
+.dia.dia--elegido .dia-num { background: var(--color-text); color: var(--color-bg, #000); font-weight: var(--fw-medium); }
 .dia.dia--elegido.dia--hoy .dia-num { background: var(--color-accent); color: #000; }
 .dia--otro-mes { opacity: 0.4; }
 .dia--elegido { opacity: 1; }
