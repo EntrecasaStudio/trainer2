@@ -31,6 +31,8 @@ describe('una persona por cuenta', () => {
       for (let i = 0; i < 4; i++) await seedV2();   // las migraciones encadenadas tardan en asentarse
       const suyas = store.getAll(store.KEYS.rutinas).filter(r => r.usuario === persona).length;
       localStorage.setItem(KEY_PERSONA, JSON.stringify(persona));
+      // Al separar la cuenta, el teléfono queda sólo con lo de esa persona.
+      for (const k of [store.KEYS.rutinas, store.KEYS.overrides]) localStorage.setItem(k, JSON.stringify(filtrarDe(k, JSON.parse(localStorage.getItem(k)), persona)));
       await seedV2();
       const antes = localStorage.getItem('gym_rutinas');
       await seedV2();
