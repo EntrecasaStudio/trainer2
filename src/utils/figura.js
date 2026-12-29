@@ -142,6 +142,19 @@ const PIE = [[-3.4, -4], [-5, 2.8], [-3.4, 4], [12, 4], [13.6, 2.6], [6.4, -1.8]
 // Hombro: sigue al brazo para que no quede un hueco al levantarlo.
 const HOMBRO = [[-5, -2], [-4.2, 3.4], [0.5, 6.4], [6, 5.4], [12.6, 1], [7, -4.8], [1, -6.2]];
 
+// Hasta dónde baja la suela con el pie inclinado `fa`: [corrimiento, profundidad]
+// desde el tobillo. Es lo que toca el piso cuando se apoya en la punta.
+function suela(fa) {
+  const c = Math.cos(fa * D), n = Math.sin(fa * D);
+  return PIE.map(([u, v]) => [u * c - v * n, u * n + v * c]).reduce((a, b) => (b[1] > a[1] ? b : a));
+}
+/** Tobillo para que la punta del pie apoye justo en (x, y). */
+export function enPunta(x, fa, y = PISO) { const q = suela(fa); return [x - q[0], y - q[1]]; }
+
+// Alto del apoyo que hay debajo de un tobillo: el cajón más alto que lo sostiene, o el piso.
+const techo = ([x, y], cajas) => cajas.reduce((t, [, cx, cy, an]) => (x > cx - 6 && x < cx + an + 6 && y < cy + 2 ? Math.min(t, cy) : t), PISO);
+const apoyado = (q, cajas) => techo(q, cajas) - q[1] < 17;
+
 function poseLado(P, puno = 0, cajas = []) {
   const { hip, t } = P;
   const arc = P.arc || 0;
@@ -160,8 +173,10 @@ function poseLado(P, puno = 0, cajas = []) {
     : miembro(m, o, L.brazo, L.antebrazo, -1, ejesHombro);
   const [codoN, manoN] = mano(n, hom);
   const [codoF, manoF] = mano(f, hom);
-  const [rodN, tobN] = miembro(ln, hip, L.muslo, L.pierna, 1);
-  const [rodF, tobF] = miembro(lf, hip, L.muslo, L.pierna, 1);
+  // Un pie apoyado con la punta nunca atraviesa lo que pisa.
+  const firme = (m) => (m.p && m.fa != null ? { ...m, p: [m.p[0], Math.min(m.p[1], techo(m.p, cajas) - suela(m.fa)[1])] } : m);
+  const [rodN, tobN] = miembro(firme(ln), hip, L.muslo, L.pierna, 1);
+  const [rodF, tobF] = miembro(firme(lf), hip, L.muslo, L.pierna, 1);
   const T = (pts) => pts.map(([u, v]) => enTorso(u, v));
 
   const pierna = (rod, tob, m) => {
@@ -201,9 +216,10 @@ function poseLado(P, puno = 0, cajas = []) {
   const brazo = (codo, m) => {
     // Con la mano apoyada en el piso la palma queda plana.
     const [d] = eje(codo, m);
-    const frenteA = Math.cos(t * D) < -0.3 ? -1 : 1, lado = Math.abs(d[0]) > 0.6 ? Math.sign(d[0]) : frenteA;
+    // `dedosAdelante`: caminando con las manos los dedos no se dan vuelta aunque el torso cuelgue.
+    const frenteA = !P.dedosAdelante && Math.cos(t * D) < -0.3 ? -1 : 1, lado = Math.abs(d[0]) > 0.6 ? Math.sign(d[0]) : frenteA;
     // Donde cambia de lado, la mano acompaña al brazo: si no, se da vuelta de golpe.
-    const w = (1 - puno) * suave((m[1] - 168) / 7) * (d[0] * frenteA < 0 ? suave(Math.abs(Math.abs(d[0]) - 0.6) / 0.2) : 1) * suave(Math.abs(Math.cos(t * D) + 0.3) / 0.13);
+    const w = (1 - puno) * suave((m[1] - 163) / 7) * (d[0] * frenteA < 0 ? suave(Math.abs(Math.abs(d[0]) - 0.6) / 0.2) : 1) * (P.dedosAdelante ? 1 : suave(Math.abs(Math.cos(t * D) + 0.3) / 0.13));
     const al = Math.atan2(d[1], d[0]);
     const meta = lado > 0 ? 0 : (al < 0 ? -Math.PI : Math.PI);
     const ag = al + (meta - al) * w, dg = [Math.cos(ag), Math.sin(ag)];
@@ -425,7 +441,7 @@ function elemento(e, pt, frente, k) {
       const u = k < 0.4 ? 0 : k < 0.55 ? (k - 0.4) / 0.15 : k < 0.85 ? 1 - (k - 0.55) / 0.3 : 0;
       const q = lerp(P(v[0]), v[1], u); return [{ t: 'c', k: 'carga', c: q, r: 9 }, { t: 'c', k: 'carga-d', c: q, r: 5.4 }]; }
     case 'soga': { // la cuerda pasa por arriba y por abajo
-      return [{ t: 'q', k: 'cable', pts: [pt.manoF, [100, 80 + 165 * Math.cos((k - 0.5) * 2 * Math.PI)], pt.manoN] }];
+      return [{ t: 'q', k: 'cable', pts: [pt.manoF, [100, 98 + 170 * Math.cos((k - 0.5) * 2 * Math.PI)], pt.manoN] }];
     }
     default: return [];
   }
@@ -472,11 +488,44 @@ const mezcla = (kk, con, sin, s) => (kk === 'k' || kk === 'k2' ? lerp(con[kk], 1
 // Lo que vale una medida cuando la pose no la nombra (el resto, 0).
 const NATURAL = { tl: L.torso };
 
+// Cómo se recorre cada tramo. Un cuerpo en el aire frena al subir y acelera al
+// caer (parábola): con el mismo vaivén suave para todo, los saltos flotaban.
+const CURVAS = {
+  suave: (u) => u * u * (3 - 2 * u), parejo: (u) => u,
+  empuja: (u) => u * u, sube: (u) => 1 - (1 - u) * (1 - u), cae: (u) => u * u, frena: (u) => 1 - (1 - u) * (1 - u),
+};
+
+// Pie o mano que pasa de un apoyo a otro: se levanta, no patina. `desliza` es
+// para los que sí van arrastrados; `cinta`, para las marchas en el lugar, donde
+// sólo se levanta el que va hacia adelante.
+function alzar(anim, a, b, s, cajas, tope) {
+  const dx = b[0] - a[0];
+  if (anim.desliza || Math.abs(dx) < 8 || (anim.cinta && dx < 0) || !apoyado(a, cajas) || !apoyado(b, cajas)) return 0;
+  return 4 * s * (1 - s) * (Math.min(tope, Math.abs(dx) * 0.35) + Math.abs(b[1] - a[1]) * 0.15);
+}
+
+// Subir o bajar de un cajón: el pie sube primero y avanza después (al bajar, al
+// revés). En línea recta atravesaba el canto.
+function pisada(anim, a, b, s, cajas, tope = 11) {
+  const alto = b[1] - a[1], q = lerp(a, b, s);
+  if (Math.abs(alto) > 12 && !anim.desliza && apoyado(a, cajas) && apoyado(b, cajas)) {
+    const antes = 1 - (1 - s) ** 3, tarde = s ** 3;
+    q[0] = lerp(a[0], b[0], alto < 0 ? tarde : antes);
+    q[1] = lerp(a[1], b[1], alto < 0 ? antes : tarde);
+  }
+  return [q[0], q[1] - alzar(anim, a, b, s, cajas, tope)];
+}
+
 /** Formas de una animación en el instante k (0..1 del ciclo). */
 export function formasEn(anim, k) {
   const fr = anim.poses, n = fr.length;
-  let i, u;
-  if (n === 1) { i = 0; u = 0; } else if (anim.ciclo) {          // A → B → C → A
+  let i, u, curva = null;
+  const cajas = (anim.elementos || []).filter(e => e[0] === 'caja');
+  if (anim.tramos) {                                              // [duración, curva] de cada pose a la que sigue
+    let x = (k % 1) * anim.tramos.reduce((t, [d]) => t + d, 0);
+    for (i = 0; i < n - 1 && x >= anim.tramos[i][0]; i++) x -= anim.tramos[i][0];
+    u = Math.min(1, x / anim.tramos[i][0]); curva = CURVAS[anim.tramos[i][1]];
+  } else if (n === 1) { i = 0; u = 0; } else if (anim.ciclo) {          // A → B → C → A
     const x = (k % 1) * n; i = Math.floor(x) % n; u = x - Math.floor(x);
   } else {                                                        // A → B → A
     const y = k < 0.5 ? k * 2 : 2 - k * 2, x = y * (n - 1);
@@ -484,7 +533,7 @@ export function formasEn(anim, k) {
   }
   // Se queda un instante en cada extremo: ahí es donde se lee la postura.
   const q = anim.rapido ? u : Math.min(1, Math.max(0, (u - 0.12) / 0.76));
-  const s = q * q * (3 - 2 * q);
+  const s = curva ? curva(u) : CURVAS.suave(q);
   let A = fr[i], B = fr[(i + 1) % n] || A;
   if (!anim.frente && A !== B) [A, B] = emparejar(A, B);
   if (anim.frente) {
@@ -500,10 +549,20 @@ export function formasEn(anim, k) {
     else if (a && typeof a === 'object' && !Array.isArray(a)) {
       const m = {};
       for (const kk of new Set([...Object.keys(a), ...Object.keys(b)])) m[kk] = a[kk] === undefined ? mezcla(kk, b, a, 1 - s) : b[kk] === undefined ? mezcla(kk, a, b, s) : lerp(a[kk], b[kk], s);
+      if (a.p && b.p) m.p = pisada(anim, a.p, b.p, s, cajas, key[0] === 'l' ? 11 : 12);
       P[key] = m;
     } else P[key] = lerp(a, b, s);
   }
-  const { formas, pt } = anim.frente ? poseFrente(P, anim.espalda) : poseLado(P, cierra(anim) ? 1 : 0, (anim.elementos || []).filter(e => e[0] === 'caja'));
+  if (anim.frente) {
+    for (const [key, lado] of [['pi', 1], ['piL', -1]]) {
+      const a = A[key] || A.pi, b = B[key] || B.pi;
+      if (!P[key] || !a || !b) continue;
+      const [x, y] = pisada(anim, [100 + a[2] * lado, a[3]], [100 + b[2] * lado, b[3]], s, cajas);
+      const dx = (x - 100) * lado - P[key][2], dy = y - P[key][3];
+      if (dx || dy) P[key] = [P[key][0] + dx * 0.5, P[key][1] + dy * 0.5, P[key][2] + dx, P[key][3] + dy];
+    }
+  }
+  const { formas, pt } = anim.frente ? poseFrente(P, anim.espalda) : poseLado(P, cierra(anim) ? 1 : 0, cajas);
   const extra = (anim.elementos || []).flatMap(e => elemento(e, pt, anim.frente, k));
   const c = anim.carga ? carga(anim.carga, pt, anim.frente, anim.cargaEn) : [];
   const piso = anim.sinPiso ? [] : [{ t: 'l', k: 'piso', pts: [[-60, PISO + 1], [260, PISO + 1]] }];
@@ -545,9 +604,9 @@ function vista(anim) {
   let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
   for (let k = 0; k < 1; k += 1 / 24) {
     for (const s of formasEn(anim, k)) {
-      if (['piso', 'cable', 'banda'].includes(s.k) || s.t === 'q' || (s.k === 'apoyo' && s.t === 'c')) continue;
+      if (['piso', 'banda'].includes(s.k) || (s.k === 'cable' && s.t !== 'q') || (s.k === 'apoyo' && s.t === 'c')) continue;
       const r = s.t === 'c' ? s.r : 0;
-      for (const [x, y] of s.t === 'c' ? [s.c] : s.pts || s.subs.flat()) {
+      for (const [x, y] of s.t === 'c' ? [s.c] : s.t === 'q' ? [lerp(lerp(s.pts[0], s.pts[2], 0.5), s.pts[1], 0.5)] : s.pts || s.subs.flat()) {
         x0 = Math.min(x0, x - r); x1 = Math.max(x1, x + r); y0 = Math.min(y0, y - r); y1 = Math.max(y1, y + r);
       }
     }

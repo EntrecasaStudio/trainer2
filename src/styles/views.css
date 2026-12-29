@@ -190,7 +190,7 @@ button.home-day-card-body { cursor: pointer; }
 
 
 /* Home search results */
-.home-accesos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-sm); margin-bottom: var(--space-md); }
+.home-accesos { display: grid; gap: var(--space-sm); margin-bottom: var(--space-md); }
 .home-acceso {
   display: flex;
   align-items: center;
@@ -306,7 +306,7 @@ button.home-day-card-body { cursor: pointer; }
   gap: 2px;
   min-height: 48px;
   padding: 0;
-  border: 1.5px solid transparent;
+  border: 1px solid transparent;
   border-radius: 10px;
   background: none;
   color: var(--color-text-muted);
@@ -317,12 +317,12 @@ button.home-day-card-body { cursor: pointer; }
 }
 button.dia:active { transform: scale(0.94); }
 .dia-num { font-size: 0.95rem; line-height: 1.1; font-weight: var(--fw-semibold); font-variant-numeric: tabular-nums; }
-.dia-tipo { display: inline-flex; align-items: center; gap: 1px; min-height: 11px; font-size: 10px; line-height: 1.1; font-weight: var(--fw-bold); }
+.dia-tipo { display: inline-flex; align-items: center; gap: 1px; min-height: 11px; font-size: 10px; line-height: 1.1; font-weight: var(--fw-regular, 400); }
 
 .dia.dia--pendiente { background: color-mix(in srgb, var(--tipo) 16%, var(--color-surface)); color: var(--color-text); }
-.dia.dia--hecho { background: color-mix(in srgb, var(--tipo) 30%, var(--color-surface)); border: 2px solid var(--tipo); color: var(--color-text); }
+.dia.dia--hecho { background: color-mix(in srgb, var(--tipo) 30%, var(--color-surface)); border: 1px solid var(--tipo); color: var(--color-text); }
 .dia.dia--pendiente .dia-tipo, .dia.dia--hecho .dia-tipo { color: var(--tipo); }
-.dia.dia--salteado { border: 1.5px dashed color-mix(in srgb, var(--tipo) 45%, transparent); }
+.dia.dia--salteado { border: 1px dashed color-mix(in srgb, var(--tipo) 45%, transparent); }
 .dia.dia--salteado .dia-tipo { color: color-mix(in srgb, var(--tipo) 65%, var(--color-text-dim)); }
 
 .dia--hoy .dia-num {
@@ -334,9 +334,8 @@ button.dia:active { transform: scale(0.94); }
   font-weight: var(--fw-bold);
 }
 .dia--otro-mes { opacity: 0.4; }
-.dia--elegido { box-shadow: 0 0 0 2px var(--color-surface), 0 0 0 4px var(--color-text); opacity: 1; }
+.dia--elegido { box-shadow: 0 0 0 2px var(--color-surface), 0 0 0 3px var(--color-text); opacity: 1; }
 
-@media (max-width: 359px) { .home-acceso { padding: 0 12px; gap: 6px; } }
 @media (max-width: 359px) { .calendar .dia-tipo { font-size: 9px; letter-spacing: -0.2px; } }
 
 .cal-leyenda {
@@ -349,10 +348,10 @@ button.dia:active { transform: scale(0.94); }
   color: var(--color-text-muted);
 }
 .cal-leyenda > span { display: inline-flex; align-items: center; gap: 5px; }
-.cal-leyenda b { width: 14px; height: 14px; border-radius: 4px; border: 1.5px solid transparent; }
+.cal-leyenda b { width: 14px; height: 14px; border-radius: 4px; border: 1px solid transparent; }
 .cal-leyenda .dia--pendiente { background: color-mix(in srgb, var(--color-text) 24%, transparent); }
-.cal-leyenda .dia--hecho { background: color-mix(in srgb, var(--color-text) 30%, transparent); border: 2px solid var(--color-text); }
-.cal-leyenda .dia--salteado { border: 1.5px dashed color-mix(in srgb, var(--color-text) 55%, transparent); }
+.cal-leyenda .dia--hecho { background: color-mix(in srgb, var(--color-text) 30%, transparent); border: 1px solid var(--color-text); }
+.cal-leyenda .dia--salteado { border: 1px dashed color-mix(in srgb, var(--color-text) 55%, transparent); }
 
 /* Next workout */
 .next-workout {

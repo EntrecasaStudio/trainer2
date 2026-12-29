@@ -61,11 +61,11 @@ function render(container) {
     <div id="routine-card-container"></div>
     <div id="calendar-container"></div>
     <nav class="home-accesos" aria-label="Accesos rápidos">
-      <button class="home-acceso" data-ir="rutinas">
-        <i class="ph ph-list-bullets" aria-hidden="true"></i><span>Rutinas</span><b id="acceso-rutinas"></b>
-      </button>
       <button class="home-acceso" data-ir="ejercicios">
         <i class="ph ph-barbell" aria-hidden="true"></i><span>Ejercicios</span><b>${EJERCICIOS_CATALOGO.length}</b>
+      </button>
+      <button class="home-acceso" data-ir="rutinas">
+        <i class="ph ph-list-bullets" aria-hidden="true"></i><span>Rutinas</span><b id="acceso-rutinas"></b>
       </button>
     </nav>
     <div id="next-workout-container"></div>
