@@ -303,7 +303,7 @@ button.home-day-card-body { cursor: pointer; }
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
+  gap: 1px;
   min-height: 48px;
   padding: 0;
   border: 1px solid transparent;
@@ -316,7 +316,7 @@ button.home-day-card-body { cursor: pointer; }
   -webkit-tap-highlight-color: transparent;
 }
 button.dia:active { transform: scale(0.94); }
-.dia-num { font-size: 0.95rem; line-height: 1.1; font-weight: var(--fw-semibold); font-variant-numeric: tabular-nums; }
+.dia-num { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; font-size: 0.95rem; line-height: 1; font-weight: var(--fw-semibold); font-variant-numeric: tabular-nums; }
 .dia-tipo { display: inline-flex; align-items: center; gap: 1px; min-height: 11px; font-size: 10px; line-height: 1.1; font-weight: var(--fw-regular, 400); }
 
 .dia.dia--pendiente { background: color-mix(in srgb, var(--tipo) 16%, var(--color-surface)); color: var(--color-text); }
@@ -325,16 +325,13 @@ button.dia:active { transform: scale(0.94); }
 .dia.dia--salteado { border: 1px dashed color-mix(in srgb, var(--tipo) 45%, transparent); }
 .dia.dia--salteado .dia-tipo { color: color-mix(in srgb, var(--tipo) 65%, var(--color-text-dim)); }
 
-.dia--hoy .dia-num {
-  min-width: 24px;
-  padding: 2px 5px;
-  border-radius: 999px;
-  background: var(--color-accent);
-  color: #000;
-  font-weight: var(--fw-bold);
-}
+/* Un solo círculo por mes, alrededor del número: el día elegido. Hoy es el del
+   color de acento, y sin elegir queda sólo el número en ese color. */
+.dia.dia--hoy .dia-num { color: var(--color-accent); font-weight: var(--fw-bold); }
+.dia.dia--elegido .dia-num { background: var(--color-text); color: var(--color-bg, #000); font-weight: var(--fw-bold); }
+.dia.dia--elegido.dia--hoy .dia-num { background: var(--color-accent); color: #000; }
 .dia--otro-mes { opacity: 0.4; }
-.dia--elegido { box-shadow: 0 0 0 2px var(--color-surface), 0 0 0 3px var(--color-text); opacity: 1; }
+.dia--elegido { opacity: 1; }
 
 @media (max-width: 359px) { .calendar .dia-tipo { font-size: 9px; letter-spacing: -0.2px; } }
 
