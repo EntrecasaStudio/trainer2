@@ -1,10 +1,11 @@
-const CACHE = 'trainer2-v2-549';
+const CACHE = 'trainer2-v2-551';
 const PRECACHE = [
   './',
   './index.html',
   './src/main.js',
   './src/store.js',
   './src/seed.js',
+  './src/rutina-version.js',
   './src/router.js',
   './src/ejercicios-catalogo.js',
   './src/equipamiento.js',

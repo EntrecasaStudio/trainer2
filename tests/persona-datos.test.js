@@ -7,7 +7,7 @@ vi.stubGlobal('localStorage', {
   removeItem: k => { delete mem[k]; },
   clear: () => Object.keys(mem).forEach(k => delete mem[k]),
 });
-const { filtrarDe, KEY_PERSONA } = await import('../src/persona-datos.js');
+const { filtrarDe, faltantes, KEY_PERSONA } = await import('../src/persona-datos.js');
 const { store } = await import('../src/store.js');
 const { seedV2 } = await import('../src/seed.js');
 const { habilitarSync } = await import('../src/js/services/sync.js');
@@ -43,4 +43,16 @@ describe('una persona por cuenta', () => {
       expect(Object.keys(store.getObj(store.KEYS.overrides))).toEqual([persona]);
     });
   }
+
+  it('faltantes avisa si algo de la nube no llegó al teléfono', () => {
+    const nube = {
+      gym_rutinas: [{ id: '1', nombre: 'A', lugar: 'CASA', usuario: 'Nat', userModified: true }, { id: '2', nombre: 'B', usuario: 'Lean' }],
+      gym_sesiones: [{ id: 's', usuario: 'Nat', fecha: '2026-12-28' }],
+      gym_ejercicio_progresion: { Remo: { Nat: {} }, Curl: { Lean: {} } },
+      gym_day_overrides: { Nat: { '2027-01-01': {} } },
+    };
+    expect(faltantes(nube, structuredClone(nube), 'Nat')).toEqual([]);
+    const fabrica = { gym_rutinas: [{ id: '1', nombre: 'A', lugar: 'CASA', usuario: 'Nat' }] };
+    expect(faltantes(nube, fabrica, 'Nat')).toHaveLength(4);
+  });
 });

@@ -9,11 +9,13 @@
 //   - no existe            → cuenta nueva: se pregunta de quién es y se copia
 //                            lo de esa persona desde este teléfono.
 import { getDb } from './firebase.js';
-import { fs, SYNC_KEYS, habilitarSync, clearSyncState, downloadAllData } from './sync.js';
-import { KEY_PERSONA, personaDeCuenta, filtrarDe } from '../../persona-datos.js';
+import { fs, SYNC_KEYS, habilitarSync, clearSyncState, downloadAllData, subirPendientes } from './sync.js';
+import { KEY_PERSONA, personaDeCuenta, filtrarDe, faltantes, iguales } from '../../persona-datos.js';
 
 const KEY_UID = 'gym_uid';
 const KEY_ACTIVO = 'gym_active_user';
+const KEY_COPIA = 'gym_copia_lista';
+const COPIA_VALE_MS = 60 * 60 * 1000;
 const KEY_SELLOS = 'gym_day_overrides_ts';
 
 const leer = (k) => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch { return null; } };
@@ -86,12 +88,47 @@ export async function prepararCuenta(user) {
 export function resumenDe(persona) {
   const de = (k) => filtrarDe(k, leer(k) || [], persona);
   const sesiones = de('gym_sesiones');
+  const hoy = new Date().toLocaleDateString('en-CA');
   const ultima = sesiones.map(s => s.fecha || '').sort().pop() || null;
-  return { rutinas: de('gym_rutinas').length, sesiones: sesiones.length, ultima };
+  const rutinas = de('gym_rutinas');
+  return {
+    rutinas: rutinas.length, editadas: rutinas.filter(r => r.userModified).length, sesiones: sesiones.length, ultima,
+    pesos: Object.keys(filtrarDe('gym_ejercicio_progresion', leer('gym_ejercicio_progresion') || {}, persona)).length,
+    dias: Object.keys(leer('gym_day_overrides')?.[persona] || {}).filter(f => f >= hoy).length,
+  };
+}
+
+/**
+ * Deja este teléfono con lo último de la cuenta compartida, y lo comprueba
+ * contra el servidor. Sin esto no se puede copiar: un teléfono que nunca bajó
+ * la compartida sólo tiene las rutinas de fábrica, y se copiarían esas.
+ */
+export async function prepararCopia(user, persona) {
+  localStorage.removeItem(KEY_COPIA);
+  await subirPendientes();
+  if (!await downloadAllData()) throw new Error('No se pudo bajar lo último');
+  const snap = await leerRemoto(user.uid);
+  if (!snap.exists()) throw new Error('La cuenta compartida no tiene datos');
+  const data = snap.data(), nube = {}, local = {};
+  for (const [key, campo] of Object.entries(SYNC_KEYS)) { nube[key] = data[campo]; local[key] = leer(key); }
+  if (nube.gym_day_overrides) nube.gym_day_overrides = { ...nube.gym_day_overrides, _sellos: undefined };
+  const faltan = faltantes(nube, local, persona);
+  if (faltan.length) {
+    console.warn('[cuenta] falta bajar:', faltan);
+    throw new Error(`Faltan bajar ${faltan.length} datos (${faltan.slice(0, 2).join(', ')})`);
+  }
+  escribir(KEY_COPIA, { persona, cuando: Date.now() });
+}
+
+/** De quién es la copia que quedó lista, o null si hay que prepararla. */
+export function copiaLista() {
+  const c = leer(KEY_COPIA);
+  return c && Date.now() - c.cuando < COPIA_VALE_MS ? c.persona : null;
 }
 
 /** Copia lo de `persona` a la cuenta nueva. Sólo toca lo local si verificó. */
 export async function crearCuentaPropia(user, persona) {
+  if (copiaLista() !== persona) throw new Error('Primero hay que bajar lo último de la cuenta compartida');
   const datos = {};
   for (const [key, campo] of Object.entries(SYNC_KEYS)) {
     const v = leer(key);
@@ -109,12 +146,12 @@ export async function crearCuentaPropia(user, persona) {
       profile: { nombre: user.displayName || '', email: user.email || '', photoURL: user.photoURL || '' },
     }));
     const guardado = (await leerRemoto(user.uid)).data() || {};
-    for (const campo of ['rutinas', 'sesiones']) {
-      if ((guardado[campo] || []).length !== (datos[campo] || []).length) {
-        throw new Error('La copia quedó incompleta');
-      }
+    // Todo, no sólo cuántas: pesos, calendario, lugares y ejercicios propios.
+    for (const campo of Object.keys(datos)) {
+      if (!iguales(guardado[campo], datos[campo])) throw new Error(`La copia quedó incompleta (${campo})`);
     }
   }
+  localStorage.removeItem(KEY_COPIA);
   clearSyncState();
   return prepararCuenta(user);
 }

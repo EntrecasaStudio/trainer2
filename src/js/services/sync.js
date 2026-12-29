@@ -7,6 +7,7 @@
  */
 import { getDb, getCurrentUser } from './firebase.js';
 import { soloMio } from '../../persona-datos.js';
+import { reemplaza, yaBajo } from '../../rutina-version.js';
 
 const CDN = 'https://www.gstatic.com/firebasejs/10.8.0';
 let _firestoreMod = null;
@@ -366,7 +367,7 @@ export async function uploadAllData() {
 
 // ── Item-level merge for arrays ─────────
 
-function mergeArraysById(localArr, remoteArr, key) {
+export function mergeArraysById(localArr, remoteArr, key) {
   if (!Array.isArray(localArr) || !Array.isArray(remoteArr)) return remoteArr;
 
   const localMap = new Map(localArr.map(item => [item.id, item]));
@@ -380,9 +381,7 @@ function mergeArraysById(localArr, remoteArr, key) {
     if (!remoteItem) {
       merged.set(id, localItem);
     } else {
-      const localTs = localItem.updatedAt || localItem.deletedAt || localItem.creada || '';
-      const remoteTs = remoteItem.updatedAt || remoteItem.deletedAt || remoteItem.creada || '';
-      if (localTs > remoteTs) merged.set(id, localItem);
+      if (reemplaza(localItem, remoteItem)) merged.set(id, localItem);
     }
   }
 
@@ -397,9 +396,7 @@ function mergeArraysById(localArr, remoteArr, key) {
       if (!group) {
         groups.set(dedupKey, { winner: r, loserIds: [] });
       } else {
-        const existTs = group.winner.updatedAt || '';
-        const curTs = r.updatedAt || '';
-        if (curTs > existTs) {
+        if (reemplaza(r, group.winner)) {
           group.loserIds.push(group.winner.id);
           group.winner = r;
         } else {
@@ -587,6 +584,7 @@ export async function downloadAllData(yaReintento = false) {
           const localArr = localRaw ? JSON.parse(localRaw) : [];
           const merged = soloMio(key, mergeArraysById(localArr, data[field], key));
           localStorage.setItem(key, JSON.stringify(merged));
+          if (key === 'gym_rutinas') yaBajo();
           console.log(`[sync] merged ${key}: local ${localArr.length} + remote ${data[field].length} → ${merged.length}`);
         } else if (key === CLAVE_OVERRIDES) {
           localStorage.setItem(key, bajarOverrides(data[field]));
@@ -686,6 +684,7 @@ export async function startRealtimeSync(onUpdate) {
           const localArr = localRaw ? JSON.parse(localRaw) : [];
           const merged = soloMio(key, mergeArraysById(localArr, data[field], key));
           const mergedJSON = JSON.stringify(merged);
+          if (key === 'gym_rutinas') yaBajo();
           if (mergedJSON !== localRaw) {
             localStorage.setItem(key, mergedJSON);
             changed = true;

@@ -3,11 +3,9 @@
 import { store } from '../../store.js';
 import { openModal, closeModal } from './modal.js';
 import { showToast } from './toast.js';
-import { PERSONAS } from '../../persona-datos.js';
 import { formatDateLong } from '../../utils/format.js';
 import { loginWithGoogle, logout, getCurrentUser } from '../services/firebase.js';
-import { downloadAllData } from '../services/sync.js';
-import { crearCuentaPropia, resumenDe } from '../services/cuenta.js';
+import { crearCuentaPropia, prepararCopia, copiaLista, resumenDe } from '../services/cuenta.js';
 
 function explicar(e) {
   return e?.code === 'permission-denied'
@@ -17,19 +15,33 @@ function explicar(e) {
 
 function textoResumen(p) {
   const r = resumenDe(p);
-  return `${r.rutinas} rutinas · ${r.sesiones} entrenamientos${r.ultima ? ` · último ${formatDateLong(r.ultima)}` : ''}`;
+  return `${r.rutinas} rutinas (${r.editadas} editadas) · ${r.sesiones} entrenamientos${r.ultima ? `, último ${formatDateLong(r.ultima)}` : ''} · pesos de ${r.pesos} ejercicios · ${r.dias} días en el calendario`;
 }
 
 /** Cuenta sin datos: de quién es. `alListo` corre cuando quedó copiada. */
 export function pedirPersona(user, alListo) {
-  const activo = store.getActiveUser();
-  const orden = [activo, ...PERSONAS.filter(p => p !== activo)];
+  const persona = copiaLista();
+  if (!persona) {
+    openModal('Cuenta nueva', `
+      <p class="cuenta-texto"><b>${user.email || ''}</b> todavía no tiene datos.</p>
+      <p class="cuenta-texto">Para traerlos, entrá primero con la cuenta compartida y tocá Usuario → Pasar a mi cuenta de Google.</p>
+      <button class="btn btn-primary cuenta-boton" id="cuenta-salir">Entrar con la compartida</button>`, {
+      onClose: () => logout(),
+      onMount(body) {
+        body.querySelector('#cuenta-salir').addEventListener('click', async () => {
+          closeModal(true);
+          try { await loginWithGoogle(); } catch { await logout(); }
+        });
+      },
+    });
+    return;
+  }
   let copiando = false;
   openModal('Cuenta nueva', `
-    <p class="cuenta-texto"><b>${user.email || ''}</b> todavía no tiene datos. ¿De quién es? Se copia sólo lo de esa persona desde este teléfono.</p>
+    <p class="cuenta-texto"><b>${user.email || ''}</b> todavía no tiene datos. Se copia lo de ${persona}, recién bajado de la compartida.</p>
     <div class="cuenta-opciones">
-      ${orden.map(p => `
-        <button class="cuenta-opcion" data-persona="${p}"><b>${p}</b><span>${textoResumen(p)}</span></button>`).join('')}
+      ${[persona].map(p => `
+        <button class="cuenta-opcion" data-persona="${p}"><b>Copiar lo de ${p}</b><span>${textoResumen(p)}</span></button>`).join('')}
     </div>
     <p class="cuenta-texto" id="cuenta-aviso" role="status"></p>
     <button class="ajustes-link" id="cuenta-salir">Me equivoqué de cuenta</button>`, {
@@ -80,11 +92,12 @@ export function pasarACuentaPropia(persona) {
           if (e.code !== 'auth/popup-closed-by-user' && e.code !== 'auth/cancelled-popup-request') aviso.textContent = explicar(e);
         }
       });
-      if (await downloadAllData()) {
+      try {
+        await prepararCopia(getCurrentUser(), persona);
         aviso.textContent = textoResumen(persona);
         boton.disabled = false;
-      } else {
-        aviso.textContent = 'No se pudo bajar lo último. Revisá la conexión y volvé a abrir esto.';
+      } catch (e) {
+        aviso.textContent = `${explicar(e)} Revisá la conexión y volvé a abrir esto.`;
       }
     },
   });
