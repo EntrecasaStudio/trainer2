@@ -736,7 +736,7 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-.ejercicio-row:active { background: var(--color-border); }
+.ejercicio-row:active { background: var(--color-border); --fondo: var(--color-border); }
 
 .ejercicio-row-main {
   display: flex;
@@ -948,7 +948,6 @@
   width: 40px;
   height: 40px;
   border-radius: var(--radius-md);
-  background: var(--color-bg);
   flex-shrink: 0;
 }
 
@@ -1016,9 +1015,6 @@
   height: 270px;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  background: var(--color-bg);
-  border-radius: var(--radius-lg);
-  padding: var(--space-sm);
 }
 .ejercicio-figura .figura { width: auto; aspect-ratio: 1; min-width: 0; }
 
@@ -1037,20 +1033,21 @@
   flex: 0 0 auto;
   width: 52px;
   height: 52px;
-  padding: 2px;
+  padding: 0;
   border: 0;
-  border-radius: var(--radius-md);
-  background: var(--color-bg);
+  background: none;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
 .mini-figura.exercise-figura {
   position: absolute;
-  top: 12px;
-  left: 12px;
-  width: 76px;
-  height: 76px;
+  inset: 0 auto 0 8px;        /* centrada en el alto de la tarjeta */
+  margin: auto 0;
+  width: 80px;
+  height: 80px;
 }
+/* Desplegada, la tarjeta sigue con las series: ahí se centra en la cabecera. */
+.exercise-card.expanded .exercise-figura { bottom: auto; margin: 0; top: 18px; }
 .exercise-row .mini-figura { margin-right: var(--space-sm); }
 .exercise-card.con-figura .exercise-card-header { padding-left: 88px; }
 .exercise-card.con-figura .exercise-summary { padding-left: 88px; gap: var(--space-sm); }
@@ -1060,7 +1057,12 @@
 /* Igual que .muscle-silhouette: línea fina, sin relleno, y sólo el músculo que
    trabaja en color. Los rellenos son del color del fondo: no se ven, pero tapan
    lo que queda detrás (un brazo delante del torso). */
-.figura { --fondo: #000; --linea: 0.9; }
+.figura { --linea: 0.9; }
+/* Sin recuadro propio, el relleno que tapa es el de la tarjeta que la contiene.
+   Una tarjeta de otro color tiene que decir cuál con --fondo. */
+:root { --fondo: var(--color-surface); }
+.ejercicio-row { --fondo: var(--color-surface-alt); }
+.exercise-card.all-done { --fondo: color-mix(in srgb, #4ade80 5%, var(--color-surface)); }
 .mini-figura .figura { --trazo: #C3C7CC; --linea: 1.7; }
 .figura > * { fill: none; stroke-linejoin: round; stroke-linecap: round; stroke-width: var(--linea); }
 .figura .fig-cuerpo { fill: var(--fondo); }

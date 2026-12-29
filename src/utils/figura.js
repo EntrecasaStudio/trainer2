@@ -553,8 +553,7 @@ function vista(anim) {
     }
   }
   const lado = Math.max(x1 - x0, y1 - y0, 120) + 10;
-  const v = [(x0 + x1) / 2 - lado / 2, y1 + 5 - lado, lado, lado].map(r1);
-  if (anim.sinPiso) v[1] = r1((y0 + y1) / 2 - lado / 2);
+  const v = [(x0 + x1) / 2 - lado / 2, (y0 + y1) / 2 - lado / 2, lado, lado].map(r1);
   vistas.set(anim.poses, v);
   return v;
 }
