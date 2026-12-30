@@ -108,6 +108,20 @@ const BURPEE_ATRAS = { toe: 8, n: { p: [118, 177.5] } };
 // Los pies en el aire, con la cadera alta para que las rodillas pasen sin rozar.
 const SALTO_ATRAS = { hip: [72, 126], t: 82, ln: { p: [48, 163], fa: 40 }, n: { p: [118, 177.5] } };
 
+// Brazos que se abren a los costados, vistos de perfil y un poco en diagonal: el
+// de adelante viene hacia quien mira y el de atrás asoma por encima de la espalda.
+// `al` es cuánto se abrieron (0 cuelgan, 90 en cruz); el codo va apenas flexionado.
+const abiertos = (al) => {
+  const hueso = (g, lado) => {
+    const c = Math.cos(g * Math.PI / 180), q = Math.sin(g * Math.PI / 180) * lado;
+    const x = 0.55 * q, y = c + 0.44 * q;
+    return [Math.atan2(x, y) * 180 / Math.PI, Math.hypot(x, y)];
+  };
+  const brazo = (lado) => { const [a1, k] = hueso(al, lado), [a2, k2] = hueso(al * 0.88, lado); return { a: [a1, a2], k, k2 }; };
+  return { n: brazo(1), f: brazo(-1) };
+};
+const pajaro = (al) => bisagra({ hip: [70, 114], t: 86, cab: -14, ...abiertos(al) });
+
 export const MOVIMIENTOS = {
   // ── Piernas: sentadillas ──
   sentadilla: { poses: [parado({ n: GOBLET }), abajo({ n: GOBLET })] },
@@ -245,7 +259,7 @@ export const MOVIMIENTOS = {
   vuelos: { frente: true, poses: [frente(), frente({ br: [25, 2, 49, 4] })] },
   vuelosEquilibrio: { frente: true, poses: [{ c: [98, 104], br: COLGADOS, pi: [14, 132, 6, 146], piL: [7, 140, 7, 175] }, { c: [98, 104], br: [25, 2, 49, 4], pi: [14, 132, 6, 146], piL: [7, 140, 7, 175] }] },
   vueloInclinado: { frente: true, elementos: [['poste', 'manoF', 16]], poses: [frente({ inc: 20, br: [2, 27, 2, 52], brL: [14, -20, 10, -44] }), frente({ inc: 20, br: [25, 6, 49, 8], brL: [14, -20, 10, -44] })] },
-  pajaros: { frente: true, espalda: true, poses: [{ c: [100, 97], tl: -24, br: [-1, 23, -5, 45], pi: [13, 138, 11, 175] }, { c: [100, 97], tl: -24, br: [23, -5, 45, -13], pi: [13, 138, 11, 175] }] },
+  pajaros: { ciclo: true, ms: 3200, tramos: [[1, 'empuja'], [1, 'sube'], [1.2, 'cae'], [1.2, 'frena']], poses: [pajaro(0), pajaro(48), pajaro(92), pajaro(48)] },
   cruceInverso: { frente: true, espalda: true, elementos: [['cable', [10, 48], 'manoN'], ['cable', [190, 48], 'manoF']], poses: [frente({ br: [4, 8, -30, 0] }), frente({ br: [25, 0, 49, -2] })] },
   elevacionFrontal: { poses: [parado({ n: { a: [6, 8] } }), parado({ n: { a: [88, 90] } })] },
   encogimiento: { frente: true, poses: [frente(), frente({ enc: 9 })] },

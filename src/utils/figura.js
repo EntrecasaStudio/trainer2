@@ -316,8 +316,7 @@ const espejar = (medio) => [...medio, ...medio.slice(1, -1).reverse().map(([x, u
  * Pose de frente. Las medidas son hacia AFUERA (x positivo = se aleja del
  * centro), así una pose simétrica se escribe una sola vez:
  *   c:[x,y]    centro de la cadera
- *   tl, inc    largo visible del torso (se acorta al inclinarse) y ladeo; `tl`
- *              negativo: volcado hacia quien mira, se ve la espalda desde arriba
+ *   tl, inc    largo visible del torso (se acorta al inclinarse) y ladeo
  *   br:[cx,cy,mx,my]   codo y mano respecto del hombro
  *   pi:[rx,ry,tx,ty]   rodilla y tobillo respecto de (100, 0) del lienzo
  *   brL / piL  el otro lado, si es distinto · rot  gira toda la figura
@@ -336,14 +335,12 @@ function poseFrente(P, espalda) {
   // Los hombros suben solos (encogimiento) sin arrastrar la cintura.
   const H = (x, u) => { const q = T(x, u); return [q[0], q[1] - enc * suave((u - 0.6) / 0.3) * suave((Math.abs(x) - 2) / 8)]; };
   const pt = {};
-  const volcado = tl < 0, cuerpoPiernas = [];
   const cuerpo = [], piernas = [], torso = [], brazos = [], sobreBrazos = [];
   const G = (pts) => pts.map(giro);
 
   // Cabeza: mide lo mismo aunque el torso se vea más corto por la inclinación.
   const base = T(0, 1.13), hc = P.cabY || 0;
-  const ky = volcado ? -0.9 : 1;
-  const C = ([x, y]) => [base[0] + x * Math.cos(inc) + y * Math.sin(inc), base[1] - y * ky * Math.cos(inc) + x * Math.sin(inc) + hc];
+  const C = ([x, y]) => [base[0] + x * Math.cos(inc) + y * Math.sin(inc), base[1] - y * Math.cos(inc) + x * Math.sin(inc) + hc];
   cuerpo.push(G(espejar(FRENTE.torso).map(([x, u]) => H(x, u))));
   cuerpo.push(G([[-4, -3], [-3.4, 3], [3.4, 3], [4, -3]].map(C)), G(espejar(FRENTE.cabeza).map(C)));
   const M = espalda ? ATRAS : ADELANTE;
@@ -352,8 +349,7 @@ function poseFrente(P, espalda) {
     const pi = (s < 0 && P.piL) || P.pi, br = (s < 0 && P.brL) || P.br;
     const cad = T(7 * s, -0.02), rod = [100 + pi[0] * s, pi[1]], tob = [100 + pi[2] * s, pi[3]];
     const seg = (a, b, pts, minimo = 0) => { const [d, l] = eje(a, b); return G(pts.map(([u, v]) => sobre(a, u * Math.max(l, minimo), v * -s, d))); };
-    const cp = volcado ? cuerpoPiernas : cuerpo;
-    cp.push(seg(cad, rod, FRENTE.muslo, 8), seg(rod, tob, FRENTE.pierna, 8));
+    cuerpo.push(seg(cad, rod, FRENTE.muslo, 8), seg(rod, tob, FRENTE.pierna, 8));
     piernas.push(
       ...M.pierna.map(([k, pts]) => musculo(k, seg(rod, tob, pts, 8))),
       ...M.muslo.map(([k, pts]) => musculo(k, seg(cad, rod, pts, 8))));
@@ -361,7 +357,7 @@ function poseFrente(P, espalda) {
     const [dp, lp] = eje(rod, tob), ap = Math.atan2(-dp[0], dp[1]);
     const gp = ap * suave((Math.abs(ap) / D - 30) / 30) * suave((lp - 12) / 10);
     const Z = ([x, y]) => giro([tob[0] + x * s * Math.cos(gp) - (y - 1) * Math.sin(gp), tob[1] + x * s * Math.sin(gp) + (y - 1) * Math.cos(gp)]);
-    cp.push(FRENTE.pie.map(Z));
+    cuerpo.push(FRENTE.pie.map(Z));
     piernas.push(musculo('pie', FRENTE.pie.map(Z)));
 
     torso.push(...M.torso.map(([k, pts]) => musculo(k, G(pts.map(([x, u]) => H(x * s, u))))));
@@ -378,7 +374,7 @@ function poseFrente(P, espalda) {
     pt[s > 0 ? 'tobN' : 'tobF'] = giro(tob);
     pt[s > 0 ? 'rodN' : 'rodF'] = giro(rod);
   }
-  const formas = [...(volcado ? [...capa(cuerpoPiernas, piernas).map(f => ({ ...f, lejos: true })), ...capa(cuerpo, [...torso, ...cara])] : capa(cuerpo, [...piernas, ...torso, ...cara])), ...capa(brazos[0], sobreBrazos[0]), ...capa(brazos[1], sobreBrazos[1])];
+  const formas = [...capa(cuerpo, [...piernas, ...torso, ...cara]), ...capa(brazos[0], sobreBrazos[0]), ...capa(brazos[1], sobreBrazos[1])];
   pt.cadera = [cx, cy]; pt.caderaF = [cx, cy - 4]; pt.nuca = giro(T(0, 1.02)); pt.pecho = giro(T(0, 0.8));
   return { formas, pt };
 }
@@ -573,7 +569,7 @@ export function formasEn(anim, k) {
   const extra = (anim.elementos || []).flatMap(e => elemento(e, pt, anim.frente, k));
   const c = anim.carga ? carga(anim.carga, pt, anim.frente, anim.cargaEn) : [];
   const piso = anim.sinPiso ? [] : [{ t: 'l', k: 'piso', pts: [[-60, PISO + 1], [260, PISO + 1]] }];
-  return [...piso, ...extra, ...formas, ...c];
+  return [...piso, ...extra, ...c.filter(x => x.lejos), ...formas, ...c.filter(x => !x.lejos)];   // la pesa de atrás, detrás del cuerpo
 }
 
 // ── Dibujo ─────────────────────────────────────────────────────────────────
