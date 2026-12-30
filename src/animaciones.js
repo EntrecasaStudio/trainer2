@@ -304,7 +304,7 @@ export const MOVIMIENTOS = {
   planchaLateral: { frente: true, poses: [costado(LADO_ABAJO), costado(LADO_ARRIBA)] },
   planchaEstrella: { frente: true, poses: [costado({ ...LADO_ARRIBA, arriba: [[88, 111], [108, 128]] }), costado({ ...LADO_ARRIBA, arriba: [[64, 94], [64, 67]], pie: [160, 118] })] },
   planchaAlcance: { frente: true, poses: [costado({ ...LADO_ARRIBA, arriba: [[64, 94], [64, 67]] }), costado({ ...LADO_ARRIBA, c: [100, 147], inc: -74, arriba: [[76, 143], [84, 169]] })] },
-  bichoMuerto: { poses: [supino({ n: { a: [180, 180] }, f: { a: [256, 262] }, ln: { a: [94, 96] }, lf: { a: [176, 90] } }), supino({ n: { a: [256, 262] }, f: { a: [180, 180] }, ln: { a: [176, 90] }, lf: { a: [94, 96] } })] },
+  bichoMuerto: { ms: 4000, poses: [supino({ n: { a: [180, 180] }, ln: { a: [176, 90] } }), supino({ n: { a: [254, 260] }, ln: { a: [97, 98] } })] },
   dragon: { puno: true, elementos: [BANCO], poses: [{ hip: [84, 100], t: -140, cab: 50, n: { p: [47, 144] }, ln: { a: [142, 142] } }, { hip: [106, 126], t: -100, cab: 10, n: { p: [47, 144] }, ln: { a: [102, 102] } }] },
   hollow: { poses: [supino({ hip: [100, 171], t: -76, arc: 3, cab: 14, n: { a: [256, 252] }, ln: { a: [104, 104] } }), supino({ hip: [100, 171], t: -70, arc: 3, cab: 16, n: { a: [250, 246] }, ln: { a: [110, 110] } })] },
   hollowPress: { poses: [supino({ hip: [100, 171], t: -76, arc: 3, cab: 14, n: { p: [66, 140] }, ln: { a: [104, 104] } }), supino({ hip: [100, 171], t: -76, arc: 3, cab: 14, n: { p: [62, 106] }, ln: { a: [104, 104] } })] },

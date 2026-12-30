@@ -116,8 +116,8 @@ export const EJERCICIOS_CATALOGO = [
     grupo: 'Core', tipo: 'funcional', usaPeso: false,
     equipo: [],
     musculos: 'Recto abdominal, Transverso abdominal, Oblicuos',
-    tags: 'Dead bug',
-    descripcion: 'Acostado boca arriba, brazos extendidos al techo y rodillas a 90°. Simultáneamente bajá el brazo derecho al suelo y extendé la pierna izquierda sin tocar el piso. Volvé y alternás. Lumbar pegada al suelo en todo momento. (Dead Bug)'
+    tags: 'Bilateral dead bug, Double leg dead bug, Dead bug',
+    descripcion: 'Acostado boca arriba, los dos brazos extendidos al techo y las dos rodillas a 90°. Llevá los dos brazos hacia atrás y estirá las dos piernas al mismo tiempo, sin que toquen el piso. Volvé con todo junto. La lumbar va pegada al suelo en todo momento: con las dos piernas a la vez tira más que alternando, así que si se despega, bajá menos las piernas. (Bilateral Dead Bug)'
   },
   {
     nombre: 'Dragonfly',
