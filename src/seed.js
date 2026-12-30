@@ -2654,6 +2654,11 @@ function migrateRockoAjustes() {
     // El empuje de cadera en cajón es incómodo de armar: se hace desde el piso,
     // con mancuerna o kettlebell sobre la cadera.
     ['Nat', 'Pull B', 0, 1, 'Empuje de cadera en cajon', 'Empuje de cadera en piso con peso', { reps: '12' }],
+    // Pull C, circuito 3 de Lean: los dos de banda pasan a polea. Los otros curls
+    // de polea están en las vecinas (alto en Press C, bayesiano en Pull A,
+    // martillo con cuerda en Pull B). El Pallof ya se trabaja en el C1.
+    ['Lean', 'Pull C', 2, 0, 'Bíceps curl con banda', 'Bíceps curl en polea baja', { reps: '12' }],
+    ['Lean', 'Pull C', 2, 2, 'Pallof press', 'Crunch en polea', { reps: '12' }],
   ];
   try {
     const rutinas = store.getAll(store.KEYS.rutinas);
