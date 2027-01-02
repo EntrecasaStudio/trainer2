@@ -171,6 +171,11 @@ if (typeof window !== 'undefined') {
   window.addEventListener('offline', () => _setSyncStatus('offline'));
 }
 
+// Lo que se fusiona ítem por ítem se puede volver a subir sin pisar nada.
+export function marcarFusionables() {
+  for (const key of MERGEABLE_KEYS) _dirtyKeys.add(key);
+}
+
 export async function subirPendientes() {
   await _flushOfflineQueue();
   if (navigator.onLine && _dirtyKeys.size === 0 && _syncStatus === 'pending') _setSyncStatus('synced');

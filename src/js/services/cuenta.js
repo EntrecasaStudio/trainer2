@@ -9,7 +9,7 @@
 //   - no existe            → cuenta nueva: se pregunta de quién es y se copia
 //                            lo de esa persona desde este teléfono.
 import { getDb } from './firebase.js';
-import { fs, SYNC_KEYS, habilitarSync, clearSyncState, downloadAllData, subirPendientes } from './sync.js';
+import { fs, SYNC_KEYS, habilitarSync, clearSyncState, downloadAllData, subirPendientes, marcarFusionables } from './sync.js';
 import { KEY_PERSONA, personaDeCuenta, filtrarDe, faltantes, iguales } from '../../persona-datos.js';
 
 const KEY_UID = 'gym_uid';
@@ -75,6 +75,8 @@ export async function prepararCuenta(user) {
 
   if (persona && !faltaPasarse) {
     fijar(uid, persona);
+    // Lo que se anotó en este aparato después de copiar la cuenta sólo está acá.
+    if (otraCuenta) marcarFusionables();
   } else {
     if (otraCuenta) for (const key of Object.keys(SYNC_KEYS)) localStorage.removeItem(key);
     localStorage.removeItem(KEY_PERSONA);
