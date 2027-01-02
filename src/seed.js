@@ -2272,19 +2272,10 @@ function ensureCalendarOverrides() {
 
   const rutinaById = new Map(rutinas.map(r => [r.id, r]));
 
-  // Remove SPORT_FITNESS overrides from May 11+ (all training is CASA/RIO now)
-  for (const usuario of ['Lean', 'Nat']) {
-    if (!overrides[usuario]) continue;
-    for (const date of Object.keys(overrides[usuario])) {
-      if (date < '2026-05-11') continue;
-      const ov = overrides[usuario][date];
-      if (!ov?.rutinaId) continue;
-      if (!ov.lugar || ov.lugar === 'SPORT_FITNESS') {
-        delete overrides[usuario][date];
-        changed = true;
-      }
-    }
-  }
+  // Acá había una limpieza que borraba en cada arranque todo día de Sport
+  // posterior al 11 de mayo de 2026 ("ahora se entrena sólo en Casa y Río"). Ya
+  // cumplió: lo único que borraba era lo que se asignaba a mano, y el cronograma
+  // de abajo tapaba el hueco con una rutina de Casa.
 
   const sesionByKey = new Map();
   for (const s of sesiones) {
@@ -2657,6 +2648,11 @@ function migrateRockoAjustes() {
     // El empuje de cadera en cajón es incómodo de armar: se hace desde el piso,
     // con mancuerna o kettlebell sobre la cadera.
     ['Nat', 'Pull B', 0, 1, 'Empuje de cadera en cajon', 'Empuje de cadera en piso con peso', { reps: '12' }],
+    // Pull C, circuito 3 de Lean: los dos de banda pasan a polea. Los otros curls
+    // de polea están en las vecinas (alto en Press C, bayesiano en Pull A,
+    // martillo con cuerda en Pull B). El Pallof ya se trabaja en el C1.
+    ['Lean', 'Pull C', 2, 0, 'Bíceps curl con banda', 'Bíceps curl en polea baja', { reps: '12' }],
+    ['Lean', 'Pull C', 2, 2, 'Pallof press', 'Crunch en polea', { reps: '12' }],
   ];
   try {
     const rutinas = store.getAll(store.KEYS.rutinas);

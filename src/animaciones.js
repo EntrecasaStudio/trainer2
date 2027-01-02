@@ -108,6 +108,20 @@ const BURPEE_ATRAS = { toe: 8, n: { p: [118, 177.5] } };
 // Los pies en el aire, con la cadera alta para que las rodillas pasen sin rozar.
 const SALTO_ATRAS = { hip: [72, 126], t: 82, ln: { p: [48, 163], fa: 40 }, n: { p: [118, 177.5] } };
 
+// Brazos que se abren a los costados, vistos de perfil y un poco en diagonal: el
+// de adelante viene hacia quien mira y el de atrás asoma por encima de la espalda.
+// `al` es cuánto se abrieron (0 cuelgan, 90 en cruz); el codo va apenas flexionado.
+const abiertos = (al) => {
+  const hueso = (g, lado) => {
+    const c = Math.cos(g * Math.PI / 180), q = Math.sin(g * Math.PI / 180) * lado;
+    const x = 0.55 * q, y = c + 0.44 * q;
+    return [Math.atan2(x, y) * 180 / Math.PI, Math.hypot(x, y)];
+  };
+  const brazo = (lado) => { const [a1, k] = hueso(al, lado), [a2, k2] = hueso(al * 0.88, lado); return { a: [a1, a2], k, k2 }; };
+  return { n: brazo(1), f: brazo(-1) };
+};
+const pajaro = (al) => bisagra({ hip: [70, 114], t: 86, cab: -14, ...abiertos(al) });
+
 export const MOVIMIENTOS = {
   // ── Piernas: sentadillas ──
   sentadilla: { poses: [parado({ n: GOBLET }), abajo({ n: GOBLET })] },
@@ -228,7 +242,7 @@ export const MOVIMIENTOS = {
   jalon: { elementos: [ASIENTO, ['cable', [100, 4], 'manoN']], poses: [sentado({ n: { a: [168, 172] } }), sentado({ t: -12, n: { p: [92, 88] } })] },
   remoPolea: { elementos: [ASIENTO, ['cable', [186, 118], 'manoN'], ['tabla', [148, 144], [148, 178]]], poses: [sentado({ t: 10, ln: { p: [142, 160], fa: -70 }, n: { a: [72, 76] } }), sentado({ t: -4, ln: { p: [142, 160], fa: -70 }, n: { a: [-34, 72] } })] },
   remoPoleaAlto: { frente: true, espalda: true, elementos: [['cable', [100, 70], 'manoN'], ['cable', [100, 70], 'manoF']], poses: [frente({ br: [6, 3, -5, -1] }), frente({ br: [27, 3, 17, 5] })] },
-  remoApoyo: { elementos: [ASIENTO, ['tabla', [98, 88], [98, 128]], ['linea', [98, 128], [110, 180]], ['palanca', [160, 30], 'manoN']], poses: [sentado({ n: { a: [76, 80] } }), sentado({ n: { a: [-40, 80] } })] },
+  remoApoyo: { puno: true, elementos: [['tabla', [90, 117], [124, 96]], ['linea', [106, 108], [106, 180]], ['tabla', [22, 172], [56, 180]], ['barraT', [30, 177], 'manoN', 48]], poses: [{ hip: [78, 110], t: 58, cab: -6, n: { p: [120, 138] }, ln: { p: [41, 170], fa: 12 } }, { hip: [78, 110], t: 58, cab: -6, n: { p: [111, 121] }, ln: { p: [41, 170], fa: 12 } }] },
   remoInclinado: { poses: [bisagra({ hip: [72, 116], t: 62 }), bisagra({ hip: [72, 116], t: 62, n: { a: [-58, 24] } })] },
   remoUnBrazo: { poses: [bisagra({ hip: [74, 116], t: 66, lf: { p: [62, 174], fa: 30 }, f: { p: [130, 140] } }), bisagra({ hip: [74, 116], t: 66, lf: { p: [62, 174], fa: 30 }, n: { a: [-62, 24] }, f: { p: [130, 140] } })] },
   remoBancoInclinado: { elementos: [['tabla', [70, 150], [128, 92]], ['linea', [100, 122], [100, 180]]], poses: [{ hip: [72, 134], t: 48, n: { a: [0, 0] }, ln: { p: [46, 173], fa: 40 } }, { hip: [72, 134], t: 48, n: { a: [-58, 20] }, ln: { p: [46, 173], fa: 40 } }] },
@@ -245,7 +259,7 @@ export const MOVIMIENTOS = {
   vuelos: { frente: true, poses: [frente(), frente({ br: [25, 2, 49, 4] })] },
   vuelosEquilibrio: { frente: true, poses: [{ c: [98, 104], br: COLGADOS, pi: [14, 132, 6, 146], piL: [7, 140, 7, 175] }, { c: [98, 104], br: [25, 2, 49, 4], pi: [14, 132, 6, 146], piL: [7, 140, 7, 175] }] },
   vueloInclinado: { frente: true, elementos: [['poste', 'manoF', 16]], poses: [frente({ inc: 20, br: [2, 27, 2, 52], brL: [14, -20, 10, -44] }), frente({ inc: 20, br: [25, 6, 49, 8], brL: [14, -20, 10, -44] })] },
-  pajaros: { frente: true, espalda: true, poses: [{ c: [100, 100], tl: 22, br: [2, 24, -2, 46], pi: PIERNAS }, { c: [100, 100], tl: 22, br: [25, 0, 48, -4], pi: PIERNAS }] },
+  pajaros: { ciclo: true, ms: 3200, tramos: [[1, 'empuja'], [1, 'sube'], [1.2, 'cae'], [1.2, 'frena']], poses: [pajaro(0), pajaro(48), pajaro(92), pajaro(48)] },
   cruceInverso: { frente: true, espalda: true, elementos: [['cable', [10, 48], 'manoN'], ['cable', [190, 48], 'manoF']], poses: [frente({ br: [4, 8, -30, 0] }), frente({ br: [25, 0, 49, -2] })] },
   elevacionFrontal: { poses: [parado({ n: { a: [6, 8] } }), parado({ n: { a: [88, 90] } })] },
   encogimiento: { frente: true, poses: [frente(), frente({ enc: 9 })] },
@@ -290,7 +304,7 @@ export const MOVIMIENTOS = {
   planchaLateral: { frente: true, poses: [costado(LADO_ABAJO), costado(LADO_ARRIBA)] },
   planchaEstrella: { frente: true, poses: [costado({ ...LADO_ARRIBA, arriba: [[88, 111], [108, 128]] }), costado({ ...LADO_ARRIBA, arriba: [[64, 94], [64, 67]], pie: [160, 118] })] },
   planchaAlcance: { frente: true, poses: [costado({ ...LADO_ARRIBA, arriba: [[64, 94], [64, 67]] }), costado({ ...LADO_ARRIBA, c: [100, 147], inc: -74, arriba: [[76, 143], [84, 169]] })] },
-  bichoMuerto: { poses: [supino({ n: { a: [180, 180] }, f: { a: [256, 262] }, ln: { a: [94, 96] }, lf: { a: [176, 90] } }), supino({ n: { a: [256, 262] }, f: { a: [180, 180] }, ln: { a: [176, 90] }, lf: { a: [94, 96] } })] },
+  bichoMuerto: { ms: 4000, poses: [supino({ n: { a: [180, 180] }, ln: { a: [176, 90] } }), supino({ n: { a: [254, 260] }, ln: { a: [97, 98] } })] },
   dragon: { puno: true, elementos: [BANCO], poses: [{ hip: [84, 100], t: -140, cab: 50, n: { p: [47, 144] }, ln: { a: [142, 142] } }, { hip: [106, 126], t: -100, cab: 10, n: { p: [47, 144] }, ln: { a: [102, 102] } }] },
   hollow: { poses: [supino({ hip: [100, 171], t: -76, arc: 3, cab: 14, n: { a: [256, 252] }, ln: { a: [104, 104] } }), supino({ hip: [100, 171], t: -70, arc: 3, cab: 16, n: { a: [250, 246] }, ln: { a: [110, 110] } })] },
   hollowPress: { poses: [supino({ hip: [100, 171], t: -76, arc: 3, cab: 14, n: { p: [66, 140] }, ln: { a: [104, 104] } }), supino({ hip: [100, 171], t: -76, arc: 3, cab: 14, n: { p: [62, 106] }, ln: { a: [104, 104] } })] },

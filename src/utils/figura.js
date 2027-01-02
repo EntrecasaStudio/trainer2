@@ -427,6 +427,9 @@ function elemento(e, pt, frente, k) {
     case 'poste': { const c = P(v[0]); return [{ t: 'l', k: 'apoyo-g', pts: [[c[0], v[1]], [c[0], PISO]] }]; }
     // Brazo de una máquina: del eje a la manija que se agarra.
     case 'palanca': { const c = P(v[1]); return [{ t: 'l', k: 'apoyo-g', pts: [v[0], c] }, { t: 'c', k: 'apoyo', c: v[0], r: 4 }, { t: 'c', k: 'apoyo-g', c, r: 4 }]; }
+    // Barra T: gira en el piso, se agarra en el medio y lleva los discos en la punta.
+    case 'barraT': { const c = P(v[1]), [d] = eje(v[0], c), q = [c[0] + d[0] * v[2], c[1] + d[1] * v[2]];
+      return [{ t: 'l', k: 'apoyo-g', pts: [v[0], q] }, { t: 'c', k: 'apoyo', c: v[0], r: 3 }, { t: 'c', k: 'carga', c: q, r: 12 }, { t: 'c', k: 'carga-d', c: q, r: 8.8 }, { t: 'c', k: 'eje', c: q, r: 2.2 }]; }
     // Almohadilla que acompaña al cuerpo; con poste si apoya en el piso.
     case 'pad': { const c = P(v[0]), y = c[1] + (v[3] || 0), x = c[0] + (v[4] || 0);
       return [...(v[5] ? [{ t: 'l', k: 'apoyo', pts: [[x, y], [x, PISO]] }] : []), rect('tapizado', x - v[1] / 2, y - v[2] / 2, v[1], v[2])]; }
@@ -566,7 +569,7 @@ export function formasEn(anim, k) {
   const extra = (anim.elementos || []).flatMap(e => elemento(e, pt, anim.frente, k));
   const c = anim.carga ? carga(anim.carga, pt, anim.frente, anim.cargaEn) : [];
   const piso = anim.sinPiso ? [] : [{ t: 'l', k: 'piso', pts: [[-60, PISO + 1], [260, PISO + 1]] }];
-  return [...piso, ...extra, ...formas, ...c];
+  return [...piso, ...extra, ...c.filter(x => x.lejos), ...formas, ...c.filter(x => !x.lejos)];   // la pesa de atrás, detrás del cuerpo
 }
 
 // ── Dibujo ─────────────────────────────────────────────────────────────────

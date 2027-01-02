@@ -1,3 +1,4 @@
+import { letraDe } from '../../adyacencia.js';
 import { store } from '../../store.js';
 import { getLugares } from '../../lugares.js';
 import { router } from '../../router.js';
@@ -17,6 +18,7 @@ let _searchQuery = '';
 let _searchVisible = false;
 let _viewMonth = null;
 let _viewYear = null;
+let _viewSemana = null;   // lunes de la semana a la vista
 let _homeExpanded = false;
 let _lastMountDay = null;
 
@@ -35,6 +37,7 @@ export function mountHome(container) {
     selectedDate.setHours(0, 0, 0, 0);
     _viewMonth = selectedDate.getMonth();
     _viewYear = selectedDate.getFullYear();
+    _viewSemana = lunesDe(selectedDate);
     _searchQuery = '';
     _searchVisible = false;
     _homeExpanded = false;
@@ -656,15 +659,34 @@ function infoDelDia(dateStr, rutina, sesion, porId) {
 }
 const NOMBRE_ESTADO = { hecho: 'Hecho', salteado: 'Salteado', pendiente: 'Por hacer', libre: 'Libre' };
 
-// La casilla de un día. Cada cosa se dice de UNA sola forma: el color es el tipo,
-// el marco es el estado, el aro blanco es el elegido y el número amarillo es hoy.
-function casilla(day, { tipo, estado }, { hoy, elegido, otroMes, tag = 'button' } = {}) {
-  const clases = ['dia', `dia--${estado}`, tipo ? `dia--${tipo}` : '', hoy ? 'dia--hoy' : '', elegido ? 'dia--elegido' : '', otroMes ? 'dia--otro-mes' : ''].filter(Boolean).join(' ');
-  const texto = tipo ? NOMBRE_TIPO[tipo] : '';
+// La casilla de un día. El color es el tipo y la barra el estado: llena hecho,
+// tenue por hacer, sin barra si no hubo o no se hizo. El círculo es el elegido.
+function casilla(day, info, { hoy, elegido, otroMes, tag = 'button', semana = false, rutina = null } = {}) {
+  const { tipo, estado } = info;
+  const clases = ['dia', `dia--${estado}`, tipo ? `dia--${tipo}` : '', hoy ? 'dia--hoy' : '', elegido ? 'dia--elegido' : '', otroMes ? 'dia--otro-mes' : '', semana ? 'dia--sem' : ''].filter(Boolean).join(' ');
   const attrs = tag === 'button'
-    ? `type="button" data-date="${formatDateISO(day)}" aria-pressed="${!!elegido}" aria-label="${formatDateLong(day)}${hoy ? ', hoy' : ''}: ${texto ? `${texto}, ` : ''}${NOMBRE_ESTADO[estado]}"`
+    ? `type="button" data-date="${formatDateISO(day)}" aria-pressed="${!!elegido}" aria-label="${formatDateLong(day)}${hoy ? ', hoy' : ''}: ${tipo ? `${NOMBRE_TIPO[tipo]}, ` : ''}${NOMBRE_ESTADO[estado]}"`
     : 'aria-hidden="true"';
-  return `<${tag} class="${clases}" ${attrs}><span class="dia-num">${day.getDate()}</span><span class="dia-tipo">${texto}</span></${tag}>`;
+  const num = `<span class="dia-num">${day.getDate()}</span>`;
+  if (!semana) return `<${tag} class="${clases}" ${attrs}>${num}<span class="dia-barra"></span></${tag}>`;
+  const letra = rutina && tipo !== 'otro' ? letraDe(rutina) : '';
+  const nombre = tipo === 'otro' ? (/hiit/i.test(rutina?.nombre || '') ? 'HIIT' : 'Otro') : NOMBRE_TIPO[tipo];
+  const pie = estado === 'hecho' ? '<i class="ph ph-check"></i>' : tipo ? `${nombre}${letra ? `<br>${letra}` : ''}` : '–';
+  return `<${tag} class="${clases}" ${attrs}><span class="dia-sem">${WEEKDAY_LABELS[(day.getDay() + 6) % 7]}</span>${num}<span class="dia-pie">${pie}</span></${tag}>`;
+}
+
+const lunesDe = (d) => { const l = new Date(d); l.setHours(0, 0, 0, 0); l.setDate(l.getDate() - (l.getDay() + 6) % 7); return l; };
+const masDias = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+
+// Mes o semana. Es de este teléfono, no se sincroniza.
+const KEY_VISTA = 'gym_vista_calendario';
+const vistaCalendario = () => (localStorage.getItem(KEY_VISTA) === 'semana' ? 'semana' : 'mes');
+
+function verDia(date) {
+  selectedDate = date;
+  _viewMonth = date.getMonth();
+  _viewYear = date.getFullYear();
+  _viewSemana = lunesDe(date);
 }
 
 function renderCalendar() {
@@ -675,20 +697,18 @@ function renderCalendar() {
   today.setHours(0, 0, 0, 0);
   const todayStr = formatDateISO(today);
 
-  // Get first day of month and pad to Monday
-  const firstDay = new Date(_viewYear, _viewMonth, 1);
-  const startDow = firstDay.getDay();
-  const startOffset = startDow === 0 ? -6 : 1 - startDow;
-  const calStart = new Date(firstDay);
-  calStart.setDate(calStart.getDate() + startOffset);
-
-  // Generate 6 weeks of days
+  const semana = vistaCalendario() === 'semana';
+  _viewSemana ||= lunesDe(selectedDate);
   const days = [];
-  const d = new Date(calStart);
-  // Sólo las semanas que tocan este mes: la sexta fila casi siempre era relleno.
-  do {
-    for (let i = 0; i < 7; i++) { days.push(new Date(d)); d.setDate(d.getDate() + 1); }
-  } while (d.getMonth() === _viewMonth);
+  if (semana) {
+    for (let i = 0; i < 7; i++) days.push(masDias(_viewSemana, i));
+  } else {
+    // Sólo las semanas que tocan este mes: la sexta fila casi siempre era relleno.
+    let d = lunesDe(new Date(_viewYear, _viewMonth, 1));
+    do {
+      for (let i = 0; i < 7; i++) { days.push(d); d = masDias(d, 1); }
+    } while (d.getMonth() === _viewMonth);
+  }
 
   // Check overrides for dots — only show dot if the rutina actually exists
   const overrides = store.getObj(store.KEYS.overrides);
@@ -696,77 +716,75 @@ function renderCalendar() {
   const rutinaPorId = new Map(rutinas.map(r => [r.id, r]));
   const sesiones = store.getAll(store.KEYS.sesiones);
 
-  const monthName = MONTH_NAMES[_viewMonth];
-  const fueraDeHoy = formatDateISO(selectedDate) !== todayStr || _viewMonth !== today.getMonth() || _viewYear !== today.getFullYear();
+  const celdas = days.map(day => {
+    const dateStr = formatDateISO(day);
+    const ov = overrides[activeUsuario]?.[dateStr];
+    const planeada = ov && !ov.rest ? rutinaPorId.get(ov.rutinaId) : null;
+    const sesion = sesiones.find(s => s.fecha === dateStr && s.usuario === activeUsuario);
+    return { day, dateStr, rutina: planeada, info: infoDelDia(dateStr, planeada, sesion, rutinaPorId), otroMes: !semana && day.getMonth() !== _viewMonth };
+  });
+  const conRutina = celdas.filter(c => !c.otroMes && c.info.estado !== 'libre');
+  const hechos = conRutina.filter(c => c.info.estado === 'hecho').length;
+
+  const [a, z] = [days[0], days[days.length - 1]];
+  const titulo = !semana ? `${MONTH_NAMES[_viewMonth]} ${_viewYear}`
+    : a.getMonth() === z.getMonth() ? `${MONTH_NAMES[a.getMonth()]} ${a.getFullYear()}`
+    : `${MONTH_NAMES[a.getMonth()]} – ${MONTH_NAMES[z.getMonth()]} ${z.getFullYear()}`;
+  const hoyALaVista = celdas.some(c => c.dateStr === todayStr && !c.otroMes);
+  const fueraDeHoy = formatDateISO(selectedDate) !== todayStr || !hoyALaVista;
+  const que = semana ? 'Semana' : 'Mes';
 
   container.innerHTML = `
     <div class="calendar">
       <div class="calendar-header">
-        <button class="btn-icon-header" id="cal-prev" title="Mes anterior">
+        <button class="btn-icon-header" id="cal-prev" aria-label="${que} anterior">
           <i class="ph ph-caret-left"></i>
         </button>
         <span class="calendar-titulo-wrap">
-          <span class="calendar-title">${monthName} ${_viewYear}</span>
+          <span class="calendar-title">${titulo}</span>
           ${fueraDeHoy ? `<button class="cal-hoy" id="cal-hoy" title="Volver a hoy">Hoy</button>` : ''}
         </span>
-        <button class="btn-icon-header" id="cal-next" title="Mes siguiente">
+        <button class="btn-icon-header" id="cal-next" aria-label="${que} siguiente">
           <i class="ph ph-caret-right"></i>
         </button>
       </div>
       <div class="calendar-grid">
-        ${WEEKDAY_LABELS.map(l => `<span class="cal-weekday">${l}</span>`).join('')}
-        ${days.map(day => {
-          const dateStr = formatDateISO(day);
-          const isToday = dateStr === formatDateISO(today);
-          const isSelected = dateStr === formatDateISO(selectedDate);
-          const isOtherMonth = day.getMonth() !== _viewMonth;
-          const ov = overrides[activeUsuario]?.[dateStr];
-          const rutinaDia = ov && !ov.rest ? rutinaPorId.get(ov.rutinaId) : null;
-          const sesion = sesiones.find(s => s.fecha === dateStr && s.usuario === activeUsuario);
-          return casilla(day, infoDelDia(dateStr, rutinaDia, sesion, rutinaPorId), { hoy: isToday, elegido: isSelected, otroMes: isOtherMonth });
-        }).join('')}
+        ${semana ? '' : WEEKDAY_LABELS.map(l => `<span class="cal-weekday">${l}</span>`).join('')}
+        ${celdas.map(c => casilla(c.day, c.info, { hoy: c.dateStr === todayStr, elegido: c.dateStr === formatDateISO(selectedDate), otroMes: c.otroMes, semana, rutina: c.rutina })).join('')}
       </div>
-      <div class="cal-leyenda">
-        <span><b class="dia--pendiente"></b>Por hacer</span>
-        <span><b class="dia--hecho"></b>Hecho</span>
-        <span><b class="dia--salteado"></b>Salteado</span>
+      <div class="cal-pie">
+        <span>${conRutina.length ? `<b>${hechos} de ${conRutina.length}</b> ${semana ? 'en la semana' : 'en el mes'}` : ''}</span>
+        <div class="cal-vista" role="group" aria-label="Vista del calendario">
+          ${['semana', 'mes'].map(v => `<button type="button" data-vista="${v}" aria-pressed="${(v === 'semana') === semana}">${v === 'semana' ? 'Semana' : 'Mes'}</button>`).join('')}
+        </div>
       </div>
     </div>
   `;
 
-  document.getElementById('cal-hoy')?.addEventListener('click', () => {
-    selectedDate = new Date();
-    selectedDate.setHours(0, 0, 0, 0);
-    _viewMonth = selectedDate.getMonth();
-    _viewYear = selectedDate.getFullYear();
-    renderRoutineCard();
+  container.querySelectorAll('[data-vista]').forEach(b => b.addEventListener('click', () => {
+    if (b.dataset.vista === vistaCalendario()) return;
+    // Seguir mirando lo mismo: el día elegido si estaba a la vista; si no, lo que se veía.
+    const elegidoALaVista = celdas.some(c => c.dateStr === formatDateISO(selectedDate) && !c.otroMes);
+    const ref = elegidoALaVista ? selectedDate : semana ? masDias(_viewSemana, 3) : new Date(_viewYear, _viewMonth, 1);
+    _viewSemana = lunesDe(ref); _viewMonth = ref.getMonth(); _viewYear = ref.getFullYear();
+    localStorage.setItem(KEY_VISTA, b.dataset.vista);
     renderCalendar();
-    renderNextWorkout();
-  });
+    document.querySelector(`[data-vista="${b.dataset.vista}"]`)?.focus({ preventScroll: true });
+  }));
 
-  // Month navigation
-  document.getElementById('cal-prev')?.addEventListener('click', () => {
-    _viewMonth--;
-    if (_viewMonth < 0) { _viewMonth = 11; _viewYear--; }
-    renderCalendar();
-  });
-  document.getElementById('cal-next')?.addEventListener('click', () => {
-    _viewMonth++;
-    if (_viewMonth > 11) { _viewMonth = 0; _viewYear++; }
-    renderCalendar();
-  });
+  const elegir = (date) => { verDia(date); renderRoutineCard(); renderCalendar(); renderNextWorkout(); };
+  document.getElementById('cal-hoy')?.addEventListener('click', () => elegir(new Date(today)));
 
-  // Day selection
+  const correr = (n) => {
+    if (semana) _viewSemana = masDias(_viewSemana, n * 7);
+    else { const m = new Date(_viewYear, _viewMonth + n, 1); _viewMonth = m.getMonth(); _viewYear = m.getFullYear(); }
+    renderCalendar();
+  };
+  document.getElementById('cal-prev')?.addEventListener('click', () => correr(-1));
+  document.getElementById('cal-next')?.addEventListener('click', () => correr(1));
+
   container.querySelectorAll('.dia').forEach(dayEl => {
-    dayEl.addEventListener('click', () => {
-      const date = new Date(dayEl.dataset.date + 'T00:00:00');
-      selectedDate = date;
-      _viewMonth = date.getMonth();
-      _viewYear = date.getFullYear();
-      renderRoutineCard();
-      renderCalendar();
-      renderNextWorkout();
-    });
+    dayEl.addEventListener('click', () => elegir(new Date(dayEl.dataset.date + 'T00:00:00')));
   });
 }
 

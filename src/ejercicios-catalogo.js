@@ -116,8 +116,8 @@ export const EJERCICIOS_CATALOGO = [
     grupo: 'Core', tipo: 'funcional', usaPeso: false,
     equipo: [],
     musculos: 'Recto abdominal, Transverso abdominal, Oblicuos',
-    tags: 'Dead bug',
-    descripcion: 'Acostado boca arriba, brazos extendidos al techo y rodillas a 90°. Simultáneamente bajá el brazo derecho al suelo y extendé la pierna izquierda sin tocar el piso. Volvé y alternás. Lumbar pegada al suelo en todo momento. (Dead Bug)'
+    tags: 'Bilateral dead bug, Double leg dead bug, Dead bug',
+    descripcion: 'Acostado boca arriba, los dos brazos extendidos al techo y las dos rodillas a 90°. Llevá los dos brazos hacia atrás y estirá las dos piernas al mismo tiempo, sin que toquen el piso. Volvé con todo junto. La lumbar va pegada al suelo en todo momento: con las dos piernas a la vez tira más que alternando, así que si se despega, bajá menos las piernas. (Bilateral Dead Bug)'
   },
   {
     nombre: 'Dragonfly',
@@ -2173,8 +2173,8 @@ export const EJERCICIOS_CATALOGO = [
     grupo: 'Espalda', tipo: 'maquina', usaPeso: true,
     equipo: [['maquina_traccion']],
     musculos: 'Dorsal ancho, Romboides, Trapecio medio, Deltoides posterior, Bíceps',
-    tags: 'Chest supported machine row, Plate loaded row machine',
-    descripcion: 'Sentado con el pecho firme contra el pad y los pies apoyados. Regulá la altura del asiento para que las manijas queden a la altura del pecho con los brazos estirados. Tirá llevando los codos atrás y apretando los omóplatos, sin despegar el pecho del pad. Bajá controlado hasta estirar del todo. Con las manijas neutras (palmas enfrentadas) y codos cerca del cuerpo trabaja más dorsal; con agarre alto y codos abiertos, más espalda alta y deltoides posterior. Al estar apoyado no hay impulso ni trabajo de lumbar: es el remo donde más fácil es llegar a la fatiga muscular real. (Chest Supported Machine Row)'
+    tags: 'Chest supported T-bar row, Lying T-bar row, Remo T con pecho apoyado',
+    descripcion: 'También se llama remo T con pecho apoyado. Boca abajo sobre el pad inclinado, con el pecho y el abdomen apoyados y los pies firmes en la plataforma. Regulá la altura para que el borde del pad quede debajo de las clavículas y los brazos cuelguen estirados. Tirá llevando los codos atrás y apretando los omóplatos, sin despegar el pecho del pad ni levantar la cabeza. Bajá controlado hasta estirar del todo. Con agarre neutro (palmas enfrentadas) y codos cerca del cuerpo trabaja más dorsal; con agarre ancho y codos abiertos, más espalda alta y deltoides posterior. Al estar apoyado no hay impulso y la zona lumbar casi no trabaja. (Chest Supported T-Bar Row)'
   },
 
   // ── Wall ball y lanzamientos de balón ──

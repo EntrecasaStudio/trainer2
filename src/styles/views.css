@@ -290,10 +290,9 @@ button.home-day-card-body { cursor: pointer; }
 }
 
 /* La casilla de un día: la usan el calendario y la tarjeta de arriba.
-     color   → tipo (naranja Press, celeste Pull)
-     marco   → estado (pleno hecho, sin marco por hacer, punteado salteado)
-     aro     → el día elegido, y nada más
-     amarillo→ hoy, y nada más */
+     color → tipo (naranja Press, celeste Pull)
+     barra → llena hecho, tenue por hacer, nada si no hubo o no se hizo
+     círculo → el elegido; en amarillo si es hoy */
 .dia--press { --tipo: var(--color-press); }
 .dia--pull { --tipo: var(--color-pull); }
 .dia--otro { --tipo: #C5C9CE; }
@@ -303,55 +302,49 @@ button.home-day-card-body { cursor: pointer; }
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
+  gap: 4px;
   min-height: 48px;
   padding: 0;
-  border: 1px solid transparent;
-  border-radius: 10px;
+  border: 0;
+  border-radius: 14px;
   background: none;
-  color: var(--color-text-muted);
+  color: var(--color-text);
   font-family: inherit;
   cursor: pointer;
-  transition: background 0.15s, box-shadow 0.15s, transform 0.1s;
+  transition: background 0.15s, transform 0.1s;
   -webkit-tap-highlight-color: transparent;
 }
 button.dia:active { transform: scale(0.94); }
-.dia-num { font-size: 0.95rem; line-height: 1.1; font-weight: var(--fw-semibold); font-variant-numeric: tabular-nums; }
-.dia-tipo { display: inline-flex; align-items: center; gap: 1px; min-height: 11px; font-size: 10px; line-height: 1.1; font-weight: var(--fw-regular, 400); }
+.dia.dia--libre, .dia.dia--salteado { color: #9298A0; }
+.dia-num { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; font-size: 0.9rem; line-height: 1; font-weight: var(--fw-normal); font-variant-numeric: tabular-nums; }
+.dia-barra { width: 20px; height: 4px; border-radius: 2px; }
+.dia--hecho .dia-barra { background: var(--tipo); }
+.dia--pendiente .dia-barra { background: color-mix(in srgb, var(--tipo) 42%, var(--color-surface)); }
 
-.dia.dia--pendiente { background: color-mix(in srgb, var(--tipo) 16%, var(--color-surface)); color: var(--color-text); }
-.dia.dia--hecho { background: color-mix(in srgb, var(--tipo) 30%, var(--color-surface)); border: 1px solid var(--tipo); color: var(--color-text); }
-.dia.dia--pendiente .dia-tipo, .dia.dia--hecho .dia-tipo { color: var(--tipo); }
-.dia.dia--salteado { border: 1px dashed color-mix(in srgb, var(--tipo) 45%, transparent); }
-.dia.dia--salteado .dia-tipo { color: color-mix(in srgb, var(--tipo) 65%, var(--color-text-dim)); }
-
-.dia--hoy .dia-num {
-  min-width: 24px;
-  padding: 2px 5px;
-  border-radius: 999px;
-  background: var(--color-accent);
-  color: #000;
-  font-weight: var(--fw-bold);
-}
+.dia--hoy .dia-num { color: var(--color-accent); font-weight: var(--fw-medium); }
+.dia--elegido .dia-num { background: var(--color-text); color: #000; font-weight: var(--fw-medium); }
+.dia--elegido.dia--hoy .dia-num { background: var(--color-accent); }
 .dia--otro-mes { opacity: 0.4; }
-.dia--elegido { box-shadow: 0 0 0 2px var(--color-surface), 0 0 0 3px var(--color-text); opacity: 1; }
 
-@media (max-width: 359px) { .calendar .dia-tipo { font-size: 9px; letter-spacing: -0.2px; } }
+/* En la semana hay lugar para el nombre: el elegido pinta la casilla entera. */
+.dia--sem { min-height: 92px; gap: 6px; background: color-mix(in srgb, var(--color-text) 5%, var(--color-surface)); }
+.dia-sem { font-size: var(--text-xs); line-height: 1; color: var(--color-text-muted); }
+.dia--sem .dia-num { height: 20px; font-size: 1rem; }
+.dia-pie { display: grid; place-items: center; min-height: 26px; font-size: 11px; line-height: 1.15; text-align: center; color: var(--tipo, #9298A0); }
+.dia-pie i { font-size: 18px; }
+.dia--salteado .dia-pie { color: #9298A0; text-decoration: line-through; }
+.dia--sem.dia--elegido { background: var(--color-text); }
+.dia--sem.dia--elegido.dia--hoy { background: var(--color-accent); }
+.dia--sem.dia--elegido .dia-num { background: none; }
+.dia--sem.dia--elegido :is(.dia-num, .dia-sem, .dia-pie) { color: #000; }
 
-.cal-leyenda {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--space-xs) var(--space-md);
-  margin-top: var(--space-md);
-  font-size: var(--text-xs);
-  color: var(--color-text-muted);
-}
-.cal-leyenda > span { display: inline-flex; align-items: center; gap: 5px; }
-.cal-leyenda b { width: 14px; height: 14px; border-radius: 4px; border: 1px solid transparent; }
-.cal-leyenda .dia--pendiente { background: color-mix(in srgb, var(--color-text) 24%, transparent); }
-.cal-leyenda .dia--hecho { background: color-mix(in srgb, var(--color-text) 30%, transparent); border: 1px solid var(--color-text); }
-.cal-leyenda .dia--salteado { border: 1px dashed color-mix(in srgb, var(--color-text) 55%, transparent); }
+.calendar .btn-icon-header { background: none; color: var(--color-text-muted); }
+
+.cal-pie { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); margin-top: var(--space-md); font-size: var(--text-sm); color: var(--color-text-muted); }
+.cal-pie b { font-weight: var(--fw-semibold); color: var(--color-text); }
+.cal-vista { display: flex; padding: 2px; border-radius: var(--radius-lg); background: var(--color-surface-alt); }
+.cal-vista button { min-height: 40px; padding: 0 14px; border: 0; border-radius: 10px; background: none; color: var(--color-text-muted); font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.cal-vista button[aria-pressed="true"] { background: #4A4D52; color: var(--color-text); font-weight: var(--fw-medium); }
 
 /* Next workout */
 .next-workout {
