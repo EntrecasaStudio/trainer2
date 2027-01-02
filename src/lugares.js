@@ -65,6 +65,13 @@ export const LUGARES_BUILTIN = [
              'colchoneta', 'espacio_desplazamiento', 'espacio_salto'],
   },
   {
+    // Parque con barras: peso corporal, sin nada para cargar.
+    id: 'CALISTENIA', nombre: 'Calistenia', corto: 'Calistenia', badge: 'CALIS',
+    color: '#14B8A6', icono: 'ph-tree', builtin: true,
+    equipo: ['barra_dominadas', 'paralelas', 'cajon', 'colchoneta', 'exterior',
+             'espacio_desplazamiento', 'espacio_salto'],
+  },
+  {
     id: 'RECOVERY', nombre: 'Recovery', corto: 'Recovery', badge: 'REC',
     color: '#FF6B8B', icono: 'ph-heartbeat', builtin: true,
     equipo: ['bandas', 'loop_band', 'kettlebell', 'trx', 'colchoneta'],

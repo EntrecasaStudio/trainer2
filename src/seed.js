@@ -1820,6 +1820,31 @@ function adelgazarSesionesViejas() {
     Math.round(despues.length/1024) + ' KB (' + ahorro + '% menos)');
 }
 
+function createCalisteniaRoutines() {
+  const nombre = 'Calistenia Press A — Lean';
+  return [{
+    id: stableId(nombre, 'Lean', 'CALISTENIA'), numero: '#K01', nombre, usuario: 'Lean',
+    lugar: 'CALISTENIA', tipo: 'exterior', foco: 'press', updatedAt: '',
+    circuitos: [
+      circuito(1, 'PIERNAS', [ej('Sentadilla búlgara', 3, '10'), ej('Elevación de talones a una pierna', 3, '15')]),
+      circuito(2, 'PECHO', [ej('Flexiones', 3, '12'), ej('Flexión con toque de hombro', 3, '10')]),
+      circuito(3, 'PECHO·TRÍCEPS', [ej('Flexiones diamante', 3, '8'), ej('Fondos en banco', 3, '12')]),
+      circuito(4, 'CORE', [ej('Dead bug', 3, '10'), ej('Plancha lateral', 3, '30s')]),
+      circuito(5, 'HIIT', [ej('Sentadilla con salto', 4, '10'), ej('Mountain climbers', 4, '20'), ej('Burpees', 4, '8')]),
+    ],
+  }];
+}
+
+// Por id y no por nombre: si se renombra desde la app, no aparece otra vez.
+function ensureCalisteniaRoutinesExist() {
+  const rutinas = store.getAll(store.KEYS.rutinas);
+  const ids = new Set(rutinas.map(r => r.id));
+  const faltan = createCalisteniaRoutines().filter(r => !ids.has(r.id));
+  if (!faltan.length) return;
+  store.set(store.KEYS.rutinas, [...rutinas, ...faltan]);
+  console.log('[Seed] Added ' + faltan.length + ' Calistenia routines');
+}
+
 function ensureHiitRoutinesExist() {
   const rutinas = store.getAll(store.KEYS.rutinas);
   const existentes = new Set(rutinas.filter(r => r.lugar === 'HIIT').map(r => r.nombre));
@@ -3347,6 +3372,7 @@ async function seedV2Interno() {
   replaceBoxExercisesInRio();
   ensureCasaRoutinesExist();
   ensureHiitRoutinesExist();
+  ensureCalisteniaRoutinesExist();
   adelgazarSesionesViejas();
   migrateCompoundExercises();
   migrateCasaHiitTo4Series();
@@ -3392,7 +3418,7 @@ async function seedV2Interno() {
   // Merge: keep URUGUAY intact, replace SPORT_FITNESS, RIO, CASA and RECOVERY
   const existing = store.getAll(store.KEYS.rutinas);
   const uruguayOnly = existing.filter(r => r.lugar === 'URUGUAY');
-  const allNew = [...sfRoutines, ...rioRoutines, ...casaRoutines, ...recoveryRoutines, ...hiitRoutines];
+  const allNew = [...sfRoutines, ...rioRoutines, ...casaRoutines, ...recoveryRoutines, ...hiitRoutines, ...createCalisteniaRoutines()];
 
   // Build old-ID → new-stable-ID remap (by nombre+usuario)
   const newByKey = new Map(allNew.map(r => [`${r.nombre}|${r.usuario}`, r.id]));
