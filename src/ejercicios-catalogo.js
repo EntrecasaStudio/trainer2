@@ -205,8 +205,8 @@ export const EJERCICIOS_CATALOGO = [
     grupo: 'Pecho', tipo: 'maquina', usaPeso: true,
     equipo: [['maquina_empuje']],
     musculos: 'Pectoral mayor, Deltoides anterior, Tríceps',
-    tags: 'Hammer strength chest press',
-    descripcion: 'Sentado en la máquina Hammer Strength con agarre neutro o prono, empujá las palancas hacia adelante extendiendo los codos. Cada brazo trabaja de forma independiente, lo que permite corregir asimetrías. Movimiento guiado que permite cargar más peso con seguridad. Trabaja pectoral mayor, deltoides anterior y tríceps. (Hammer Strength Chest Press)'
+    tags: 'Hammer strength incline press, Plate loaded incline chest press, Hammer strength chest press',
+    descripcion: 'Recostado a unos 45° en la máquina Hammer, que funciona con palancas y discos, sin polea. Espalda y cabeza apoyadas en el respaldo, pies firmes en el piso. Arrancá con las manijas a la altura de la parte alta del pecho y empujá hacia arriba hasta casi extender los codos, sin despegar los hombros del respaldo. Bajá controlado. Cada brazo trabaja por separado, lo que permite corregir asimetrías. Trabaja sobre todo la parte alta del pectoral, deltoides anterior y tríceps. (Hammer Strength Incline Press)'
   },
   {
     nombre: 'Press de banca con barra',
