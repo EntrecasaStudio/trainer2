@@ -210,6 +210,8 @@ export const MOVIMIENTOS = {
   pressPiso: { poses: [supino({ n: { a: [180, 180] } }), supino({ n: { p: [68, 144] } })] },
   pressInclinado: { elementos: [['tabla', [58, 98], [90, 146]], ['tabla', [90, 148], [112, 148]]], poses: [{ hip: [100, 139], t: -48, n: { a: [170, 170] }, ln: { p: [136, 176] } }, { hip: [100, 139], t: -48, n: { c: [10, 16] }, ln: { p: [136, 176] } }] },
   pressInclinadoMaquina: { elementos: [['tabla', [58, 98], [90, 146]], ['tabla', [90, 148], [112, 148]], ['linea', [100, 148], [100, 180]], ['palanca', [30, 92], 'manoN']], poses: [{ hip: [100, 139], t: -48, n: { c: [10, 16] }, ln: { p: [136, 176] } }, { hip: [100, 139], t: -48, n: { a: [160, 160] }, ln: { p: [136, 176] } }] },
+  // Palancas con discos, sin polea: giran atrás de la cabeza y se empujan hacia arriba.
+  pressHammer: { puno: true, elementos: [['tabla', [41, 94], [92, 147]], ['tabla', [90, 148], [114, 148]], ['linea', [100, 148], [100, 180]], ['linea', [26, 74], [26, 180]], ['linea', [26, 180], [100, 180]], ['barraT', [26, 74], 'manoN', 24]], poses: [{ hip: [100, 139], t: -46, n: { p: [85, 93] }, ln: { p: [138, 176] } }, { hip: [100, 139], t: -46, n: { p: [86, 59] }, ln: { p: [138, 176] } }] },
   pressMaquina: { elementos: [ASIENTO, ['tabla', [70, 82], [74, 140]], ['palanca', [128, 24], 'manoN']], poses: [sentado({ n: { c: [8, 14] } }), sentado({ n: { a: [84, 88] } })] },
   fondosMaquina: { elementos: [['linea', [66, 101], [140, 101]], ['linea', [136, 101], [136, 180]], ['pad', 'rodN', 34, 6, 8, -6, true]], poses: [{ hip: [96, 94], t: 14, n: { p: [106, 98] }, ln: { a: [4, -86] } }, { hip: [90, 118], t: 28, n: { p: [106, 98] }, ln: { a: [6, -86] } }] },
   aperturas: { frente: true, sinPiso: true, elementos: [['bancoArriba', 82, 22, 36, 98]], poses: [frente({ br: [25, 5, 50, 1], pi: [22, 120, 27, 146] }), frente({ br: [12, 5, -9, 3], pi: [22, 120, 27, 146] })] },
@@ -445,7 +447,8 @@ const ASIGNADOS = {
   pressPiso: ['Floor press'],
   pressInclinado: ['Press inclinado con mancuernas'],
   pressInclinadoMaquina: [['Press inclinado en máquina', { carga: null }]],
-  pressMaquina: ['Press Hammer', 'Press de pecho'],
+  pressHammer: ['Press Hammer'],
+  pressMaquina: ['Press de pecho'],
   fondosMaquina: ['Fondos de pecho suspendido en maquina'],
   aperturas: ['Aperturas con mancuernas'],
   aperturasPiso: ['Aperturas con mancuernas en piso'],
