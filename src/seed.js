@@ -1820,19 +1820,38 @@ function adelgazarSesionesViejas() {
     Math.round(despues.length/1024) + ' KB (' + ahorro + '% menos)');
 }
 
+// Rutinas de parque, sin nada para cargar. updatedAt vacío: cualquier edición gana.
+function rutinaParque(numero, nombre, lugar, foco, circuitos) {
+  return {
+    id: stableId(nombre, 'Lean', lugar), numero, nombre, usuario: 'Lean',
+    lugar, tipo: 'exterior', foco, updatedAt: '', circuitos,
+  };
+}
+
 function createCalisteniaRoutines() {
-  const nombre = 'Calistenia Press A — Lean';
-  return [{
-    id: stableId(nombre, 'Lean', 'CALISTENIA'), numero: '#K01', nombre, usuario: 'Lean',
-    lugar: 'CALISTENIA', tipo: 'exterior', foco: 'press', updatedAt: '',
-    circuitos: [
+  return [
+    rutinaParque('#K01', 'Calistenia Press A — Lean', 'CALISTENIA', 'press', [
       circuito(1, 'PIERNAS', [ej('Sentadilla búlgara', 3, '10'), ej('Elevación de talones a una pierna', 3, '15')]),
       circuito(2, 'PECHO', [ej('Flexiones', 3, '12'), ej('Flexión con toque de hombro', 3, '10')]),
       circuito(3, 'PECHO·TRÍCEPS', [ej('Flexiones diamante', 3, '8'), ej('Fondos en banco', 3, '12')]),
       circuito(4, 'CORE', [ej('Dead bug', 3, '10'), ej('Plancha lateral', 3, '30s')]),
       circuito(5, 'HIIT', [ej('Sentadilla con salto', 4, '10'), ej('Mountain climbers', 4, '20'), ej('Burpees', 4, '8')]),
-    ],
-  }];
+    ]),
+    rutinaParque('#P01', 'Simón Bolívar Press A — Lean', 'SIMON_BOLIVAR', 'press', [
+      circuito(1, 'PIERNAS', [ej('Sentadilla búlgara', 3, '10'), ej('Prensa de piernas en parque', 3, '15'), ej('Volantes de hombros en parque', 3, '40s', { tipo: 'movilidad' })]),
+      circuito(2, 'PECHO', [ej('Dips en paralelas', 3, '8'), ej('Flexiones declinadas', 3, '10')]),
+      circuito(3, 'PECHO·TRÍCEPS', [ej('Flexiones diamante', 3, '8'), ej('Fondos en banco', 3, '12')]),
+      circuito(4, 'CORE', [ej('Abdominales en tabla inclinada', 3, '12'), ej('Giro de cadera en twister', 3, '40s', { tipo: 'movilidad' })]),
+      circuito(5, 'HIIT', [ej('Sentadilla con salto', 4, '10'), ej('Mountain climbers', 4, '20'), ej('Burpees', 4, '8')]),
+    ]),
+    rutinaParque('#P02', 'Simón Bolívar Pull A — Lean', 'SIMON_BOLIVAR', 'pull', [
+      circuito(1, 'PIERNAS', [ej('Step up', 3, '10'), ej('Elevación de talones a una pierna', 3, '15')]),
+      circuito(2, 'ESPALDA', [ej('Dominadas abiertas', 3, '6'), ej('Dominadas australianas', 3, '10')]),
+      circuito(3, 'ESPALDA·BÍCEPS', [ej('Dominadas cerradas', 3, '6'), ej('Jalón en máquina de parque', 3, '15')]),
+      circuito(4, 'CORE', [ej('L-sit en paralelas', 3, '15s'), ej('Plancha lateral', 3, '30s')]),
+      circuito(5, 'HIIT', [ej('Step-up rápidos alternados', 4, '20'), ej('Saltos laterales', 4, '20'), ej('Burpee sin salto', 4, '10')]),
+    ]),
+  ];
 }
 
 // Por id y no por nombre: si se renombra desde la app, no aparece otra vez.

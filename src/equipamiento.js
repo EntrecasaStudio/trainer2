@@ -59,6 +59,7 @@ export const CATEGORIAS_EQUIPO = [
       { key: 'maquina_traccion', label: 'Máquinas de tracción', ayuda: 'Remo sentado, dominada asistida' },
       { key: 'maquina_piernas',  label: 'Máquinas de piernas', ayuda: 'Prensa, extensión, femoral, abductores, gemelos' },
       { key: 'smith',            label: 'Multipower / Smith' },
+      { key: 'maquina_parque',   label: 'Módulos de parque', ayuda: 'Los de la calle: jalón, prensa, twister, volantes. Sin peso para regular' },
       { key: 'cardio',           label: 'Cardio', ayuda: 'Cinta, bici, remo, elíptica' },
     ],
   },

@@ -72,6 +72,15 @@ export const LUGARES_BUILTIN = [
              'espacio_desplazamiento', 'espacio_salto'],
   },
   {
+    // Bogotá. Barras altas y medias, paralelas, bancos, tabla de abdominales y
+    // los módulos del cartel. Las máquinas van con llave propia: con
+    // 'maquina_piernas' aparecerían extensiones y femorales que ahí no hay.
+    id: 'SIMON_BOLIVAR', nombre: 'Parque Simón Bolívar', corto: 'Simón Bolívar', badge: 'PARQUE',
+    color: '#84CC16', icono: 'ph-tree', builtin: true,
+    equipo: ['barra_dominadas', 'paralelas', 'banco_plano', 'banco_regulable', 'cajon',
+             'maquina_parque', 'colchoneta', 'exterior', 'espacio_desplazamiento', 'espacio_salto'],
+  },
+  {
     id: 'RECOVERY', nombre: 'Recovery', corto: 'Recovery', badge: 'REC',
     color: '#FF6B8B', icono: 'ph-heartbeat', builtin: true,
     equipo: ['bandas', 'loop_band', 'kettlebell', 'trx', 'colchoneta'],

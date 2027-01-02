@@ -610,6 +610,13 @@ function checkAllLabels(nombre, hechas, total, hiit) {
     : { aria: `Marcar la serie ${hechas + 1} de ${total} de ${nombre}`, title: `Marcar la serie ${hechas + 1}` };
 }
 
+// La rutina dice '30s' o '20m' y acá sólo queda el número: sin la unidad, una
+// plancha de 30 segundos se leía "30 rep".
+function unidadReps(e) {
+  const u = String(e.reps ?? '').trim().match(/^\d+\s*(s|seg|min|m)$/i)?.[1]?.toLowerCase();
+  return u === 'seg' || u === 's' ? 's' : u || 'rep';
+}
+
 // ── Exercise card (v1-style: collapsed summary+check, expanded steppers) ────
 function renderExerciseCard(e, ci, ei) {
   const key = `${ci}-${ei}`;
@@ -625,7 +632,7 @@ function renderExerciseCard(e, ci, ei) {
   // Only the icon is tinted: the text already breaks out the vest as "(+8 🛡)".
   const chalecoIcon = `<i class="ph ph-shield-plus" style="font-size:13px;vertical-align:-1px;color:#4ade80;"></i>`;
   const summaryParts = [`${totalSeries} series`];
-  if (e.seriesData[0]) summaryParts.push(`${e.seriesData[0].reps} rep`);
+  if (e.seriesData[0]) summaryParts.push(`${e.seriesData[0].reps} ${unidadReps(e)}`);
   if (e.usaPeso && e.seriesData[0]) {
     const effective = (e.seriesData[0].peso || 0) + chalecoExtra;
     summaryParts.push(`${fmt(effective)}${chalecoExtra ? ` (+${fmtNum(chalecoExtra)}${chalecoIcon})` : ''}`);
@@ -706,7 +713,7 @@ function renderExerciseCard(e, ci, ei) {
           </div>` : ''}
 
         <div class="vuelta-headers">
-          <span>Reps</span>
+          <span>${{ s: 'Segundos', min: 'Minutos', m: 'Metros' }[unidadReps(e)] || 'Reps'}</span>
           ${e.usaPeso ? `<span>Peso (${unidadActual()})</span>` : ''}
           <span class="vuelta-header-right"></span>
         </div>

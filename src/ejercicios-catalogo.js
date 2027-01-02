@@ -2177,6 +2177,48 @@ export const EJERCICIOS_CATALOGO = [
     descripcion: 'También se llama remo T con pecho apoyado. Boca abajo sobre el pad inclinado, con el pecho y el abdomen apoyados y los pies firmes en la plataforma. Regulá la altura para que el borde del pad quede debajo de las clavículas y los brazos cuelguen estirados. Tirá llevando los codos atrás y apretando los omóplatos, sin despegar el pecho del pad ni levantar la cabeza. Bajá controlado hasta estirar del todo. Con agarre neutro (palmas enfrentadas) y codos cerca del cuerpo trabaja más dorsal; con agarre ancho y codos abiertos, más espalda alta y deltoides posterior. Al estar apoyado no hay impulso y la zona lumbar casi no trabaja. (Chest Supported T-Bar Row)'
   },
 
+  // ── Módulos de parque ──
+  {
+    nombre: 'Jalón en máquina de parque',
+    grupo: 'Espalda', tipo: 'maquina', usaPeso: false,
+    equipo: [['maquina_parque']],
+    musculos: 'Dorsal ancho, Bíceps, Romboides',
+    tags: 'Outdoor gym lat pulldown, Park gym pull down machine',
+    descripcion: 'Sentado con la espalda apoyada en el respaldo, agarrá las manijas de arriba. Tirá hacia el pecho llevando los codos abajo y atrás, hacé una pausa de un segundo y volvé en tres. La carga es tu propio peso y no se regula: para que cueste más, hacelo más lento o a un brazo. (Outdoor Gym Lat Pulldown)'
+  },
+  {
+    nombre: 'Prensa de piernas en parque',
+    grupo: 'Piernas', tipo: 'maquina', usaPeso: false,
+    equipo: [['maquina_parque']],
+    musculos: 'Cuádriceps, Glúteos, Gemelos',
+    tags: 'Outdoor gym leg press, Park gym leg press',
+    descripcion: 'Sentado con la espalda apoyada y los pies en los pedales, empujá hasta casi estirar las piernas, sin trabar las rodillas: el asiento se mueve y levantás tu propio peso. Volvé en tres segundos. Si queda liviana, hacela a una pierna. (Outdoor Gym Leg Press)'
+  },
+  {
+    nombre: 'Giro de cadera en twister',
+    grupo: 'Core', tipo: 'movilidad', usaPeso: false,
+    equipo: [['maquina_parque']],
+    musculos: 'Oblicuos, Lumbar',
+    tags: 'Outdoor gym waist twister, Standing waist twister machine',
+    descripcion: 'Parado sobre la plataforma giratoria y agarrado de las manijas, girá la cadera de lado a lado con los hombros quietos. Va lento y controlado, sin tirones ni llegar al tope. Es movilidad: sirve para entrar en calor o aflojar, no para hacer fuerza. (Waist Twister)'
+  },
+  {
+    nombre: 'Volantes de hombros en parque',
+    grupo: 'Hombros', tipo: 'movilidad', usaPeso: false,
+    equipo: [['maquina_parque']],
+    musculos: 'Deltoides, Antebrazo',
+    tags: 'Outdoor gym shoulder wheel, Tai chi spinner wheels',
+    descripcion: 'Parado frente a los volantes, con una manija en cada mano, hacé círculos amplios y lentos. A mitad de tiempo cambiá el sentido. Es movilidad de hombros, codos y muñecas: buena entrada en calor antes de las barras. (Shoulder Wheel)'
+  },
+  {
+    nombre: 'Abdominales en tabla inclinada',
+    grupo: 'Core', tipo: 'funcional', usaPeso: false,
+    equipo: [['banco_regulable']],
+    musculos: 'Recto abdominal, Oblicuos',
+    tags: 'Decline sit-up, Decline bench sit-up',
+    descripcion: 'Acostado en la tabla con la cabeza en la parte baja y los pies trabados arriba. Con las manos en el pecho, subí enrollando la espalda vértebra por vértebra y bajá en tres segundos. No tires del cuello ni te dejes caer. (Decline Sit-up)'
+  },
+
   // ── Wall ball y lanzamientos de balón ──
   // Todos piden sólo 'balon_medicinal': una pared lisa la hay en cualquier
   // lado y no existe llave de equipamiento para eso. Lo que los distingue del

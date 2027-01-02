@@ -433,6 +433,7 @@ function elemento(e, pt, frente, k) {
     // Almohadilla que acompaña al cuerpo; con poste si apoya en el piso.
     case 'pad': { const c = P(v[0]), y = c[1] + (v[3] || 0), x = c[0] + (v[4] || 0);
       return [...(v[5] ? [{ t: 'l', k: 'apoyo', pts: [[x, y], [x, PISO]] }] : []), rect('tapizado', x - v[1] / 2, y - v[2] / 2, v[1], v[2])]; }
+    case 'volante': return [{ t: 'c', k: 'apoyo', c: v[0], r: v[1] }, { t: 'c', k: 'apoyo-g', c: v[0], r: 3 }];
     case 'barraFija': return [{ t: 'c', k: 'apoyo-g', c: v[0], r: 5 }];
     case 'pared': return [{ t: 'l', k: 'apoyo-g', pts: [[v[0], 20], [v[0], PISO]] }];
     // Cable, banda o cinta: del anclaje a la mano (o al tobillo).
